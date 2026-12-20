@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Tuggernuts">
 <meta name="theme-color" content="#ff7a3d">
-<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. One button: tap to jump and double-jump Tug over squirrels, cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
+<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. One button: tap to jump and double-jump Tug over cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -387,6 +387,30 @@ function drawBrian(cx, y, o) {
   return [cx + hx * Math.cos(lean) - hy * Math.sin(lean), y + hx * Math.sin(lean) + hy * Math.cos(lean)];
 }
 
+// a real-looking collar: a curved band wrapping the neck from nape to throat, with a buckle and a hanging tag
+function drawCollar(t) {
+  const c = collarFill(t);
+  const band = () => { ctx.beginPath(); ctx.moveTo(101, -80); ctx.quadraticCurveTo(102, -56, 124, -46); };
+  ctx.save(); ctx.lineCap = 'round';
+  band(); ctx.strokeStyle = OL; ctx.lineWidth = 17; ctx.stroke();
+  band(); ctx.strokeStyle = c; ctx.lineWidth = 10.5; ctx.stroke();
+  // stitching / shine along the band
+  ctx.setLineDash([3, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(98.5, -78); ctx.quadraticCurveTo(99.5, -54, 122, -43.5); ctx.stroke(); ctx.setLineDash([]);
+  if (LOOK.collar === 'spiked') { // studs poke out of the back edge of the band
+    ctx.fillStyle = '#e8e8f0'; ctx.strokeStyle = OL; ctx.lineWidth = 2;
+    for (const [x, y, ax, ay] of [[94, -74, -1, 0], [96, -61, -.9, .45], [104, -50, -.5, .9]]) { ctx.beginPath(); ctx.moveTo(x - ay * 4, y + ax * 4); ctx.lineTo(x + ax * 9, y + ay * 9); ctx.lineTo(x + ay * 4, y - ax * 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  }
+  // buckle
+  ctx.lineWidth = 2.5; ctx.strokeStyle = OL; ctx.fillStyle = '#d9dbe4';
+  ctx.save(); ctx.translate(103, -66); ctx.rotate(.35); ctx.beginPath(); RR(-6, -5, 12, 10, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.fillRect(-2.5, -2, 5, 4); ctx.restore();
+  // D-ring and swinging tag at the throat
+  const sw = Math.sin(t * 9) * .25;
+  ctx.save(); ctx.translate(124, -45); ctx.rotate(sw);
+  ctx.lineWidth = 3; ctx.strokeStyle = '#d9dbe4'; ctx.beginPath(); ctx.arc(0, 5, 4, 0, 7); ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('#ffd23f', () => E(0, 15, 6, 6.5));
+  ctx.fillStyle = '#b8901a'; ctx.beginPath(); ctx.arc(0, 15, 2, 0, 7); ctx.fill();
+  ctx.restore(); ctx.restore();
+}
 function tugHead(o) {
   // head
   P(BLK, () => E(124, -90, 29, 27));
@@ -454,14 +478,9 @@ function drawTug(x, y, o) {
   legT(28, -36, o.air ? .9 : -a * .6, BLK); legT(110, -36, o.air ? -.9 : a * .6, BLK);
   // collar
   tugHead(o);
-  // collar drawn over the neck, below the ear, so it shows
-  ctx.save(); ctx.translate(108, -60); ctx.rotate(-.35);
-  P(collarFill(o.t), () => RR(-14, -6, 30, 13, 6));
-  if (LOOK.collar === 'spiked') { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWidth = 2; for (const x of [-8, 1, 10]) { ctx.beginPath(); ctx.moveTo(x - 4, 7); ctx.lineTo(x, 15); ctx.lineTo(x + 4, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
-  P('#ffd23f', () => E(2, LOOK.collar === 'spiked' ? 20 : 13, 5, 5));
+  drawCollar(o.t);
   ctx.restore();
-  ctx.restore();
-  return [x + 107, y - 62];
+  return [x + 124, y - 40]; // leash clips to the D-ring
 }
 
 /* ---------- obstacles and items ---------- */
@@ -618,21 +637,49 @@ function drawWall(w) {
 }
 
 function drawCarrier(x, y, t) {
-  ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const a = Math.sin(t * 14) * .7;
-  const leg = (lx, r) => { ctx.save(); ctx.translate(lx, -40); ctx.rotate(r); P('#1f3d7a', () => RR(-7, 0, 14, 20, 4)); P(SKIN, () => RR(-5, 18, 10, 18, 4)); P('#2a2a2a', () => E(4, 38, 10, 5)); ctx.restore(); };
+  // original mail carrier in the show's style: yellow skin, tall head, big joined eyes, overbite, walrus mustache, postal cap
+  ctx.save(); ctx.translate(x, y + Math.abs(Math.sin(t * 14)) * -3); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const a = Math.sin(t * 14) * .7, NAVY = '#1f3d7a', UNI = '#9cc8f0';
+  const leg = (lx, r) => { ctx.save(); ctx.translate(lx, -42); ctx.rotate(r);
+    P(NAVY, () => RR(-8, 0, 16, 18, 4)); P(SKIN, () => RR(-5, 16, 10, 10, 3));
+    P('#fff', () => RR(-5.5, 24, 11, 11, 2)); ctx.save(); ctx.strokeStyle = NAVY; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-4, 27); ctx.lineTo(4, 27); ctx.stroke(); ctx.restore();
+    P('#2a2a2a', () => E(4, 38, 10, 5)); ctx.restore(); };
   leg(-4, -a);
-  P('#8fc4ff', () => RR(-16, -84, 32, 46, 11));
-  P('#7a4a24', () => { ctx.moveTo(-14, -80); ctx.lineTo(14, -46); ctx.lineTo(18, -50); ctx.lineTo(-10, -84); ctx.closePath(); });
-  P('#a0703c', () => RR(-30, -56, 26, 24, 7));
+  // back arm
+  ctx.save(); ctx.translate(-8, -80); ctx.rotate(.5 - a * .5); P(UNI, () => RR(-6, 0, 12, 14, 5)); P(SKIN, () => RR(-4.5, 11, 9, 16, 4.5)); ctx.restore();
+  // shirt, shorts, mail bag on its strap
+  P(NAVY, () => RR(-16, -52, 32, 14, 5));
+  P(UNI, () => RR(-16, -88, 32, 40, 11));
+  ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = NAVY; ctx.beginPath(); ctx.moveTo(2, -86); ctx.lineTo(2, -54); ctx.stroke(); ctx.restore();
+  P('#ffd23f', () => RR(6, -80, 7, 6, 2));
+  P('#7a4a24', () => { ctx.moveTo(-14, -84); ctx.lineTo(14, -50); ctx.lineTo(18, -54); ctx.lineTo(-10, -88); ctx.closePath(); });
+  P('#a0703c', () => RR(-32, -60, 28, 26, 7)); P('#8a5c2c', () => RR(-32, -60, 28, 9, 5));
   leg(5, a);
-  ctx.save(); ctx.translate(6, -78); ctx.rotate(-1.6 + a * .5); P('#8fc4ff', () => RR(-6, 0, 12, 14, 5)); P(SKIN, () => RR(-4.5, 11, 9, 16, 4.5)); ctx.restore();
-  P(SKIN, () => RR(-12, -126, 28, 44, 13));
-  P('#fff', () => E(-3, -110, 8, 8)); P('#fff', () => E(10, -110, 8, 8));
-  ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(-7, -110, 2, 0, 7); ctx.arc(6, -110, 2, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(2, -95, 5, 4, 0, 0, 7); ctx.stroke();
-  P('#1f3d7a', () => { ctx.moveTo(-14, -118); ctx.quadraticCurveTo(0, -140, 18, -120); ctx.closePath(); });
-  P('#1f3d7a', () => RR(-24, -122, 18, 6, 3));
+  // throwing arm
+  ctx.save(); ctx.translate(8, -82); ctx.rotate(-1.6 + a * .5); P(UNI, () => RR(-6, 0, 12, 14, 5)); P(SKIN, () => RR(-4.5, 11, 9, 16, 4.5)); ctx.restore();
+  // neck + tall head
+  P(SKIN, () => RR(-6, -96, 13, 12, 4));
+  P(SKIN, () => RR(-14, -140, 30, 50, 14));
+  P(SKIN, () => E(-13, -112, 5.5, 7.5)); ctx.beginPath(); ctx.arc(-13, -112, 3, -1.2, 1.6); ctx.stroke();
+  // big overbite jaw, worried open mouth, walrus mustache
+  P(SKIN, () => { ctx.moveTo(-6, -112); ctx.quadraticCurveTo(30, -116, 29, -102); ctx.quadraticCurveTo(26, -90, 4, -92); ctx.quadraticCurveTo(-10, -96, -6, -112); });
+  P('#5a1f1f', () => E(19, -97, 4.5, 4));
+  P('#6b3d1c', () => { ctx.moveTo(8, -106); ctx.quadraticCurveTo(12, -100, 17, -103); ctx.quadraticCurveTo(22, -99, 27, -104); ctx.quadraticCurveTo(31, -108, 27, -110); ctx.quadraticCurveTo(18, -113, 10, -110); ctx.closePath(); });
+  // bulb nose and big joined eyes glancing back at Tug
+  P(SKIN, () => RR(16, -124, 16, 10, 5));
+  P('#fff', () => E(9, -127, 9, 9)); P('#fff', () => E(24, -127, 9, 9));
+  ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(5.5, -126, 2, 0, 7); ctx.arc(20.5, -126, 2, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1, -139); ctx.quadraticCurveTo(8, -143, 15, -140); ctx.moveTo(18, -141); ctx.quadraticCurveTo(25, -144, 32, -140); ctx.stroke();
+  // postal cap with visor and badge
+  if (XMAS) santaHat(-17, -138, 36, -30, -172);
+  else {
+    P(NAVY, () => { ctx.moveTo(-16, -136); ctx.quadraticCurveTo(-16, -156, 2, -156); ctx.quadraticCurveTo(20, -156, 19, -136); ctx.closePath(); });
+    P('#16204a', () => RR(-16, -140, 35, 6, 2));
+    P('#16204a', () => { ctx.moveTo(14, -138); ctx.quadraticCurveTo(32, -140, 36, -133); ctx.lineTo(14, -134); ctx.closePath(); });
+    P('#ffd23f', () => E(2, -148, 3.5, 3.5));
+  }
+  // sweat drop
+  ctx.save(); ctx.lineWidth = 2; P('#8fd0ff', () => { const sy = -130 + (t * 40 % 16); ctx.moveTo(-22, sy - 7); ctx.quadraticCurveTo(-17, sy, -22, sy + 2); ctx.quadraticCurveTo(-27, sy, -22, sy - 7); }); ctx.restore();
   ctx.restore();
 }
 function drawTruck(x) {
@@ -962,7 +1009,8 @@ function sparks(x, y, n, c) { for (let i = 0; i < n; i++) G.parts.push({ k: 'spa
 function spawnObs() {
   const g = G, who = 'tug';
   if (g.ev && (g.ev.k === 'mail' || g.ev.k === 'sprinkler' || g.ev.k === 'fetch')) { g.spawnT = .5; return; }
-  const k = pick(who === 'tug' ? ['squirrel', 'cat', 'dog', 'squirrel', 'cat', 'hydrant', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
+  // Thomas: squirrels only show up for a chase, never as plain obstacles
+  const k = pick(who === 'tug' ? ['cat', 'dog', 'cat', 'hydrant', 'dog', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
   const o = { k, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[k] };
   if (k === 'squirrel') o.vx = -90;
   if (k === 'trash') o.vx = -70;
@@ -1632,7 +1680,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
