@@ -44,6 +44,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .board li:first-child{border-top:0}
 .board li::before{content:counter(r);font-family:"Luckiest Guy",sans-serif;width:1.6em;color:var(--orange)}
 .board li.note::before{content:none}
+.board li.note{counter-increment:none}
+.board li[hidden]{display:none}
 .board li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{background:#ffe0ea}
 .score{font-size:54px;line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);margin:8px 0}
@@ -60,6 +62,28 @@ body:not(.playing) #bPause{display:none}
 claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
+.mt{margin-top:10px}
+.card{overflow:hidden}
+.cols{width:min(880px,100%)}
+@media (min-aspect-ratio:1/1) and (min-width:600px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cols>div:last-child h2{margin-top:4px}}
+#howOv .card{width:min(760px,100%)}
+#howOv .how{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media (max-height:620px){
+  .card{padding:12px 16px 14px}
+  h1{font-size:clamp(30px,7vh,44px)}
+  h2{font-size:20px;margin:8px 0 4px}
+  .tag{font-size:15px}
+  label{margin:6px 0 3px}
+  input{padding:6px 10px}
+  .big{margin-top:8px;font-size:22px;padding:6px}
+  button{min-height:40px;padding:6px 12px}
+  .how{margin-top:8px;gap:6px;font-size:14px}
+  .how div{padding:6px 8px}
+  .score{font-size:44px;margin:4px 0}
+  .board li{padding:4px 10px}
+  p{margin:4px 0}
+  claude-share{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -76,51 +100,66 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 
 <div id="menu" class="ov">
-  <div class="card">
+  <div class="card cols">
+    <div>
     <h1>Tuggernuts</h1>
     <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
     <label for="nick">Your name on the leaderboard</label>
     <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
     <button id="play" class="big">Start the walk</button>
+    <div class="row mt"><button id="toHow">How to play</button><button id="toSettings">⚙ Settings</button></div>
+    <claude-share></claude-share>
+    <p class="small">Version <span class="ver"></span></p>
+    </div>
+    <div>
+    <h2>Top walkers</h2>
+    <ol id="board1" class="board"></ol>
+    </div>
+  </div>
+</div>
+
+<div id="howOv" class="ov" hidden>
+  <div class="card">
+    <h1>How to play</h1>
     <div class="how">
       <div><b>Jump</b>Tap anywhere, Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Tennis ball</b>Grab it for zoomies: Tug glows, jumps super high and scores double for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
-    <h2>Top walkers</h2>
-    <ol id="board1" class="board"></ol>
-    <claude-share></claude-share>
-    <div class="row" style="margin-top:12px"><button id="toSettings">⚙ Settings &amp; credits</button></div>
-    <p class="small">Version <span class="ver"></span></p>
+    <button id="hBack" class="big">Back</button>
   </div>
 </div>
 
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
-    <div class="row"><button id="sMute"></button></div>
+    <div class="row mt"><button id="sMute"></button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <h2>Credits</h2>
     <p class="small">Game by Thomas, made with Claude.</p>
     <p class="small" id="credits"></p>
     <p class="small">Version <span class="ver"></span></p>
-    <div class="row" style="margin-top:12px"><button id="sBack" class="big">Back</button></div>
+    <button id="sBack" class="big">Back</button>
   </div>
 </div>
 
 <div id="over" class="ov" hidden>
-  <div class="card">
+  <div class="card cols">
+    <div>
     <h1>Walk's over!</h1>
     <div class="score" id="finalScore">0</div>
     <p id="overNote" class="tag"></p>
-    <div class="row"><button id="again" class="big">Walk again</button></div>
+    <button id="again" class="big">Walk again</button>
+    <div class="row mt"><button id="toMenu">Main menu</button></div>
+    <p class="small">Version <span class="ver"></span></p>
+    </div>
+    <div>
     <h2>Top walkers</h2>
     <ol id="board2" class="board"></ol>
     <p id="saveNote" class="small"></p>
-    <div class="row" style="margin-top:12px"><button id="toMenu">Main menu</button></div>
-    <p class="small">Version <span class="ver"></span></p>
+    </div>
   </div>
 </div>
 
@@ -1129,7 +1168,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '0.9.7';
+const VERSION = '0.9.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1172,10 +1211,12 @@ $('sMute').addEventListener('click', () => { unlock(); toggleMute(); sMuteLabel(
 $('bMute').addEventListener('click', sMuteLabel);
 $('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('settings'); });
 $('sBack').addEventListener('click', () => show('menu'));
+$('toHow').addEventListener('click', () => show('howOv'));
+$('hBack').addEventListener('click', () => show('menu'));
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings']) $(k).hidden = k !== id; document.body.classList.toggle('playing', !id && G && !G.demo); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); }
 function startDemo() { G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap the screen or Jump' },
@@ -1240,6 +1281,28 @@ $('quit').addEventListener('click', startDemo);
 $('bPause').addEventListener('click', togglePause);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 
+/* ---------- no-scroll fit (Thomas: no screen should scroll) ---------- */
+function fitAll() {
+  document.querySelectorAll('.ov:not([hidden]) .card').forEach(card => {
+    const kids = [...card.children]; kids.forEach(k => k.style.zoom = '');
+    card.querySelectorAll('.board li').forEach(li => li.hidden = false);
+    const over = () => card.scrollHeight > card.clientHeight + 1;
+    const rows = [...card.querySelectorAll('.board li:not(.note)')];
+    while (over() && rows.length > 3) {
+      const keep = rows.filter(li => !li.hidden);
+      if (keep.length <= 3) break;
+      const me = keep.findIndex(li => li.classList.contains('me'));
+      (me === keep.length - 1 ? keep[keep.length - 2] : keep[keep.length - 1]).hidden = true;
+    }
+    for (let z = 1, i = 0; over() && i < 14; i++) { z *= .94; kids.forEach(k => k.style.zoom = z); }
+  });
+}
+addEventListener('resize', () => requestAnimationFrame(fitAll));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => requestAnimationFrame(fitAll));
+if (document.fonts) document.fonts.ready.then(fitAll);
+{ let q = 0; const mo = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; fitAll(); }); });
+  document.querySelectorAll('.ov').forEach(o => mo.observe(o, { childList: true, characterData: true, subtree: true })); }
+
 /* ---------- shared leaderboard ---------- */
 let db = null, myId = null, board = [], boardState = 'loading', lastLocalAt = 0;
 // per-device top 10, used when the shared board isn't available (e.g. GitHub Pages)
@@ -1272,6 +1335,7 @@ function renderBoard() {
       li.append(n, s); el.append(li);
     });
   }
+  fitAll();
 }
 renderBoard();
 const boardTimer = setTimeout(() => { if (boardState === 'loading') { boardState = 'off'; renderBoard(); } }, 10000);
