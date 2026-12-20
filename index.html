@@ -127,7 +127,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="how">
       <div><b>Jump</b>Tap almost anywhere on the screen (or the Jump button), Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
-      <div><b>Watch for</b>Squirrel chases, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
+      <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -137,7 +137,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
-    <div class="row mt"><button id="sMute"></button></div>
+    <div class="row mt"><button id="sMute"></button><button class="ghostBtn"></button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <h2>Credits</h2>
@@ -171,7 +171,7 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>Paused</h1>
     <p class="tag">Tug is sniffing a lamp post.</p>
     <button id="resume" class="big">Keep walking</button>
-    <div class="row" style="margin-top:12px"><button id="quit">Quit to menu</button></div>
+    <div class="row" style="margin-top:12px"><button class="ghostBtn"></button><button id="quit">Quit to menu</button></div>
   </div>
 </div>
 
@@ -698,6 +698,7 @@ function drawWorld(g) {
   for (const c of g.cars) drawCar(c, g.t);
   if (g.ev && g.ev.k === 'truck') drawTruck(g.ev.x);
   if (g.ev && g.ev.k === 'mail') drawCarrier(g.ev.x, GY, g.t);
+  if (g.ev && g.ev.k === 'fetch') { drawKid(g.ev.x, GY, g.t, g.ev.arm); for (const b of g.ev.balls) drawFetchBall(b); }
   if (g.nightA > .01) {
     const na = g.nightA, ox = posB(g) + 26, oy = g.b.y - (swp(g) ? 50 : 82), L = W * 1.2, a1 = -.2, a2 = .38;
     ctx.save();
@@ -775,8 +776,9 @@ function ghostTick(g, rdt) {
   g.pt += rdt;
   if (g.rec.length < 9000 && g.pt >= g.rec.length * .1) g.rec.push([Math.round(g.dist), Math.round(g.d.y)]);
 }
+let ghostOn = store.get('ghostOn', '0') === '1';
 function drawGhost(g) {
-  if (!GHOST || g.demo || g.tut || g.park) return;
+  if (!ghostOn || !GHOST || g.demo || g.tut || g.park) return;
   const i = g.pt * 10, a = GHOST.d[Math.floor(i)], b = GHOST.d[Math.floor(i) + 1];
   if (!a) return;
   const f = b ? i % 1 : 0, gd = a[0] + ((b ? b[0] : a[0]) - a[0]) * f, gy = a[1] + ((b ? b[1] : a[1]) - a[1]) * f;
@@ -797,6 +799,9 @@ function newGame(demo) {
   };
 }
 const swp = g => g.sw > .5;
+// Thomas: only one special at a time (plant/wacky/swap, zoomies, squirrel chase, street events, fetch, dog park).
+// A plant or tennis ball waiting on screen counts too, so nothing else starts before it's picked up or gone.
+const busy = g => g.smoke > 0 || g.wacky > 0 || g.zoom > 0 || g.chase > 0 || !!g.ev || !!g.park || g.items.some(i => i.k === 'plant' || i.k === 'ball');
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
@@ -807,7 +812,7 @@ function sparks(x, y, n, c) { for (let i = 0; i < n; i++) G.parts.push({ k: 'spa
 
 function spawnObs() {
   const g = G, who = 'tug';
-  if (g.ev && (g.ev.k === 'mail' || g.ev.k === 'sprinkler')) { g.spawnT = .5; return; }
+  if (g.ev && (g.ev.k === 'mail' || g.ev.k === 'sprinkler' || g.ev.k === 'fetch')) { g.spawnT = .5; return; }
   const k = pick(who === 'tug' ? ['squirrel', 'cat', 'dog', 'squirrel', 'cat', 'hydrant', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
   const o = { k, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[k] };
   if (k === 'squirrel') o.vx = -90;
@@ -916,7 +921,7 @@ function doSwitch(g) {
 }
 function startEvent(g) {
   const swapOn = g.wacky > 0 && g.fx.includes('swap');
-  const k = pick(['mail', 'sprinkler', 'truck', 'night'].filter(e => e !== g.lastEv && !(swapOn && e === 'night'))); g.lastEv = k;
+  const k = pick(['mail', 'sprinkler', 'truck', 'night', 'fetch'].filter(e => e !== g.lastEv && !(swapOn && e === 'night'))); g.lastEv = k;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
@@ -926,6 +931,7 @@ function startEvent(g) {
     banner('Sprinklers!', 'Slippery and slow · jump the sprinkler heads', '#59b4f0', 2.2);
   }
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
+  if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
 }
@@ -954,6 +960,55 @@ function evUpdate(g, dt, dx, rdt) {
     if (ev.x > 60 && ev.x < W - 60 && (ev.dropT -= dt) <= 0) { g.items.push({ k: 'bacon', x: ev.x + 40, y: GY - R(28, 160) }); ev.dropT = R(.3, .5); sparks(ev.x + 40, GY - 20, 4, '#ff9aa8'); }
     if (ev.x < -320) endEvent(g);
   } else if (ev.k === 'night') { if (ev.t > ev.dur) endEvent(g); }
+  else if (ev.k === 'fetch') fetchUpdate(g, ev, dt, rdt);
+}
+// fetch: the kid throws 3 balls that arc over Tug's head; catch them in the air
+function fetchUpdate(g, ev, dt, rdt) {
+  const done = ev.thrown >= 3 && !ev.balls.length;
+  ev.x += done ? 300 * dt : (W - 280 - ev.x) * Math.min(1, dt * 2.5);
+  ev.arm = Math.max(0, ev.arm - rdt);
+  if (ev.thrown < 3 && ev.x < W - 250 && (ev.throwT -= dt) <= 0) {
+    const x0 = ev.x - 6, y0 = GY - 104, T = R(1.05, 1.3), tx = posT(g) + 110, ty = GY - R(175, 230);
+    ev.balls.push({ x: x0, y: y0, vx: (tx - x0) / T, vy: (ty - y0 - .5 * 900 * T * T) / T });
+    ev.thrown++; ev.arm = .35; ev.throwT = R(2, 2.6); sfx('jump');
+    pop(ev.x - 10, GY - 150, pick(['Fetch!', 'Go get it!', 'Catch, boy!']), '#fff', 18);
+  }
+  const box = boxT(g);
+  for (const b of ev.balls) {
+    b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (!g.d.ground && b.x > box[0] - 12 && b.x < box[2] + 12 && b.y > box[1] - 14 && b.y < box[3]) {
+      b.done = true; ev.caught++;
+      const p = 300 * mult(g); g.score += p; pop(b.x, b.y - 30, 'Great catch! +' + p, '#d8f03a', 24); sparks(b.x, b.y, 16, '#d8f03a'); bark(2); sfx('life');
+    } else if (b.y > GY - 6) { b.done = true; pop(Math.max(60, b.x), GY - 60, 'Missed it!', '#fff', 18); sparks(Math.max(20, b.x), GY - 6, 6, '#d8f03a'); }
+  }
+  ev.balls = ev.balls.filter(b => !b.done);
+  if (done && ev.x > W + 90) {
+    if (ev.caught === 3) { const p = 500 * mult(g); g.score += p; pop(W / 2, H * .25, 'Fetch champ! 3 for 3 +' + p, '#ffd23f', 26); sfx('life'); }
+    endEvent(g);
+  }
+}
+function drawKid(x, y, t, arm) {
+  ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const sw = Math.sin(t * 8) * .3;
+  for (const r of [sw, -sw]) { ctx.save(); ctx.translate(0, -30); ctx.rotate(r); P(SKIN, () => RR(-4, 0, 8, 26, 4)); P('#ff5c8a', () => E(3, 28, 8, 5)); ctx.restore(); }
+  P('#3a7bff', () => RR(-12, -40, 24, 14, 4));
+  P('#3fae45', () => RR(-13, -70, 26, 34, 9));
+  ctx.save(); ctx.translate(-8, -64); ctx.rotate(arm > 0 ? -2.6 + (.35 - arm) * 7 : .4); P(SKIN, () => RR(-4, 0, 8, 22, 4)); ctx.restore();
+  P(SKIN, () => E(0, -84, 14, 15));
+  P('#fff', () => E(-5, -87, 5.5, 5.5)); P('#fff', () => E(-15, -87, 5, 5));
+  ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(-7, -87, 1.7, 0, 7); ctx.arc(-16, -87, 1.7, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(-8, -78, 4, .3, 2.6); ctx.stroke();
+  P('#e23b3b', () => { ctx.moveTo(-13, -92); ctx.quadraticCurveTo(0, -108, 14, -92); ctx.closePath(); });
+  P('#e23b3b', () => RR(10, -95, 12, 5, 2));
+  if (XMAS) santaHat(-14, -95, 28, 22, -118, .7);
+  ctx.restore();
+}
+function drawFetchBall(b) {
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL;
+  ctx.fillStyle = 'rgba(20,15,40,.18)'; ctx.beginPath(); ctx.ellipse(b.x, GY, 9, 3, 0, 0, 7); ctx.fill();
+  P('#d8f03a', () => E(b.x, b.y, 9, 9));
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x - 9, b.y, 7, -1, 1); ctx.stroke();
+  ctx.restore();
 }
 function startChase(g) {
   g.chase = 7; g.chaseT = R(20, 32); g.wallT = Math.min(g.wallT, .4); g.spawnT = Math.max(g.spawnT, 1.2);
@@ -1014,10 +1069,10 @@ function update(dt) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
-    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
+    if (!g.demo && !busy(g) && (g.plantT -= dt) <= 0) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
-    if (!g.demo && g.who === 'tug' && (g.ballT -= dt) <= 0) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
-    if (g.who === 'tug' && g.chase <= 0 && g.smoke <= 0 && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0) startChase(g);
+    if (!g.demo && !busy(g) && (g.ballT -= dt) <= 0) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
+    if (!g.demo && !busy(g) && (g.chaseT -= dt) <= 0) startChase(g);
     if ((g.carT -= dt) <= 0) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
   for (const c of g.cars) {
@@ -1126,7 +1181,7 @@ function update(dt) {
   for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke') p.vy += 900 * rdt; }
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
-    if (!g.ev) { if (g.chase <= 0 && g.smoke <= 0 && (g.evT -= dt) <= 0) startEvent(g); }
+    if (!g.ev) { if (!busy(g) && (g.evT -= dt) <= 0) startEvent(g); }
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
@@ -1293,7 +1348,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1339,6 +1394,9 @@ $('sBack').addEventListener('click', () => show('menu'));
 $('xmasEd').hidden = !XMAS;
 { let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
   if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
+const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b.textContent = '👻 Best-run ghost: ' + (ghostOn ? 'on' : 'off'); b.setAttribute('aria-pressed', ghostOn); });
+ghostLabel();
+document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', () => { ghostOn = !ghostOn; store.set('ghostOn', ghostOn ? '1' : '0'); ghostLabel(); }));
 $('toHow').addEventListener('click', () => show('howOv'));
 $('hBack').addEventListener('click', () => show('menu'));
 
