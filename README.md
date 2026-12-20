@@ -1,0 +1,22 @@
+# Tuggernuts
+
+An endless runner about Brian and his huge black dog Tug, who can't pass a wall without jumping on it. Built for phone and browser, in a classic TV cartoon style (original characters).
+
+**Version:** 0.9.1
+
+## How to play
+
+Open `index.html` in a browser (serve the folder so the music loads, e.g. `python3 -m http.server`). A short tutorial runs at the start of every game.
+
+- **Jump:** tap, click, or press Space. Press again in the air to double jump.
+- You always control Tug. Jump onto walls for points and boosts; chain wall-to-wall jumps for a combo multiplier. Big walls or 3-combos drag Brian along for the ride.
+- Grab treats, tennis balls (zoomies), and bacon. Avoid squirrels, cats, puddles, other dogs, hydrants, and the leash pulling tight. You have a few lives.
+- Street events pop up along the way: the mail carrier, sprinklers, the bacon truck, and night walks.
+- Every so often there's a plant. They stop, smoke, and things get weird for a while.
+
+The shared leaderboard works when the game runs as a Claude artifact; elsewhere it just plays.
+
+## Credits
+
+- Game: made by Thomas with Claude.
+- Music: "Fluffing a Duck" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, https://creativecommons.org/licenses/by/4.0/
