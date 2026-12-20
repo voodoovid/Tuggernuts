@@ -81,7 +81,8 @@ claude-share{display:inline-block;margin-top:10px}
 .shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .shop button small{font-weight:600;opacity:.8}
 .shop button.on{background:#ffd23f}
-.shop button.locked{background:#eee;color:#666}
+.shop button.locked{background:#fff;color:#777}
+.shop button.own{background:#cfe3ff}
 .shop button.on small{opacity:1}
 .sw{display:inline-block;width:26px;height:10px;border:2px solid var(--ink);border-radius:5px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
@@ -1728,7 +1729,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.6';
+const VERSION = '1.5.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1791,7 +1792,7 @@ function renderCloset(note) {
     for (const it of list) {
       const have = it.cost === 0 || own.includes(slot + ':' + it.id), on = LOOK[slot] === it.id;
       const afford = !have && it.cost <= bank;
-      const b = document.createElement('button'); b.className = on ? 'on' : have ? '' : afford ? 'buy' : 'locked';
+      const b = document.createElement('button'); b.className = on ? 'on' : have ? 'own' : afford ? 'buy' : 'locked';
       const top = document.createElement('span');
       if (slot === 'collar') { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
       else top.textContent = HATICON[it.id];
@@ -1827,7 +1828,7 @@ function renderCloset(note) {
     const info = document.createElement('p'); info.className = 'small'; info.style.margin = '0'; info.style.alignSelf = 'center'; info.style.gridColumn = '2 / -1'; info.style.textAlign = 'left';
     info.textContent = 'Used up at the start of your next walk. Clean paws give 30 sec of higher jumps, and mud and sprinklers don\'t slow Tug.';
     box.append(b, info); }
-  $('shopNote').textContent = note || (canBuy() ? 'Green means you can buy it: tap it to buy and put it on. Tap anything you own to wear it.' : 'Keep walking to earn treats. Tap anything you own to wear it.');
+  $('shopNote').textContent = note || (canBuy() ? 'Gold = wearing · blue = yours · green = you can buy it · white = not yet. Tap to buy or wear.' : 'Gold = wearing · blue = yours · white = not yet. Keep walking to earn treats.');
   shopAlert(null);
 }
 $('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
