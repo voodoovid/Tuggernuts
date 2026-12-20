@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Tuggernuts">
 <meta name="theme-color" content="#ff7a3d">
-<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. Control switches between Brian and Tug as you jump squirrels, cats, puddles and other dogs, duck branches, wall-jump for treats, and stumble on a plant that makes the controls go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
+<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. One button: tap to jump and double-jump Tug over squirrels, cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -63,8 +63,9 @@ body.touch.playing #tbtns{display:flex}
 #bPause .ic{font-family:"Arial Black",sans-serif;letter-spacing:-2px}
 #bMute.off{background:#ffd9e2}
 @media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
-body:not(.playing) #bPause{display:none}
-#rot{display:none;position:fixed;top:14px;left:12px;right:110px;color:#fff;font-weight:800;font-size:15px;z-index:3}
+body:not(.playing) #corner{display:none}
+#rot{display:none;position:fixed;top:calc(max(14px,env(safe-area-inset-top) + 10px) + 62px);left:12px;right:12px;text-align:center;color:#fff;font-weight:800;font-size:15px;z-index:3;pointer-events:none}
+@media (min-width:700px) and (min-height:700px){#rot{top:calc(max(28px,env(safe-area-inset-top) + 20px) + 74px)}}
 @media (orientation:portrait){body.touch.playing #rot{display:block}}
 claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
@@ -82,6 +83,8 @@ claude-share{display:inline-block;margin-top:10px}
 .stats .tot{background:#ffd23f}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
+.quad{display:grid;grid-template-columns:repeat(4,1fr)}
+@media (max-width:560px){.quad{grid-template-columns:1fr 1fr}.opts{display:grid;grid-template-columns:1fr}.trio{gap:8px}.trio button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:15px}}
 .card{overflow:hidden}
 .cols{width:min(880px,100%)}
 @media (min-aspect-ratio:1/1) and (min-width:600px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cols>div:last-child h2{margin-top:4px}}
@@ -128,7 +131,7 @@ claude-share{display:inline-block;margin-top:10px}
     <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
     <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
-    <div class="row mt"><button id="toHow">How to play</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
+    <div class="row mt trio"><button id="toHow">How to play</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
     <claude-share></claude-share>
     <p class="small">Version <span class="ver"></span></p>
     </div>
@@ -170,7 +173,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
-    <div class="row mt"><button id="sMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button></div>
+    <div class="row mt opts"><button id="sMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <h2>Credits</h2>
@@ -205,13 +208,13 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Tug is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
-    <div class="row" style="margin-top:12px"><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
+    <div class="row quad" style="margin-top:12px"><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
   </div>
 </div>
 
 <script>
 {
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c'); let ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
 const H = 450, GY = 392, BX = 70, HZ = 318;
 const FONT = '"Luckiest Guy","Arial Black",sans-serif';
@@ -233,6 +236,21 @@ function resize() {
   cv.width = Math.round(W * S * DPR); cv.height = Math.round(H * S * DPR);
 }
 addEventListener('resize', resize); resize();
+// HUD lines in the top middle must stay clear of the Sound/Pause pills: HUDW is the free width around
+// the centre; when that is too tight (narrow landscape screens) the lines start below the pills (HUDY).
+let HUDY = 0, HUDW = 500;
+function hudLayout() {
+  const cr = cv.getBoundingClientRect(), co = document.getElementById('corner').getBoundingClientRect();
+  HUDY = 0; HUDW = W - 300;
+  if (!co.width || co.bottom <= cr.top + 4 || co.left >= cr.right) return;
+  const free = ((co.left - cr.left) / S - 14 - W / 2) * 2;
+  if (free >= 250) HUDW = Math.min(HUDW, free); else { HUDY = Math.max(0, (co.bottom - cr.top) / S - 8); HUDW = W - 40; }
+}
+const relayout = () => { resize(); hudLayout(); };
+addEventListener('orientationchange', () => setTimeout(relayout, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
+addEventListener('resize', hudLayout);
+cv.addEventListener('contextmenu', e => e.preventDefault());
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
 /* ---------- Christmas Edition: Dec 24-26 (player's local date) ----------
@@ -303,10 +321,15 @@ const P1 = 2700, P2 = 2100, P3 = 3200;
 function E(x, y, rx, ry, rot) { ctx.moveTo(x + rx * Math.cos(rot || 0), y + rx * Math.sin(rot || 0)); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
 function P(fill, f) { ctx.beginPath(); f(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); }
 function RR(x, y, w, h, r) { if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-function T(txt, x, y, size, fill, align) {
-  ctx.font = size + 'px ' + FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+let MIR = false; // true while the world is drawn mirrored, so words still read the right way round
+function T(txt, x, y, size, fill, align, maxW) {
+  ctx.font = size + 'px ' + FONT;
+  if (maxW) { const w = ctx.measureText(txt).width; if (w > maxW) { size = Math.max(11, size * maxW / w); ctx.font = size + 'px ' + FONT; } }
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  if (MIR) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); x = 0; y = 0; }
   ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size / 5); ctx.strokeStyle = OL; ctx.strokeText(txt, x, y);
   ctx.fillStyle = fill; ctx.fillText(txt, x, y);
+  if (MIR) ctx.restore();
 }
 /* outline-then-fill so overlapping parts merge into one clean cartoon shape */
 function blob(fill, parts, lw) {
@@ -794,16 +817,14 @@ function drawWorld(g) {
     const sx = Math.min(W - 40, Math.max(tx, posB(g)) + 230 + Math.sin(g.t * 2.5) * 40);
     let sy = GY; for (const w of g.walls) if (sx + 20 > w.x && sx < w.x + w.w) sy = Math.min(sy, GY - w.h);
     ctx.save(); ctx.translate(sx + 34, sy - Math.abs(Math.sin(g.t * 9)) * 26); ctx.scale(-1, 1); drawObs({ k: 'squirrel', x: 0, y: 0 }, g.t); ctx.restore();
-    T('Chase ' + Math.ceil(g.chase) + 's', W / 2, 84, 22, '#ff9a1f', 'center');
   }
-  if (g.zoom > 0 && !g.demo) { for (let i = 0; i < 2; i++) if (Math.random() < .5) g.parts.push({ k: 'spark', x: tx + R(20, 140), y: dg.y - R(10, 90), vx: R(-200, -80), vy: R(-60, 0), life: .4, max: .4, r: 3, c: '#d8f03a' }); }
   for (const o of g.obs) if (o.k === 'branch' || o.k === 'bird') drawObs(o, g.t);
   for (const c of g.cars) drawCar(c, g.t);
   if (g.ev && g.ev.k === 'truck') drawTruck(g.ev.x);
   if (g.ev && g.ev.k === 'mail') drawCarrier(g.ev.x, GY, g.t);
   if (g.ev && g.ev.k === 'fetch') {
     drawKid(g.ev.x, GY, g.t, { arm: g.ev.arm, wind: g.ev.wind });
-    if (g.ev.wind) { ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(g.ev.x - 70, GY - 176, 86, 32, 12)); ctx.restore(); ctx.save(); ctx.font = '20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#16121a'; ctx.fillText('Fetch!', g.ev.x - 27, GY - 159); ctx.restore(); }
+    if (g.ev.wind) { ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(g.ev.x - 70, GY - 176, 86, 32, 12)); ctx.restore(); ctx.save(); ctx.font = '20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#16121a'; ctx.translate(g.ev.x - 27, GY - 159); if (MIR) ctx.scale(-1, 1); ctx.fillText('Fetch!', 0, 0); ctx.restore(); }
     for (const b of g.ev.balls) drawFetchBall(b);
   }
   if (g.nightA > .01) {
@@ -825,6 +846,7 @@ function drawWorld(g) {
     if (p.k === 'smoke') { ctx.fillStyle = `rgba(235,235,245,${a * .8})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.8 - a), 0, 7); ctx.fill(); }
     else if (p.k === 'spark') { ctx.fillStyle = p.c; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     else if (p.k === 'drop') { ctx.fillStyle = '#59b4f0'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    else if (p.k === 'dust') { ctx.fillStyle = `rgba(214,200,172,${a * .75})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.7 - a), 0, 7); ctx.fill(); }
     else if (p.k === 'mud') { ctx.fillStyle = '#6b4320'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   }
   for (const p of g.pops) {
@@ -846,14 +868,16 @@ function drawHUD(g) {
   for (let i = 0; i < Math.max(g.lives, 3); i++) heart(30 + i * 30, 66, 1.15, i < g.lives ? '#ff3b5c' : '#ffffff55');
   ctx.save(); ctx.translate(26, 96); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore();
   T('× ' + g.treats, 42, 97, 18, '#fff');
-  const cx = W / 2;
-  if (g.combo >= 2) T('Wall combo ×' + g.combo, cx, 30, 26, '#7fe0ff', 'center');
+  const cx = W / 2; let hy = 30 + HUDY;
+  if (g.combo >= 2 && !g.park) { T('Wall combo ×' + g.combo, cx, hy, 26, '#7fe0ff', 'center', HUDW); hy += 32; }
   if (g.zoom > 0) {
-    const zy = g.combo >= 2 ? 62 : 30;
-    T('ZOOMIES! Super jumps · points ×2', cx, zy, 20, '#d8f03a', 'center');
-    ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(cx - 80, zy + 16, 160, 10, 5));
-    ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, zy + 18, 156 * g.zoom / 8, 6);
+    if (g.park) hy += 58;
+    T('ZOOMIES! Super jumps · points ×2', cx, hy, 20, '#d8f03a', 'center', HUDW);
+    ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(cx - 80, hy + 16, 160, 10, 5));
+    ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / 8), 6);
+    hy += 46;
   }
+  if (g.chase > 0) T('Chase ' + Math.ceil(g.chase) + 's', cx, hy, 22, '#ff9a1f', 'center', HUDW);
   if (g.wacky > 0) {
     const x = W - 16;
     T('Wacky ' + Math.ceil(g.wacky) + 's', x, 128, 24, `hsl(${(g.t * 200) % 360},90%,65%)`, 'right');
@@ -883,7 +907,7 @@ function ghostTick(g, rdt) {
   g.pt += rdt;
   if (g.rec.length < 9000 && g.pt >= g.rec.length * .1) g.rec.push([Math.round(g.dist), Math.round(g.d.y)]);
 }
-let ghostOn = store.get('ghostOn', '0') === '1';
+let ghostOn = store.get('ghostOn', '0') === '1', ghostCv = null;
 function drawGhost(g) {
   if (!ghostOn || !GHOST || g.demo || g.tut || g.park) return;
   const i = g.pt * 10, a = GHOST.d[Math.floor(i)], b = GHOST.d[Math.floor(i) + 1];
@@ -892,8 +916,17 @@ function drawGhost(g) {
   const startD = GHOST.d[0][0], myStart = g.rec.length ? g.rec[0][0] : g.dist;
   const x = posT(g) + (gd - startD) - (g.dist - myStart);
   if (x < -180 || x > W + 20) return;
-  ctx.save(); ctx.globalAlpha = .28; ctx.filter = 'grayscale(1) brightness(2.2)';
-  drawTug(x, gy, { ph: g.ph * 1.1, air: gy < GY - 2, t: g.t, ghost: true }); ctx.restore();
+  // Tug is drawn into a small buffer and washed pale there, so the ghost looks the same in every browser
+  const k = S * DPR, gw = Math.ceil(240 * k), gh = Math.ceil(200 * k), main = ctx;
+  if (!ghostCv) ghostCv = document.createElement('canvas');
+  if (ghostCv.width !== gw || ghostCv.height !== gh) { ghostCv.width = gw; ghostCv.height = gh; }
+  ctx = ghostCv.getContext('2d');
+  try {
+    ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, 240, 200);
+    drawTug(45, 184, { ph: g.ph * 1.1, air: gy < GY - 2, t: g.t, ghost: true });
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(226,238,255,.8)'; ctx.fillRect(0, 0, 240, 200);
+  } finally { ctx = main; }
+  ctx.save(); ctx.globalAlpha = .4; ctx.drawImage(ghostCv, x - 45, gy - 184, 240, 200); ctx.restore();
   ctx.save(); ctx.globalAlpha = .7; T('Best run', x + 90, gy - 140, 14, '#e8f4ff', 'center'); ctx.restore();
 }
 function newGame(demo) {
@@ -973,7 +1006,7 @@ function act(a) {
 }
 function doJump(g, who, ai) {
   if (who === 'brian') { const b = g.b; if (b.ground) { b.vy = -720; b.ground = false; if (!ai) sfx('jump'); } }
-  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * (g.zoom > 0 ? 1.18 : 1) * (g.wet ? .88 : 1); d.jumps++; d.ground = false; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } }
+  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * (g.zoom > 0 ? 1.18 : 1) * (g.wet ? .88 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') startGame(); return; }
@@ -1054,7 +1087,7 @@ function startEvent(g) {
 }
 function endEvent(g) {
   const ev = g.ev; g.ev = null; g.evT = R(16, 24);
-  if (ev.k === 'park') { g.park = null; $('bJump').textContent = 'Jump'; g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
+  if (ev.k === 'park') { g.park = null; jumpLabel(); g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
   const bonus = { mail: 150, sprinkler: 100, night: 200, park: 250 }[ev.k];
   if (bonus && !ev.hit) { const p = bonus * mult(g); g.score += p; pop(W / 2, H * .25, (ev.k === 'mail' ? 'Mail dodged!' : ev.k === 'night' ? 'Made it through the dark!' : ev.k === 'park' ? 'Clean run through the park!' : 'Stayed on your feet!') + ' +' + p, '#ffd23f', 24); sfx('life'); }
   else if (ev.k === 'truck') pop(W / 2, H * .25, 'Bacon run over!', '#ff7a8a', 22);
@@ -1120,7 +1153,7 @@ const PK = { top: 90, bot: 300, lane: [162, 238], tx: 330, bx: 200 }; // path ke
 function parkUpdate(g, ev, dt, rdt) {
   ev.pt += rdt;
   const go = (ph) => { ev.phase = ph; ev.pt = 0; };
-  if (ev.phase === 'gate') { if (ev.pt > 3.8) { go('count'); g.obs = []; g.items = []; g.walls = []; g.d.y = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; $('bJump').textContent = '⇅'; } return; }
+  if (ev.phase === 'gate') { if (ev.pt > 3.8) { go('count'); g.obs = []; g.items = []; g.walls = []; g.d.y = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.combo = 0; g.jbuf = 0; jumpLabel(); } return; }
   ev.ly += (ev.lane - ev.ly) * Math.min(1, rdt * 12); ev.by += (ev.ly - ev.by) * Math.min(1, rdt * 6);
   const spd = Math.min(560, g.speed + 40); ev.scroll += spd * dt;
   if (ev.phase === 'count') { if (ev.pt > 3) { go('run'); banner('GO!', '', '#7dff8a', .8); bark(2); } return; }
@@ -1141,12 +1174,12 @@ function parkUpdate(g, ev, dt, rdt) {
     if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 'b' ? 44 : 52)) {
       w.hit = true;
       if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
-      else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { $('bJump').textContent = 'Jump'; g.park = null; gameOver(g); return; } }
+      else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { g.park = null; jumpLabel(); gameOver(g); return; } }
     }
     if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
   }
   ev.walkers = ev.walkers.filter(w => w.x > -120 && !(w.k === 'b' && w.hit));
-  if (ev.run <= 0) { go('exit'); pop(W / 2, H * .3, 'Out the far gate!', '#fff', 24); }
+  if (ev.run <= 0) { go('exit'); jumpLabel(); pop(W / 2, H * .3, 'Out the far gate!', '#fff', 24); }
 }
 function drawParkTopDown(g, ev) {
   const sc = ev.scroll;
@@ -1198,12 +1231,13 @@ function drawParkTopDown(g, ev) {
   // big instructions during the countdown
   if (ev.phase === 'count') {
     ctx.fillStyle = 'rgba(22,18,26,.35)'; ctx.fillRect(0, 0, W, H);
-    T('DOG PARK SHORTCUT', W / 2, 50, 38, '#7dff8a', 'center');
-    T('TAP TO AVOID DOGPARKERS', W / 2, 96, 30, '#ffd23f', 'center');
-    T('⇅  tap almost anywhere to switch sides', W / 2, 128, 18, '#fff', 'center');
+    const py = Math.min(HUDY, 60);
+    T('DOG PARK SHORTCUT', W / 2, 50 + py, 38, '#7dff8a', 'center', HUDW);
+    T('TAP TO AVOID DOGPARKERS', W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
+    T('⇅  tap almost anywhere to switch sides', W / 2, 128 + py, 18, '#fff', 'center', HUDW);
     T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 340, 72, '#fff', 'center');
   }
-  if (ev.phase === 'run') { T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + 's', W / 2, 30, 24, '#7dff8a', 'center'); T('Tap = switch sides', W / 2, 58, 16, '#fff', 'center'); }
+  if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + 's', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
 }
 function drawParkGate(g, ev) {
   // side view: the gate rolls in, Tug lunges for it
@@ -1315,6 +1349,7 @@ function update(dt) {
   g.cars = g.cars.filter(c => c.x > -260 && c.x < W + 300);
   if (g.chase > 0) { g.chase -= rdt; if (Math.random() < rdt * 3) bark(1); if (g.chase <= 0) endChase(g); }
   g.zoom = Math.max(0, g.zoom - rdt);
+  if (g.zoom > 0 && !g.demo && !g.park && Math.random() < rdt * 60) g.parts.push({ k: 'spark', x: posT(g) + R(20, 140), y: g.d.y - R(10, 90), vx: R(-200, -80), vy: R(-60, 0), life: .4, max: .4, r: 3, c: '#d8f03a' });
   const mv = spd > 0 ? 1 : 0;
   for (const o of g.obs) o.x -= dx + (-o.vx) * dt * mv;
   for (const w of g.walls) w.x -= dx;
@@ -1372,11 +1407,13 @@ function update(dt) {
         break;
       }
     }
-    if (d.y >= GY) { d.y = GY; d.vy = 0; d.ground = true; d.jumps = 0; g.combo = 0; }
+    if (d.y >= GY) { if (d.vy > 500) for (let i = 0; i < 5; i++) g.parts.push({ k: 'dust', x: tx + R(45, 135), y: GY - R(1, 5), vx: R(-70, 70), vy: R(-28, -6), life: .38, max: .38, r: R(4, 7) }); d.y = GY; d.vy = 0; d.ground = true; d.jumps = 0; g.combo = 0; }
   } else if (d.y < GY) {
     const on = g.walls.some(w => fx2 > w.x + 10 && fx1 < w.x + w.w - 10 && Math.abs(GY - w.h - d.y) < 3);
     if (!on) { d.ground = false; d.vy = 0; d.jumps = 1; }
   }
+  // a tap just before landing still counts: jump on touchdown
+  if (g.jbuf > 0) { g.jbuf -= rdt; if (d.ground && !g.demo && !g.over && !g.park && g.smoke <= 0) { g.jbuf = 0; doJump(g, 'tug', false); } }
   // leash gap
   g.lunge = Math.max(0, g.lunge - rdt); g.sniff = Math.max(0, g.sniff - rdt);
   const target = g.ride > 0 ? 178 : g.chase > 0 ? 205 : 150 + (g.lunge > 0 ? 110 : 0) - (g.sniff > 0 ? 60 : 0);
@@ -1400,7 +1437,7 @@ function update(dt) {
       const ib = [it.x - 14, it.y - 14, it.x + 14, it.y + 14];
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
-      if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0) { it.got = true; startSmoke(g); } continue; }
+      if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0 && !g.park) { it.got = true; startSmoke(g); } continue; }
       if (it.k === 'ball') { it.got = true; if (!g.demo) { g.zoom = 8; banner('ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
@@ -1412,7 +1449,7 @@ function update(dt) {
       while (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } }
     }
   }
-  for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke') p.vy += 900 * rdt; }
+  for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : p.k === 'dust' ? dx : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke' && p.k !== 'dust') p.vy += 900 * rdt; }
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
     if (!g.ev) { if (g.chase <= 0 && g.smoke <= 0 && (g.evT -= dt) <= 0) startEvent(g); }
@@ -1431,7 +1468,7 @@ function draw() {
   if (g.shake > 0) ctx.translate(R(-7, 7) * g.shake * 2.5, R(-5, 5) * g.shake * 2.5);
   const wk = g.wacky > 0;
   if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(g.t * 2.3) * .075); const s = 1 + Math.sin(g.t * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
-  if (wk && g.fx.includes('flip')) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+  if (wk && g.fx.includes('flip')) { ctx.translate(W, 0); ctx.scale(-1, 1); MIR = true; }
   const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
   if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
   if (XMAS) drawSnow(g);
@@ -1439,7 +1476,7 @@ function draw() {
     const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - 3.4) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - .45) / .45 : 0;
     if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, f)})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
   }
-  ctx.restore();
+  ctx.restore(); MIR = false;
   if (g.mud > 0) drawSplats(g);
   drawHUD(g);
   const rev = wk && g.fx.includes('reverse') && !g.demo;
@@ -1587,7 +1624,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.6';
+const VERSION = '1.4.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1673,7 +1710,7 @@ function renderCloset(note) {
   $('shopNote').textContent = note || 'Tap something to buy it or put it on.';
 }
 $('toCloset').addEventListener('click', () => { unlock(); renderCloset(SAVED && SAVED.treats > (SAVED.bankedN || 0) ? 'Treats from your paused walk (' + SAVED.treats + ') are added when it ends.' : ''); show('closetOv'); });
-$('pCloset').addEventListener('click', () => { renderCloset(G && G.treats ? 'Treats from this walk (' + G.treats + ') are added when the walk ends.' : ''); show('closetOv'); });
+$('pCloset').addEventListener('click', () => { renderCloset(G && G.treats > (G.bankedN || 0) ? 'Treats from this walk (' + (G.treats - (G.bankedN || 0)) + ') are added when the walk ends.' : ''); show('closetOv'); });
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 $('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 $('toHow').addEventListener('click', () => show('howOv'));
@@ -1681,8 +1718,9 @@ $('hBack').addEventListener('click', () => show('menu'));
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); }
-function startDemo() { G = newGame(true); $('bJump').textContent = 'Jump'; show('menu'); }
+function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent = pk && (pk.phase === 'count' || pk.phase === 'run') ? '⇅' : 'Jump'; }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); }
+function startDemo() { G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
@@ -1715,11 +1753,12 @@ function drawTut(g) {
   const tu = g.tut, st = TUT[tu.step], touch = document.body.classList.contains('touch');
   if (!st) return;
   const cx = W / 2, pulse = 1 + Math.sin(g.t * 6) * .04;
-  T('Move ' + (tu.step + 1) + ' of ' + TUT.length, cx, 20, 15, '#fff', 'center');
-  ctx.save(); ctx.translate(cx, 60); ctx.scale(pulse, pulse);
-  T(st.name, 0, 0, 46, '#ffd23f', 'center'); ctx.restore();
+  const ty = HUDY;
+  T('Move ' + (tu.step + 1) + ' of ' + TUT.length, cx, 20 + ty, 15, '#fff', 'center');
+  ctx.save(); ctx.translate(cx, 60 + ty); ctx.scale(pulse, pulse);
+  T(st.name, 0, 0, 46, '#ffd23f', 'center', HUDW - 20); ctx.restore();
   const line = tu.phase === 'demo' ? 'Watch Tug…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
-  if (line) T(line, cx, 98, 22, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center');
+  if (line) T(line, cx, Math.max(98, 60 + ty + 40), 22, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center', W - 40);
 }
 // a walk left via Pause > Quit to menu is kept so it can be continued (Thomas)
 let SAVED = null;
@@ -1752,8 +1791,12 @@ $('toMenu').addEventListener('click', () => show('menu'));
 $('resume').addEventListener('click', togglePause);
 $('quit').addEventListener('click', () => { if (G && !G.demo && !G.over) { G.paused = true; SAVED = G; } startDemo(); menuState(); });
 $('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); G = SAVED; SAVED = null; menuState(); G.paused = false; togglePause(); });
-addEventListener('pagehide', () => { if (SAVED) bankTreats(SAVED); });
+// leaving mid-walk (closing the tab, switching apps) keeps the treats collected so far
+const bankNow = () => { const g0 = g0treats; if (SAVED) bankTreats(SAVED); if (G && !G.demo && !G.over) bankTreats(G); g0treats = g0; };
+addEventListener('pagehide', bankNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
+for (const id of ['bPause', 'bMute']) $(id).addEventListener('click', e => e.currentTarget.blur());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
 function hushAll() { try { mus.pause(); } catch (e) {} try { if (AC && AC.state === 'running') AC.suspend(); } catch (e) {} }
