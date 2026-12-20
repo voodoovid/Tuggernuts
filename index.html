@@ -635,7 +635,7 @@ function drawCarrier(x, y, t) {
   ctx.restore();
 }
 function drawTruck(x) {
-  ctx.save(); ctx.translate(x, H + 4); ctx.scale(.75, .75); ctx.lineWidth = 4; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(x, H + 4); ctx.scale(.5, .5); ctx.lineWidth = 5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
   P('#ff8fa3', () => RR(60, -150, 250, 130, 12));
   P('#ff8fa3', () => RR(-10, -110, 80, 90, 14));
   P('#cdeeff', () => RR(4, -100, 44, 34, 6));
@@ -849,11 +849,13 @@ function drawWorld(g) {
     else if (p.k === 'dust') { ctx.fillStyle = `rgba(214,200,172,${a * .75})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.7 - a), 0, 7); ctx.fill(); }
     else if (p.k === 'mud') { ctx.fillStyle = '#6b4320'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   }
+  const mir = MIR; MIR = false; // Thomas: pop-up text mirrors with the world when walking backwards
   for (const p of g.pops) {
     ctx.globalAlpha = Math.min(1, p.life * 2.5);
     T(p.text, p.x, p.y, p.size || 22, p.c || '#fff', 'center');
     ctx.globalAlpha = 1;
   }
+  MIR = mir;
 }
 
 function heart(x, y, s, fill) {
@@ -1107,8 +1109,8 @@ function evUpdate(g, dt, dx, rdt) {
     if (was && !g.wet) { pop(tx + 90, g.d.y - 140, 'Shake shake!', '#59b4f0', 22); for (let i = 0; i < 18; i++) g.parts.push({ k: 'drop', x: tx + R(40, 150), y: g.d.y - R(30, 90), vx: R(-260, 260), vy: R(-300, -80), life: .6, max: .6, r: R(2, 4) }); }
     if (ev.x + ev.w < -40) { g.wet = false; endEvent(g); }
   } else if (ev.k === 'truck') {
-    ev.x -= 95 * dt;
-    if (ev.x > 60 && ev.x < W - 60 && (ev.dropT -= dt) <= 0) { g.items.push({ k: 'bacon', x: ev.x + 40, y: GY - R(28, 160) }); ev.dropT = R(.3, .5); sparks(ev.x + 40, GY - 20, 4, '#ff9aa8'); }
+    ev.x -= 120 * dt;
+    if (ev.x > 60 && ev.x < W - 60 && (ev.dropT -= dt) <= 0) { g.items.push({ k: 'bacon', x: ev.x + 70, y: GY - R(28, 160) }); ev.dropT = R(.3, .5); sparks(ev.x + 40, GY - 20, 4, '#ff9aa8'); }
     if (ev.x < -320) endEvent(g);
   } else if (ev.k === 'night') { if (ev.t > ev.dur) endEvent(g); }
   else if (ev.k === 'fetch') fetchUpdate(g, ev, dt, rdt);
@@ -1624,7 +1626,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.7';
+const VERSION = '1.4.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
