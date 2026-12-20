@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .score{font-size:54px;line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);margin:8px 0}
 .small{font-size:14px;opacity:.85}
 #tbtns{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none;z-index:3}
-#tbtns button{pointer-events:auto;width:92px;height:92px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:20px;font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
+#tbtns button{pointer-events:auto;width:128px;height:128px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:26px;font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
 #corner{position:fixed;top:8px;right:8px;display:flex;gap:8px;z-index:4}
@@ -122,8 +122,8 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card">
     <h1>How to play</h1>
     <div class="how">
-      <div><b>Jump</b>Tap anywhere, Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
-      <div><b>Tennis ball</b>Grab it for zoomies: Tug glows, jumps super high and scores double for 8 seconds.</div>
+      <div><b>Jump</b>Tap almost anywhere on the screen (or the Jump button), Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
+      <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
@@ -426,6 +426,16 @@ function drawItem(it, t) {
     P('#d9534f', () => { ctx.moveTo(-16, -5); for (let x = -16; x <= 16; x += 4) ctx.lineTo(x, -5 + Math.sin(x * .4) * 3); for (let x = 16; x >= -16; x -= 4) ctx.lineTo(x, 5 + Math.sin(x * .4) * 3); ctx.closePath(); });
     ctx.strokeStyle = '#ffe0cc'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let x = -14; x <= 14; x += 4) ctx.lineTo(x, Math.sin(x * .4) * 3); ctx.stroke();
     ctx.restore();
+  } else if (it.k === 'steak') {
+    ctx.rotate(Math.sin(t * 3 + it.x) * .2); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+    P('#b5452f', () => { ctx.moveTo(-17, -2); ctx.bezierCurveTo(-18, -14, 4, -16, 14, -8); ctx.bezierCurveTo(22, -2, 18, 12, 4, 12); ctx.bezierCurveTo(-10, 13, -16, 8, -17, -2); });
+    ctx.save(); ctx.strokeStyle = '#ffe0cc'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.quadraticCurveTo(0, -9, 10, -3); ctx.moveTo(-8, 5); ctx.quadraticCurveTo(2, 1, 11, 5); ctx.stroke(); ctx.restore();
+    blob('#fff8e7', () => { E(17, -10, 4, 4); E(21, -6, 4, 4); }, 3);
+  } else if (it.k === 'gold') {
+    const gl = .5 + .5 * Math.sin(t * 7);
+    ctx.save(); ctx.fillStyle = `rgba(255,215,64,${.3 + gl * .3})`; ctx.beginPath(); ctx.arc(0, 0, 26 + gl * 6, 0, 7); ctx.fill(); ctx.restore();
+    ctx.scale(1.35, 1.35);
+    blob('#ffd23f', () => { E(-11, -4, 5.5, 5.5); E(-11, 4, 5.5, 5.5); E(11, -4, 5.5, 5.5); E(11, 4, 5.5, 5.5); ctx.rect(-11, -4, 22, 8); }, 5);
   } else if (it.k === 'ball') {
     const gl = .5 + .5 * Math.sin(t * 8);
     ctx.save(); ctx.fillStyle = `rgba(216,240,58,${.25 + gl * .3})`; ctx.beginPath(); ctx.arc(0, 0, 24 + gl * 6, 0, 7); ctx.fill(); ctx.restore();
@@ -734,6 +744,12 @@ function spawnWall() {
   const tugMode = !g.demo && g.who === 'tug';
   g.wallT = (x - x0) / Math.max(220, g.speed) + (g.chase > 0 ? R(.15, .5) : tugMode ? R(.7, 1.8) : R(2, 3.5));
 }
+// zoomies-only sky treats, up high where only super jumps reach comfortably
+function spawnSky(g) {
+  const k = Math.random() < .35 ? 'gold' : 'steak', n = k === 'gold' ? 1 : 3, base = R(230, 310);
+  for (let i = 0; i < n; i++) g.items.push({ k, x: W + 40 + i * 56, y: GY - base - (n > 1 ? Math.sin(i / (n - 1) * Math.PI) * 30 : 0) });
+  g.skyT = R(.9, 1.4);
+}
 function spawnItem() {
   const g = G, n = 3 + (Math.random() * 3 | 0), arc = Math.random() < .4;
   for (let i = 0; i < n; i++) g.items.push({ k: 'bone', x: W + 40 + i * 40, y: GY - 30 - (arc ? Math.sin(i / (n - 1) * Math.PI) * 70 : 0) });
@@ -761,7 +777,8 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyM') toggleMute();
 });
 let tStart = null;
-cv.addEventListener('pointerdown', e => { unlock(); act('jump'); });
+// tap (almost) anywhere to jump: whole screen except buttons, fields and menus
+document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, claude-share, #corner, #tbtns')) return; unlock(); act('jump'); });
 const hold = (el, down, up) => { el.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); down(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => up && up()); };
 hold($('bJump'), () => act('jump'));
 
@@ -797,7 +814,8 @@ function doSwitch(g) {
   sfx('switch'); bark(1);
 }
 function startEvent(g) {
-  const k = pick(['mail', 'sprinkler', 'truck', 'night'].filter(e => e !== g.lastEv)); g.lastEv = k;
+  const swapOn = g.wacky > 0 && g.fx.includes('swap');
+  const k = pick(['mail', 'sprinkler', 'truck', 'night'].filter(e => e !== g.lastEv && !(swapOn && e === 'night'))); g.lastEv = k;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
@@ -852,7 +870,7 @@ function startWacky(g) {
   const all = ['wobble', 'slow', 'psych', 'flip'];
   for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
   g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0)); g.wacky = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
-  if (Math.random() < .4 || (g.noSwap || 0) >= 2) {
+  if ((Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
     g.noSwap = 0;
     g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = 14; g.inv = 2.5; g.ride = 0; g.chase = 0;
     banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
@@ -894,6 +912,7 @@ function update(dt) {
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
     if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
+    if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
     if (!g.demo && g.who === 'tug' && (g.ballT -= dt) <= 0) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
     if (g.who === 'tug' && g.chase <= 0 && g.smoke <= 0 && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0) startChase(g);
     if ((g.carT -= dt) <= 0) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
@@ -991,12 +1010,13 @@ function update(dt) {
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
       if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0) { it.got = true; startSmoke(g); } continue; }
-      if (it.k === 'ball') { it.got = true; if (!g.demo) { g.zoom = 8; banner('ZOOMIES!', 'Tennis ball! Super-high jumps and double points', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
+      if (it.k === 'ball') { it.got = true; if (!g.demo) { g.zoom = 8; banner('ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
-      const pts = (it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
+      const pts = (it.k === 'gold' ? 150 : it.k === 'steak' ? 60 : it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
       g.score += pts; g.treats++; sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
-      if (it.hi || it.k === 'bacon') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
+      if (it.hi || it.k === 'bacon' || it.k === 'steak') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
+      if (it.k === 'gold') { pop(it.x, it.y - 30, 'Golden bone! +' + pts, '#ffd23f', 24); sparks(it.x, it.y, 14, '#ffd23f'); bark(1); }
       if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } }
     }
   }
@@ -1168,7 +1188,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '0.9.8';
+const VERSION = '0.9.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1219,7 +1239,7 @@ const nick = $('nick'); nick.value = store.get('name', '');
 function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); }
 function startDemo() { G = newGame(true); show('menu'); }
 const TUT = [
-  { name: 'Jump', key: 'Space or ↑', touch: 'Tap the screen or Jump' },
+  { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
 ];
 function tutUpdate(g, dt) {
@@ -1242,7 +1262,7 @@ function tutUpdate(g, dt) {
     tu.step++; tu.t = 0; tu.a = 0; tu.phase = 'demo';
     if (tu.step >= TUT.length) {
       g.tut = null; store.set('tut', '1'); g.spawnT = 1.5; g.wallT = .6;
-      banner('Let\'s go, Tug!', 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
+      banner('Let\'s go, Tug!', document.body.classList.contains('touch') ? 'Tap almost anywhere to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
     }
   }
 }
@@ -1280,6 +1300,13 @@ $('resume').addEventListener('click', togglePause);
 $('quit').addEventListener('click', startDemo);
 $('bPause').addEventListener('click', togglePause);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
+// leaving the screen (app switch, lock, tab change, closing): stop all sound right away
+function hushAll() { try { mus.pause(); } catch (e) {} try { if (AC && AC.state === 'running') AC.suspend(); } catch (e) {} }
+function wakeAudio() { try { if (AC && AC.state === 'suspended' && !document.hidden) AC.resume(); } catch (e) {} }
+document.addEventListener('visibilitychange', () => document.hidden ? hushAll() : wakeAudio());
+addEventListener('pagehide', hushAll);
+addEventListener('freeze', hushAll);
+addEventListener('pageshow', wakeAudio);
 
 /* ---------- no-scroll fit (Thomas: no screen should scroll) ---------- */
 function fitAll() {

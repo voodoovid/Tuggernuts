@@ -2,7 +2,7 @@
 
 An endless runner about Brian and his huge black dog Tug, who can't pass a wall without jumping on it. Built for phone and browser, in a classic TV cartoon style (original characters).
 
-**Version:** 0.9.8
+**Version:** 0.9.9
 
 **Play:** https://voodoovid.github.io/Tuggernuts/
 
@@ -10,9 +10,9 @@ An endless runner about Brian and his huge black dog Tug, who can't pass a wall 
 
 Open `index.html` in a browser (serve the folder so the music loads, e.g. `python3 -m http.server`). A short tutorial runs at the start of every game.
 
-- **Jump:** tap, click, or press Space. Press again in the air to double jump.
+- **Jump:** tap almost anywhere on the screen (or the big Jump button), click, or press Space. Press again in the air to double jump.
 - You always control Tug. Jump onto walls for points and boosts; chain wall-to-wall jumps for a combo multiplier. Big walls or 3-combos drag Brian along for the ride.
-- Grab treats, tennis balls (zoomies), and bacon. Avoid squirrels, cats, puddles, other dogs, hydrants, and the leash pulling tight. You have a few lives.
+- Grab treats and bacon. Tennis balls give zoomies: super jumps, double points, and steaks and golden bones up in the sky. Avoid squirrels, cats, puddles, other dogs, hydrants, and the leash pulling tight. You have a few lives.
 - Street events pop up along the way: the mail carrier, sprinklers, the bacon truck, and night walks.
 - Every so often there's a plant. They stop, smoke, and things get weird for a while.
 
