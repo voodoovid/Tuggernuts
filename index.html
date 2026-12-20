@@ -51,7 +51,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .score{font-size:54px;line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);margin:8px 0}
 .small{font-size:14px;opacity:.85}
 #tbtns{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none;z-index:3}
-#tbtns button{pointer-events:auto;width:128px;height:128px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:26px;font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
+body.leftJump #tbtns{justify-content:flex-start}
+body.leftJump #tbtns #bJump{background:rgba(255,154,31,.5)}
+#tbtns button{pointer-events:auto;width:104px;height:104px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:22px;font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
 /* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
@@ -167,7 +169,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
-    <div class="row mt"><button id="sMute"></button><button class="ghostBtn"></button></div>
+    <div class="row mt"><button id="sMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <h2>Credits</h2>
@@ -202,7 +204,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Tug is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
-    <div class="row" style="margin-top:12px"><button class="ghostBtn"></button><button id="quit">Quit to menu</button></div>
+    <div class="row" style="margin-top:12px"><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
   </div>
 </div>
 
@@ -1083,7 +1085,7 @@ function evUpdate(g, dt, dx, rdt) {
 function kidSpot(g) {
   let x = W - 280;
   const btn = $('bJump'), cr = cv.getBoundingClientRect();
-  if (btn && btn.offsetParent) { const br = btn.getBoundingClientRect(); if (br.top < cr.bottom && br.left < cr.right) x = Math.min(x, (br.left - cr.left) / S - 50); }
+  if (btn && btn.offsetParent && !jumpLeft) { const br = btn.getBoundingClientRect(); if (br.top < cr.bottom && br.left < cr.right) x = Math.min(x, (br.left - cr.left) / S - 50); }
   return Math.max(posT(g) + 330, x);
 }
 function fetchUpdate(g, ev, dt, rdt) {
@@ -1584,7 +1586,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.2';
+const VERSION = '1.4.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1631,6 +1633,10 @@ $('sBack').addEventListener('click', () => show('menu'));
 $('xmasEd').hidden = !XMAS;
 { let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
   if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
+let jumpLeft = store.get('jumpSide', 'right') === 'left';
+const sideLabel = () => { document.body.classList.toggle('leftJump', jumpLeft); document.querySelectorAll('.sideBtn').forEach(b => b.textContent = 'Jump button: ' + (jumpLeft ? '◀ left' : 'right ▶')); };
+sideLabel();
+document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', () => { jumpLeft = !jumpLeft; store.set('jumpSide', jumpLeft ? 'left' : 'right'); sideLabel(); }));
 const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b.textContent = '👻 Best-run ghost: ' + (ghostOn ? 'on' : 'off'); b.setAttribute('aria-pressed', ghostOn); });
 ghostLabel();
 document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', () => { ghostOn = !ghostOn; store.set('ghostOn', ghostOn ? '1' : '0'); ghostLabel(); }));
