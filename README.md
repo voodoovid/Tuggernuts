@@ -2,7 +2,9 @@
 
 An endless runner about Brian and his huge black dog Tug, who can't pass a wall without jumping on it. Built for phone and browser, in a classic TV cartoon style (original characters).
 
-**Version:** 0.9.1
+**Version:** 0.9.3
+
+**Play:** https://voodoovid.github.io/Tuggernuts/
 
 ## How to play
 
@@ -14,7 +16,7 @@ Open `index.html` in a browser (serve the folder so the music loads, e.g. `pytho
 - Street events pop up along the way: the mail carrier, sprinklers, the bacon truck, and night walks.
 - Every so often there's a plant. They stop, smoke, and things get weird for a while.
 
-The shared leaderboard works when the game runs as a Claude artifact; elsewhere it just plays.
+The shared leaderboard works when the game runs as a Claude artifact. Everywhere else (like GitHub Pages) it keeps a top-10 list on each device.
 
 ## Credits
 
