@@ -209,11 +209,12 @@ const XMAS = (() => {
   try { const v = sessionStorage.getItem('tug.xmas'); if (v) return v === '1'; } catch (e) {}
   const n = new Date(); return n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26;
 })();
-function santaHat(x, y, w, tipX, tipY) {
+function santaHat(x, y, w, tipX, tipY, k) {
+  k = k || 1;
   // red cone flopping toward the tip, white fur brim and pom-pom
   P('#e0262b', () => { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + w * .3, tipY - 6, tipX, tipY); ctx.quadraticCurveTo(x + w * .75, y - (y - tipY) * .45, x + w, y); ctx.closePath(); });
-  P('#fff', () => RR(x - 4, y - 5, w + 8, 11, 5.5));
-  P('#fff', () => E(tipX, tipY, 6.5, 6.5));
+  P('#fff', () => RR(x - 4 * k, y - 5 * k, w + 8 * k, 11 * k, 5.5 * k));
+  P('#fff', () => E(tipX, tipY, 6.5 * k, 6.5 * k));
 }
 
 /* ---------- scenery ---------- */
@@ -366,7 +367,7 @@ function drawTug(x, y, o) {
 }
 
 /* ---------- obstacles and items ---------- */
-const SIZES = { bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
+const SIZES = { mud: { w: 92, h: 12 }, bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
 function drawObs(o, t) {
   ctx.save(); ctx.translate(o.x, o.y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const bob = Math.sin(t * 20 + o.x * .05);
@@ -420,6 +421,10 @@ function drawObs(o, t) {
     P('#e23b3b', () => E(14, -34, 10, 8));
     P('#e23b3b', () => RR(-1, -24, 30, 8, 3));
     P('#ffd23f', () => RR(2, -4, 24, 5, 2));
+  } else if (o.k === 'mud') {
+    P('#7a4e26', () => { ctx.moveTo(4, -2); ctx.bezierCurveTo(0, -12, 30, -14, 46, -11); ctx.bezierCurveTo(70, -15, 94, -10, 88, -2); ctx.bezierCurveTo(80, 4, 14, 5, 4, -2); });
+    ctx.save(); ctx.fillStyle = '#5a3818'; ctx.beginPath(); ctx.ellipse(30, -5, 9, 3, 0, 0, 7); ctx.ellipse(62, -6, 12, 3.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9b6a3a'; const bb = (t * 2 + o.x * .01) % 1; ctx.globalAlpha = 1 - bb; ctx.beginPath(); ctx.arc(48, -7 - bb * 6, 2 + bb * 3, 0, 7); ctx.fill(); ctx.restore();
   } else if (o.k === 'puddle') {
     P('#59b4f0', () => E(o.w / 2, -3, o.w / 2, 7));
     ctx.save(); ctx.strokeStyle = '#dff4ff'; ctx.beginPath(); ctx.moveTo(18, -5); ctx.lineTo(34, -6); ctx.moveTo(48, -3); ctx.lineTo(56, -3); ctx.stroke(); ctx.restore();
@@ -435,6 +440,8 @@ function drawObs(o, t) {
     P('#ff9a1f', () => { ctx.moveTo(-1, -19); ctx.lineTo(-9, -16); ctx.lineTo(-1, -14); ctx.closePath(); });
     P('#fff', () => E(5, -20, 2.5, 2.5));
   }
+  if (XMAS) { const hp = { squirrel: [-2, -25 + bob, 14, -9, -37 + bob], cat: [-1, -36, 18, -8, -53], dog: [3, -45, 18, -4, -61] }[o.k];
+    if (hp) { ctx.lineWidth = 2.5; santaHat(hp[0], hp[1], hp[2], hp[3], hp[4], .55); } }
   ctx.restore();
 }
 function drawItem(it, t) {
@@ -542,6 +549,16 @@ function drawCar(c, t) {
 
 /* ---------- world ---------- */
 let skyGrad;
+function drawSplats(g) {
+  ctx.save(); ctx.globalAlpha = Math.min(1, g.mud / .7) * .92; ctx.fillStyle = '#6b4320'; ctx.strokeStyle = '#3e2610'; ctx.lineWidth = 3;
+  for (const s of g.splats) {
+    ctx.beginPath();
+    for (let i = 0; i <= s.n * 2; i++) { const a = s.a + i / (s.n * 2) * Math.PI * 2, rr = s.r * (i % 2 ? .62 : 1); ctx[i ? 'lineTo' : 'moveTo'](s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr + (2.8 - g.mud) * 14); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(s.x + s.r * .7, s.y + s.r * .9 + (2.8 - g.mud) * 22, 5, 9, 0, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawSnow(g) {
   ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
   for (let i = 0; i < 70; i++) {
@@ -637,6 +654,7 @@ function drawWorld(g) {
   // characters
   const b = g.b, dg = g.d, tx = posT(g), bx = posB(g), up = swp(g);
   ctx.fillStyle = 'rgba(20,15,40,.18)';
+  drawGhost(g);
   const shadowY = (x1, x2) => { let y = GY; for (const w of g.walls) if (x2 > w.x && x1 < w.x + w.w && GY - w.h >= dg.y - 3) y = Math.min(y, GY - w.h); return y; };
   { const sy = shadowY(tx + 40, tx + 130), k = Math.max(.4, 1 - (sy - dg.y) / 300); ctx.beginPath(); ctx.ellipse(tx + (up ? 78 : 85), sy, (up ? 34 : 62) * k, 8 * k, 0, 0, 7); ctx.fill(); }
   { const k = Math.max(.4, 1 - (GY - b.y) / 300); ctx.beginPath(); ctx.ellipse(bx + (up ? 0 : 2), GY, (up ? 50 : 24) * k, 6 * k, 0, 0, 7); ctx.fill(); }
@@ -699,6 +717,7 @@ function drawWorld(g) {
     if (p.k === 'smoke') { ctx.fillStyle = `rgba(235,235,245,${a * .8})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.8 - a), 0, 7); ctx.fill(); }
     else if (p.k === 'spark') { ctx.fillStyle = p.c; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     else if (p.k === 'drop') { ctx.fillStyle = '#59b4f0'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    else if (p.k === 'mud') { ctx.fillStyle = '#6b4320'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   }
   for (const p of g.pops) {
     ctx.globalAlpha = Math.min(1, p.life * 2.5);
@@ -746,13 +765,35 @@ function drawHUD(g) {
 /* ---------- game state ---------- */
 const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
 let G = null;
+// best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
+function bankTreats(g) { if (!g.demo && g.treats > 0) store.set('bank', (+store.get('bank', 0) || 0) + g.treats); }
+let GHOST = null;
+function loadGhost() { try { const v = JSON.parse(store.get('ghost', 'null')); GHOST = v && Array.isArray(v.d) && v.d.length > 20 ? v : null; } catch (e) { GHOST = null; } }
+loadGhost();
+function ghostTick(g, rdt) {
+  if (g.demo || g.tut || g.over) return;
+  g.pt += rdt;
+  if (g.rec.length < 9000 && g.pt >= g.rec.length * .1) g.rec.push([Math.round(g.dist), Math.round(g.d.y)]);
+}
+function drawGhost(g) {
+  if (!GHOST || g.demo || g.tut || g.park) return;
+  const i = g.pt * 10, a = GHOST.d[Math.floor(i)], b = GHOST.d[Math.floor(i) + 1];
+  if (!a) return;
+  const f = b ? i % 1 : 0, gd = a[0] + ((b ? b[0] : a[0]) - a[0]) * f, gy = a[1] + ((b ? b[1] : a[1]) - a[1]) * f;
+  const startD = GHOST.d[0][0], myStart = g.rec.length ? g.rec[0][0] : g.dist;
+  const x = posT(g) + (gd - startD) - (g.dist - myStart);
+  if (x < -180 || x > W + 20) return;
+  ctx.save(); ctx.globalAlpha = .28; ctx.filter = 'grayscale(1) brightness(2.2)';
+  drawTug(x, gy, { ph: g.ph * 1.1, air: gy < GY - 2, t: g.t, ghost: true }); ctx.restore();
+  ctx.save(); ctx.globalAlpha = .7; T('Best run', x + 90, gy - 140, 14, '#e8f4ff', 'center'); ctx.restore();
+}
 function newGame(demo) {
   return {
     demo, over: false, paused: false, t: 0, dist: 0, speed: demo ? 300 : 265, cur: 0, score: 0, lives: 3, treats: 0, ph: 0,
     who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(14, 20), lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
     b: { y: GY, vy: 0, ground: true, slip: 0, hurt: 0, duckT: 0 }, d: { y: GY, vy: 0, ground: true, jumps: 0 },
     gap: 150, lunge: 0, sniff: 0, obs: [], walls: [], items: [], pops: [], parts: [],
-    smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: 25
+    smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: 25, mud: 0, splats: [], pt: 0, rec: []
   };
 }
 const swp = g => g.sw > .5;
@@ -767,7 +808,7 @@ function sparks(x, y, n, c) { for (let i = 0; i < n; i++) G.parts.push({ k: 'spa
 function spawnObs() {
   const g = G, who = 'tug';
   if (g.ev && (g.ev.k === 'mail' || g.ev.k === 'sprinkler')) { g.spawnT = .5; return; }
-  const k = pick(who === 'tug' ? ['squirrel', 'cat', 'dog', 'squirrel', 'cat', 'hydrant'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
+  const k = pick(who === 'tug' ? ['squirrel', 'cat', 'dog', 'squirrel', 'cat', 'hydrant', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
   const o = { k, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[k] };
   if (k === 'squirrel') o.vx = -90;
   if (k === 'trash') o.vx = -70;
@@ -833,12 +874,21 @@ const hold = (el, down, up) => { el.addEventListener('pointerdown', e => { e.pre
 hold($('bJump'), () => act('jump'));
 
 /* ---------- update ---------- */
+function mudSplat(g) {
+  g.mud = 2.8; g.splats = [];
+  for (let i = 0; i < 9; i++) g.splats.push({ x: R(40, W - 40), y: R(40, H - 60), r: R(26, 60), n: 5 + (Math.random() * 4 | 0), a: R(0, 6) });
+  const tx = posT(g);
+  pop(tx + 100, g.d.y - 150, 'Shake shake... SPLAT!', '#c58a52', 24);
+  for (let i = 0; i < 26; i++) g.parts.push({ k: 'mud', x: tx + R(40, 150), y: g.d.y - R(20, 90), vx: R(-320, 320), vy: R(-380, -80), life: .8, max: .8, r: R(3, 6) });
+  sfx('hit'); bark(1);
+}
 function hurt(g, o) {
+  if (o.k === 'mud') { mudSplat(g); return; }
   if (g.ev) g.ev.hit = true;
   g.lives--; g.inv = 1.7; g.shake = .4;
   const tx = posT(g);
   const at = [tx + 110, g.d.y - (swp(g) ? 190 : 130)];
-  const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', branch: 'Bonk!', bird: 'Pigeon to the face!' }[o.k];
+  const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', mud: 'Splat!', branch: 'Bonk!', bird: 'Pigeon to the face!' }[o.k];
   pop(at[0], at[1], msg, '#ffd23f', 24);
   if (g.who === 'tug') {
     if (o.k === 'dog' || o.k === 'hydrant') { g.sniff = .7; bark(1); }
@@ -853,7 +903,8 @@ function hurt(g, o) {
 function gameOver(g) {
   g.over = true; g.overT = 0; banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over');
   const sc = Math.floor(g.score), best = +store.get('best', 0);
-  if (sc > best) store.set('best', sc);
+  if (sc > best) { store.set('best', sc); if (g.rec && g.rec.length > 20) store.set('ghost', JSON.stringify({ s: sc, d: g.rec })); }
+  bankTreats(g);
   submitScore(sc);
   setTimeout(() => showOver(sc, best), 1500);
 }
@@ -942,7 +993,8 @@ function update(dt) {
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); }
   g.sw += ((g.wacky > 0 && g.fx.includes('swap') ? 1 : 0) - g.sw) * Math.min(1, rdt * 3);
-  let spd = g.speed * (g.chase > 0 ? 1.3 : 1) * (g.wet ? .7 : 1);
+  if (g.mud > 0) g.mud = Math.max(0, g.mud - rdt);
+  let spd = g.speed * (g.chase > 0 ? 1.3 : 1) * (g.wet ? .7 : 1) * (g.mud > 1.8 ? .8 : 1);
   if (g.smoke > 0) {
     g.smoke -= rdt; spd = 0;
     if (Math.random() < rdt * 14) g.parts.push({ k: 'smoke', x: BX + 54 + R(-4, 4), y: g.b.y - 86, vx: R(10, 50), vy: R(-50, -25), life: 1.6, max: 1.6, r: R(6, 11) });
@@ -952,6 +1004,7 @@ function update(dt) {
   g.cur = spd;
   const dx = spd * dt; g.dist += dx;
   if (g.tut && !g.over) tutUpdate(g, rdt);
+  ghostTick(g, rdt);
   const playing = !g.demo && !g.over && g.smoke <= 0 && !g.tut;
   if (playing) {
     g.speed = Math.min(640, g.speed + 4.5 * dt);
@@ -1093,6 +1146,7 @@ function draw() {
   drawWorld(g);
   if (XMAS) drawSnow(g);
   ctx.restore();
+  if (g.mud > 0) drawSplats(g);
   drawHUD(g);
   const rev = wk && g.fx.includes('reverse') && !g.demo;
   const ps = wk && g.fx.includes('psych') ? `hue-rotate(${(g.t * 150) % 360 | 0}deg) saturate(1.8)` : '';
@@ -1239,7 +1293,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
