@@ -392,17 +392,17 @@ function drawCollar(t) {
   const c = collarFill(t);
   const band = () => { ctx.beginPath(); ctx.moveTo(101, -80); ctx.quadraticCurveTo(102, -56, 124, -46); };
   ctx.save(); ctx.lineCap = 'round';
-  band(); ctx.strokeStyle = OL; ctx.lineWidth = 17; ctx.stroke();
-  band(); ctx.strokeStyle = c; ctx.lineWidth = 10.5; ctx.stroke();
+  band(); ctx.strokeStyle = OL; ctx.lineWidth = 12; ctx.stroke();
+  band(); ctx.strokeStyle = c; ctx.lineWidth = 6.5; ctx.stroke();
   // stitching / shine along the band
-  ctx.setLineDash([3, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(98.5, -78); ctx.quadraticCurveTo(99.5, -54, 122, -43.5); ctx.stroke(); ctx.setLineDash([]);
+  ctx.setLineDash([3, 4]); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(100, -79); ctx.quadraticCurveTo(101, -55, 123, -45); ctx.stroke(); ctx.setLineDash([]);
   if (LOOK.collar === 'spiked') { // studs poke out of the back edge of the band
     ctx.fillStyle = '#e8e8f0'; ctx.strokeStyle = OL; ctx.lineWidth = 2;
-    for (const [x, y, ax, ay] of [[94, -74, -1, 0], [96, -61, -.9, .45], [104, -50, -.5, .9]]) { ctx.beginPath(); ctx.moveTo(x - ay * 4, y + ax * 4); ctx.lineTo(x + ax * 9, y + ay * 9); ctx.lineTo(x + ay * 4, y - ax * 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    for (const [x, y, ax, ay] of [[96, -74, -1, 0], [98, -61, -.9, .45], [105.5, -51.5, -.5, .9]]) { ctx.beginPath(); ctx.moveTo(x - ay * 3.5, y + ax * 3.5); ctx.lineTo(x + ax * 7, y + ay * 7); ctx.lineTo(x + ay * 3.5, y - ax * 3.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   }
   // buckle
   ctx.lineWidth = 2.5; ctx.strokeStyle = OL; ctx.fillStyle = '#d9dbe4';
-  ctx.save(); ctx.translate(103, -66); ctx.rotate(.35); ctx.beginPath(); RR(-6, -5, 12, 10, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.fillRect(-2.5, -2, 5, 4); ctx.restore();
+  ctx.save(); ctx.translate(103, -66); ctx.rotate(.35); ctx.lineWidth = 2; ctx.beginPath(); RR(-5, -4, 10, 8, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.fillRect(-2, -1.5, 4, 3); ctx.restore();
   // D-ring and swinging tag at the throat
   const sw = Math.sin(t * 9) * .25;
   ctx.save(); ctx.translate(124, -45); ctx.rotate(sw);
@@ -637,7 +637,7 @@ function drawWall(w) {
 }
 
 function drawCarrier(x, y, t) {
-  // original mail carrier in the show's style: yellow skin, tall head, big joined eyes, overbite, walrus mustache, postal cap
+  // original mail carrier in the show's style: yellow skin, tall head, big joined eyes, overbite, postal cap
   ctx.save(); ctx.translate(x, y + Math.abs(Math.sin(t * 14)) * -3); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const a = Math.sin(t * 14) * .7, NAVY = '#1f3d7a', UNI = '#9cc8f0';
   const leg = (lx, r) => { ctx.save(); ctx.translate(lx, -42); ctx.rotate(r);
@@ -661,10 +661,10 @@ function drawCarrier(x, y, t) {
   P(SKIN, () => RR(-6, -96, 13, 12, 4));
   P(SKIN, () => RR(-14, -140, 30, 50, 14));
   P(SKIN, () => E(-13, -112, 5.5, 7.5)); ctx.beginPath(); ctx.arc(-13, -112, 3, -1.2, 1.6); ctx.stroke();
-  // big overbite jaw, worried open mouth, walrus mustache
+  // big overbite jaw and a worried open mouth
   P(SKIN, () => { ctx.moveTo(-6, -112); ctx.quadraticCurveTo(30, -116, 29, -102); ctx.quadraticCurveTo(26, -90, 4, -92); ctx.quadraticCurveTo(-10, -96, -6, -112); });
   P('#5a1f1f', () => E(19, -97, 4.5, 4));
-  P('#6b3d1c', () => { ctx.moveTo(8, -106); ctx.quadraticCurveTo(12, -100, 17, -103); ctx.quadraticCurveTo(22, -99, 27, -104); ctx.quadraticCurveTo(31, -108, 27, -110); ctx.quadraticCurveTo(18, -113, 10, -110); ctx.closePath(); });
+  ctx.beginPath(); ctx.moveTo(8, -103); ctx.quadraticCurveTo(13, -100, 15, -99); ctx.stroke();
   // bulb nose and big joined eyes glancing back at Tug
   P(SKIN, () => RR(16, -124, 16, 10, 5));
   P('#fff', () => E(9, -127, 9, 9)); P('#fff', () => E(24, -127, 9, 9));
@@ -1680,7 +1680,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
