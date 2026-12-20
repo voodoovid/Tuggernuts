@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .board li::before{content:counter(r);font-family:"Luckiest Guy",sans-serif;width:1.6em;color:var(--orange)}
 .board li.note::before{content:none}
 .board li.note{counter-increment:none}
-.board li[hidden]{display:none}
+.board li[hidden],.big[hidden]{display:none}
 .board li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{background:#ffe0ea}
 .score{font-size:54px;line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);margin:8px 0}
@@ -1587,7 +1587,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.5';
+const VERSION = '1.4.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
