@@ -75,6 +75,9 @@ claude-share{display:inline-block;margin-top:10px}
 .shop button.on{background:#ffd23f}
 .shop button.locked{background:#eee;color:#666}
 .sw{display:inline-block;width:26px;height:10px;border:2px solid var(--ink);border-radius:5px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
+.stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
+.stats .tot{background:#ffd23f}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
 .card{overflow:hidden}
@@ -136,7 +139,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="closetOv" class="ov" hidden>
   <div class="card">
     <h1>Tug's closet</h1>
-    <p class="tag">You have <b id="bank">0</b> treats. Treats you collect are saved here after every walk.</p>
+    <p class="tag">You have <b id="bank">0</b> treats. Bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
     <h2>Collars</h2>
     <div id="collarRow" class="shop"></div>
     <h2>Hats</h2>
@@ -154,7 +157,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
       <div><b>Dog park</b>Sometimes Tug takes a shortcut through the dog park. The view flips to overhead: tap to switch sides, dodge the Dogparkers and grab the bones.</div>
-      <div><b>Closet</b>Every treat you grab is saved. Spend them in the Closet on collars and hats for Tug.</div>
+      <div><b>Closet</b>Every treat is saved for the Closet: bone 1, bacon 2, steak 3, golden bone 10. Spend them on collars and hats for Tug.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -197,6 +200,7 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card" style="text-align:center">
     <h1>Paused</h1>
     <p class="tag">Tug is sniffing a lamp post.</p>
+    <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
     <div class="row" style="margin-top:12px"><button class="ghostBtn"></button><button id="quit">Quit to menu</button></div>
   </div>
@@ -794,7 +798,11 @@ function drawWorld(g) {
   for (const c of g.cars) drawCar(c, g.t);
   if (g.ev && g.ev.k === 'truck') drawTruck(g.ev.x);
   if (g.ev && g.ev.k === 'mail') drawCarrier(g.ev.x, GY, g.t);
-  if (g.ev && g.ev.k === 'fetch') { drawKid(g.ev.x, GY, g.t, g.ev.arm); for (const b of g.ev.balls) drawFetchBall(b); }
+  if (g.ev && g.ev.k === 'fetch') {
+    drawKid(g.ev.x, GY, g.t, { arm: g.ev.arm, wind: g.ev.wind });
+    if (g.ev.wind) { ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(g.ev.x - 70, GY - 176, 86, 32, 12)); ctx.restore(); ctx.save(); ctx.font = '20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#16121a'; ctx.fillText('Fetch!', g.ev.x - 27, GY - 159); ctx.restore(); }
+    for (const b of g.ev.balls) drawFetchBall(b);
+  }
   if (g.nightA > .01) {
     const na = g.nightA, ox = posB(g) + 26, oy = g.b.y - (swp(g) ? 50 : 82), L = W * 1.2, a1 = -.2, a2 = .38;
     ctx.save();
@@ -891,9 +899,11 @@ function newGame(demo) {
     who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(14, 20), lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
     b: { y: GY, vy: 0, ground: true, slip: 0, hurt: 0, duckT: 0 }, d: { y: GY, vy: 0, ground: true, jumps: 0 },
     gap: 150, lunge: 0, sniff: 0, obs: [], walls: [], items: [], pops: [], parts: [],
-    smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: 25, mud: 0, splats: [], pt: 0, rec: []
+    smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: 25, got: {}, mud: 0, splats: [], pt: 0, rec: []
   };
 }
+// closet value of each pickup, counted in bones
+const TREATVAL = { bone: 1, bacon: 2, steak: 3, gold: 10 };
 const swp = g => g.sw > .5;
 // Thomas (revised): the night walk (flashlight) can't START during zoomies or plant mode,
 // but zoomies or the plant may start during a night walk. Role swap and night walk never overlap.
@@ -1069,19 +1079,28 @@ function evUpdate(g, dt, dx, rdt) {
   else if (ev.k === 'park') parkUpdate(g, ev, dt, rdt);
 }
 // fetch: the kid throws 3 balls that arc over Tug's head; catch them in the air
+// where the kid stands: well clear of Tug, and left of the Jump button when it overlaps the street
+function kidSpot(g) {
+  let x = W - 280;
+  const btn = $('bJump'), cr = cv.getBoundingClientRect();
+  if (btn && btn.offsetParent) { const br = btn.getBoundingClientRect(); if (br.top < cr.bottom && br.left < cr.right) x = Math.min(x, (br.left - cr.left) / S - 50); }
+  return Math.max(posT(g) + 330, x);
+}
 function fetchUpdate(g, ev, dt, rdt) {
-  const done = ev.thrown >= 3 && !ev.balls.length;
-  ev.x += done ? 300 * dt : (W - 280 - ev.x) * Math.min(1, dt * 2.5);
+  const done = ev.thrown >= 3 && !ev.balls.length, spot = kidSpot(g);
+  ev.x += done ? 300 * dt : (spot - ev.x) * Math.min(1, dt * 2.5);
   ev.arm = Math.max(0, ev.arm - rdt);
-  if (ev.thrown < 3 && ev.x < W - 250 && (ev.throwT -= dt) <= 0) {
+  // wind-up: ball held up high for a moment so you can see a throw is coming
+  ev.wind = ev.thrown < 3 && ev.throwT < .7 && Math.abs(ev.x - spot) < 30;
+  if (ev.thrown < 3 && Math.abs(ev.x - spot) < 30 && (ev.throwT -= dt) <= 0) {
     const x0 = ev.x - 6, y0 = GY - 104, T = R(1.05, 1.3), tx = posT(g) + 110, ty = GY - R(175, 230);
-    ev.balls.push({ x: x0, y: y0, vx: (tx - x0) / T, vy: (ty - y0 - .5 * 900 * T * T) / T });
+    ev.balls.push({ x: x0, y: y0, vx: (tx - x0) / T, vy: (ty - y0 - .5 * 900 * T * T) / T, trail: [] });
     ev.thrown++; ev.arm = .35; ev.throwT = R(2, 2.6); sfx('jump');
-    pop(ev.x - 10, GY - 150, pick(['Fetch!', 'Go get it!', 'Catch, boy!']), '#fff', 18);
+    pop(ev.x - 10, GY - 190, pick(['Go get it!', 'Catch, boy!', 'Jump for it!']), '#fff', 18);
   }
   const box = boxT(g);
   for (const b of ev.balls) {
-    b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.trail.push([b.x, b.y]); if (b.trail.length > 14) b.trail.shift();
     if (!g.d.ground && b.x > box[0] - 12 && b.x < box[2] + 12 && b.y > box[1] - 14 && b.y < box[3]) {
       b.done = true; ev.caught++;
       const p = 300 * mult(g); g.score += p; pop(b.x, b.y - 30, 'Great catch! +' + p, '#d8f03a', 24); sparks(b.x, b.y, 16, '#d8f03a'); bark(2); sfx('life');
@@ -1118,7 +1137,7 @@ function parkUpdate(g, ev, dt, rdt) {
     const myLane = Math.round(ev.ly);
     if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 'b' ? 44 : 52)) {
       w.hit = true;
-      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
+      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
       else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { $('bJump').textContent = 'Jump'; g.park = null; gameOver(g); return; } }
     }
     if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
@@ -1199,7 +1218,6 @@ function drawKid(x, y, t, arm) {
   for (const r of [sw, -sw]) { ctx.save(); ctx.translate(0, -30); ctx.rotate(r); P(SKIN, () => RR(-4, 0, 8, 26, 4)); P('#ff5c8a', () => E(3, 28, 8, 5)); ctx.restore(); }
   P('#3a7bff', () => RR(-12, -40, 24, 14, 4));
   P('#3fae45', () => RR(-13, -70, 26, 34, 9));
-  ctx.save(); ctx.translate(-8, -64); ctx.rotate(arm > 0 ? -2.6 + (.35 - arm) * 7 : .4); P(SKIN, () => RR(-4, 0, 8, 22, 4)); ctx.restore();
   P(SKIN, () => E(0, -84, 14, 15));
   P('#fff', () => E(-5, -87, 5.5, 5.5)); P('#fff', () => E(-15, -87, 5, 5));
   ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(-7, -87, 1.7, 0, 7); ctx.arc(-16, -87, 1.7, 0, 7); ctx.fill();
@@ -1207,10 +1225,16 @@ function drawKid(x, y, t, arm) {
   P('#e23b3b', () => { ctx.moveTo(-13, -92); ctx.quadraticCurveTo(0, -108, 14, -92); ctx.closePath(); });
   P('#e23b3b', () => RR(10, -95, 12, 5, 2));
   if (XMAS) santaHat(-14, -95, 28, 22, -118, .7);
+  const wind = typeof arm === 'object' ? arm.wind : false; arm = typeof arm === 'object' ? arm.arm : arm;
+  ctx.save(); ctx.translate(wind ? 9 : -8, -64); ctx.rotate(arm > 0 ? -2.6 + (.35 - arm) * 7 : wind ? -2.7 + Math.sin(t * 14) * .12 : .4); P(SKIN, () => RR(-4, 0, 8, 22, 4));
+  if (wind) { P('#d8f03a', () => E(0, 26, 8, 8)); }
+  ctx.restore();
   ctx.restore();
 }
 function drawFetchBall(b) {
-  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL;
+  ctx.save();
+  b.trail.forEach(([x, y], i) => { ctx.fillStyle = `rgba(216,240,58,${i / b.trail.length * .6})`; ctx.beginPath(); ctx.arc(x, y, 2 + i * .35, 0, 7); ctx.fill(); });
+  ctx.lineWidth = 3; ctx.strokeStyle = OL;
   ctx.fillStyle = 'rgba(20,15,40,.18)'; ctx.beginPath(); ctx.ellipse(b.x, GY, 9, 3, 0, 0, 7); ctx.fill();
   P('#d8f03a', () => E(b.x, b.y, 9, 9));
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x - 9, b.y, 7, -1, 1); ctx.stroke();
@@ -1378,10 +1402,11 @@ function update(dt) {
       it.got = true;
       if (g.demo) continue;
       const pts = (it.k === 'gold' ? 150 : it.k === 'steak' ? 60 : it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
-      g.score += pts; g.treats++; sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
+      const val = TREATVAL[it.k] || 1; g.score += pts; g.treats += val; g.got[it.k] = (g.got[it.k] || 0) + 1; sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
       if (it.hi || it.k === 'bacon' || it.k === 'steak') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
-      if (it.k === 'gold') { pop(it.x, it.y - 30, 'Golden bone! +' + pts, '#ffd23f', 24); sparks(it.x, it.y, 14, '#ffd23f'); bark(1); }
-      if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } }
+      if (it.k === 'gold') { pop(it.x, it.y - 30, 'Golden bone! +' + pts + ' · 🦴×10', '#ffd23f', 24); sparks(it.x, it.y, 14, '#ffd23f'); bark(1); }
+      if (it.k === 'steak') pop(it.x, it.y - 50, '🦴×3', '#ffd9a0', 16);
+      while (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } }
     }
   }
   for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke') p.vy += 900 * rdt; }
@@ -1559,7 +1584,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.1';
+const VERSION = '1.4.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1696,7 +1721,10 @@ function startGame(practice) {
 }
 function togglePause() {
   if (!G || G.demo || G.over) return;
-  G.paused = !G.paused; show(G.paused ? 'pauseOv' : null);
+  G.paused = !G.paused;
+  if (G.paused) { const c = G.got || {}, st = $('pauseStats'); st.textContent = '';
+    for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); } }
+  show(G.paused ? 'pauseOv' : null);
 }
 let g0treats = 0;
 function showOver(sc, best) {
