@@ -54,8 +54,13 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 #tbtns button{pointer-events:auto;width:128px;height:128px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:26px;font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
-#corner{position:fixed;top:8px;right:8px;display:flex;gap:8px;z-index:4}
-#corner button{width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+/* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
+#corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:flex;gap:10px;z-index:4}
+#corner button{height:54px;min-width:54px;padding:0 16px;border-radius:16px;font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#corner button .ic{font-size:20px}
+#bPause .ic{font-family:"Arial Black",sans-serif;letter-spacing:-2px}
+#bMute.off{background:#ffd9e2}
+@media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
 body:not(.playing) #bPause{display:none}
 #rot{display:none;position:fixed;top:14px;left:12px;right:110px;color:#fff;font-weight:800;font-size:15px;z-index:3}
 @media (orientation:portrait){body.touch.playing #rot{display:block}}
@@ -100,8 +105,8 @@ claude-share{display:inline-block;margin-top:10px}
 
 <div id="rot">Turn your phone sideways for a bigger view</div>
 <div id="corner">
-  <button id="bMute" aria-label="Sound on or off" title="Sound (M)">🔊</button>
-  <button id="bPause" aria-label="Pause" title="Pause (P)">II</button>
+  <button id="bMute" aria-label="Sound on or off" title="Sound (M)"></button>
+  <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic">❚❚</span>Pause</button>
 </div>
 
 <div id="tbtns">
@@ -148,7 +153,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Jump</b>Tap almost anywhere on the screen (or the Jump button), Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
-      <div><b>Dog park</b>Sometimes Tug takes a shortcut through the dog park. The view flips to overhead: tap to switch sides and avoid the Dogparkers.</div>
+      <div><b>Dog park</b>Sometimes Tug takes a shortcut through the dog park. The view flips to overhead: tap to switch sides, dodge the Dogparkers and grab the bones.</div>
       <div><b>Closet</b>Every treat you grab is saved. Spend them in the Closet on collars and hats for Tug.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
@@ -840,9 +845,9 @@ function drawHUD(g) {
   }
   if (g.wacky > 0) {
     const x = W - 16;
-    T('Wacky ' + Math.ceil(g.wacky) + 's', x, 84, 24, `hsl(${(g.t * 200) % 360},90%,65%)`, 'right');
-    T('Points ×2', x, 108, 16, '#fff', 'right');
-    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 130 + i * 20, 15, '#fff', 'right'));
+    T('Wacky ' + Math.ceil(g.wacky) + 's', x, 128, 24, `hsl(${(g.t * 200) % 360},90%,65%)`, 'right');
+    T('Points ×2', x, 152, 16, '#fff', 'right');
+    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 174 + i * 20, 15, '#fff', 'right'));
   }
   if (g.banner) {
     const a = Math.min(1, g.banner.t * 3), sc = 1 + Math.max(0, g.banner.t - (g.banner.max - .25)) * 2;
@@ -1030,7 +1035,7 @@ function startEvent(g) {
   }
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
   if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
-  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park!', 'Tug spots the gate and drags Brian in', '#7dff8a', 1.6); bark(3); }
+  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park ahead!', 'Tug spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
 }
@@ -1093,7 +1098,7 @@ const PK = { top: 90, bot: 300, lane: [162, 238], tx: 330, bx: 200 }; // path ke
 function parkUpdate(g, ev, dt, rdt) {
   ev.pt += rdt;
   const go = (ph) => { ev.phase = ph; ev.pt = 0; };
-  if (ev.phase === 'gate') { if (ev.pt > 1.4) { go('count'); g.obs = []; g.items = []; g.walls = []; g.d.y = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; $('bJump').textContent = '⇅'; } return; }
+  if (ev.phase === 'gate') { if (ev.pt > 3.8) { go('count'); g.obs = []; g.items = []; g.walls = []; g.d.y = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; $('bJump').textContent = '⇅'; } return; }
   ev.ly += (ev.lane - ev.ly) * Math.min(1, rdt * 12); ev.by += (ev.ly - ev.by) * Math.min(1, rdt * 6);
   const spd = Math.min(560, g.speed + 40); ev.scroll += spd * dt;
   if (ev.phase === 'count') { if (ev.pt > 3) { go('run'); banner('GO!', '', '#7dff8a', .8); bark(2); } return; }
@@ -1107,18 +1112,18 @@ function parkUpdate(g, ev, dt, rdt) {
     ev.walkers.push({ k: 'w', lane, x: W + 60, v: R(40, 110), shirt: pick(['#3a7bff', '#3fae45', '#b89cff', '#ff9ec4', '#e23b3b', '#ffac4a']), hair: pick(['#4a2a12', '#222', '#d9a441', '#a33']), dog: pick(['#f6f2ff', '#c8955a', '#8c97a8', '#e8c77a', '#5a3a22']), hit: false, passed: false });
     ev.spawnT = R(.75, 1.25) * (600 / Math.max(300, spd));
   }
-  if ((ev.sqT -= dt) <= 0 && ev.run > 1.6) { ev.walkers.push({ k: 's', lane: Math.random() < .5 ? 0 : 1, x: W + 40, v: -30, hit: false, passed: false }); ev.sqT = R(2.4, 3.6); }
+  if ((ev.sqT -= dt) <= 0 && ev.run > 1.6) { const lane = Math.random() < .5 ? 0 : 1; for (let i = 0; i < 3; i++) ev.walkers.push({ k: 'b', lane, x: W + 40 + i * 44, v: 0, hit: false, passed: false }); ev.sqT = R(1.6, 2.6); }
   for (const w of ev.walkers) {
     w.x -= (spd + w.v) * dt;
     const myLane = Math.round(ev.ly);
-    if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 's' ? 46 : 52)) {
+    if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 'b' ? 44 : 52)) {
       w.hit = true;
-      if (w.k === 's') { const p = 75 * mult(g); g.score += p; pop(PK.tx, PK.lane[w.lane] - 50, 'Squirrel chase! +' + p, '#ffd23f', 22); bark(2); sparks(PK.tx, PK.lane[w.lane], 10, '#a07a58'); }
+      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
       else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { $('bJump').textContent = 'Jump'; g.park = null; gameOver(g); return; } }
     }
     if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
   }
-  ev.walkers = ev.walkers.filter(w => w.x > -120 && !(w.k === 's' && w.hit));
+  ev.walkers = ev.walkers.filter(w => w.x > -120 && !(w.k === 'b' && w.hit));
   if (ev.run <= 0) { go('exit'); pop(W / 2, H * .3, 'Out the far gate!', '#fff', 24); }
 }
 function drawParkTopDown(g, ev) {
@@ -1143,7 +1148,7 @@ function drawParkTopDown(g, ev) {
   // walkers and squirrels coming the other way
   for (const w of ev.walkers) {
     const y = PK.lane[w.lane];
-    if (w.k === 's') { ctx.save(); ctx.translate(w.x, y); P('#a07a58', () => E(14, 0, 16, 10)); P('#a07a58', () => E(-6, 0, 9, 8)); P('#c79a72', () => E(28, 0, 10, 13)); ctx.restore(); continue; }
+    if (w.k === 'b') { ctx.save(); ctx.translate(w.x, y + Math.sin(g.t * 4 + w.x * .02) * 3); blob('#fff8e7', () => { E(-11, -4, 5.5, 5.5); E(-11, 4, 5.5, 5.5); E(11, -4, 5.5, 5.5); E(11, 4, 5.5, 5.5); ctx.rect(-11, -4, 22, 8); }, 5); ctx.restore(); continue; }
     ctx.save(); ctx.translate(w.x, y);
     // their dog out front on a leash
     ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(6, 6); ctx.quadraticCurveTo(-20, 18, -40, 6); ctx.stroke(); ctx.strokeStyle = OL; ctx.lineWidth = 3;
@@ -1180,7 +1185,8 @@ function drawParkTopDown(g, ev) {
 }
 function drawParkGate(g, ev) {
   // side view: the gate rolls in, Tug lunges for it
-  const x = W - 80 - ev.pt * 260;
+  // sign enters from the right and reaches Tug just as the view flips (3.8s)
+  const x = W + 40 - Math.min(1, ev.pt / 3.8) * (W + 40 - (posT(g) + 120));
   ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = OL;
   P('#7a4a2a', () => RR(x - 8, GY - 150, 16, 150, 3)); P('#7a4a2a', () => RR(x + 112, GY - 150, 16, 150, 3));
   P('#3fae45', () => RR(x - 20, GY - 196, 160, 44, 10));
@@ -1226,8 +1232,8 @@ function startWacky(g) {
   const all = ['wobble', 'slow', 'psych', 'flip'];
   for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
   g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0)); g.wacky = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
-  if ((Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
-    g.noSwap = 0;
+  if ((!g.firstSwap || Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
+    g.noSwap = 0; g.firstSwap = true;
     g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = 14; g.inv = 2.5; g.ride = 0; g.chase = 0;
     banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
     setTimeout(() => G && G.fx.includes('swap') && pop(posB(G) + 40, G.b.y - 120, pick(['Woof?', 'Arf arf!', 'Who\'s a good boy?']), '#fff', 20), 1200);
@@ -1402,7 +1408,7 @@ function draw() {
   if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
   if (XMAS) drawSnow(g);
   if (pk) { // white flash on the camera change
-    const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - 1) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - .45) / .45 : 0;
+    const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - 3.4) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - .45) / .45 : 0;
     if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, f)})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
   }
   ctx.restore();
@@ -1553,7 +1559,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1585,10 +1591,11 @@ function musicTick() {
 }
 renderTracks();
 function toggleMute() {
-  muted = !muted; store.set('muted', muted ? '1' : '0'); $('bMute').textContent = muted ? '🔇' : '🔊';
+  muted = !muted; store.set('muted', muted ? '1' : '0'); muteBtn();
   if (master) master.gain.value = muted ? 0 : .55;
 }
-$('bMute').textContent = muted ? '🔇' : '🔊';
+function muteBtn() { const b = $('bMute'); b.innerHTML = muted ? '<span class="ic">🔇</span>Sound off' : '<span class="ic">🔊</span>Sound on'; b.classList.toggle('off', muted); }
+muteBtn();
 $('bMute').addEventListener('click', () => { unlock(); toggleMute(); });
 const sMuteLabel = () => { $('sMute').textContent = muted ? '🔇 Sound: off' : '🔊 Sound: on'; };
 sMuteLabel();
