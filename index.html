@@ -1117,7 +1117,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '0.9.4';
+const VERSION = '0.9.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1229,13 +1229,13 @@ function localBoard() {
   let a = []; try { a = JSON.parse(store.get('local', '[]')); } catch (e) {}
   if (!Array.isArray(a)) a = [];
   const b = +store.get('best', 0);
-  if (!a.length && b) a = [{ name: store.get('name', '') || 'Mystery walker', score: b, at: 0 }];
+  if (!a.length && b) a = [{ name: store.get('name', '') || 'Brian', score: b, at: 0 }];
   return a.filter(r => r && typeof r.score === 'number');
 }
 function saveLocal(sc) {
   if (sc <= 0) return;
   const a = localBoard(); lastLocalAt = Date.now();
-  a.push({ name: (store.get('name', '') || 'Mystery walker').slice(0, 16), score: sc, at: lastLocalAt });
+  a.push({ name: (store.get('name', '') || 'Brian').slice(0, 16), score: sc, at: lastLocalAt });
   a.sort((x, y) => y.score - x.score);
   store.set('local', JSON.stringify(a.slice(0, 10)));
 }
@@ -1249,7 +1249,7 @@ function renderBoard() {
     if (!rows.length) { note('No scores yet. Be the first!'); continue; }
     rows.forEach(r => {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('b');
-      n.textContent = String(r.name || 'Mystery walker').slice(0, 16); s.textContent = Math.floor(+r.score || 0).toLocaleString();
+      n.textContent = String(r.name || 'Brian').slice(0, 16); s.textContent = Math.floor(+r.score || 0).toLocaleString();
       if (boardState === 'off' ? r.at === lastLocalAt : r.id === myId) li.className = 'me';
       li.append(n, s); el.append(li);
     });
@@ -1278,7 +1278,7 @@ async function submitScore(sc) {
   note.textContent = 'Saving your score…';
   try {
     const ref = db.doc('scores/' + myId), snap = await ref.get();
-    const old = snap.exists ? +snap.data().score || 0 : 0, name = (store.get('name', '') || 'Mystery walker').slice(0, 16);
+    const old = snap.exists ? +snap.data().score || 0 : 0, name = (store.get('name', '') || 'Brian').slice(0, 16);
     if (sc > old || (snap.exists && snap.data().name !== name)) await ref.set({ name, score: Math.max(sc, old), at: Date.now() });
     note.textContent = sc > old ? 'Saved to the leaderboard.' : 'Your leaderboard best is ' + old.toLocaleString() + '.';
   } catch (e) { note.textContent = 'Couldn\'t save to the leaderboard (you may need to be invited to the game).'; }
