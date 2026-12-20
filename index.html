@@ -91,10 +91,22 @@ claude-share{display:inline-block;margin-top:10px}
     <h2>Top walkers</h2>
     <ol id="board1" class="board"></ol>
     <claude-share></claude-share>
+    <div class="row" style="margin-top:12px"><button id="toSettings">⚙ Settings &amp; credits</button></div>
+    <p class="small">Version <span class="ver"></span></p>
+  </div>
+</div>
+
+<div id="settings" class="ov" hidden>
+  <div class="card">
+    <h1>Settings</h1>
+    <div class="row"><button id="sMute"></button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
+    <h2>Credits</h2>
+    <p class="small">Game by Thomas, made with Claude.</p>
     <p class="small" id="credits"></p>
     <p class="small">Version <span class="ver"></span></p>
+    <div class="row" style="margin-top:12px"><button id="sBack" class="big">Back</button></div>
   </div>
 </div>
 
@@ -1117,7 +1129,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '0.9.6';
+const VERSION = '0.9.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1154,10 +1166,16 @@ function toggleMute() {
 }
 $('bMute').textContent = muted ? '🔇' : '🔊';
 $('bMute').addEventListener('click', () => { unlock(); toggleMute(); });
+const sMuteLabel = () => { $('sMute').textContent = muted ? '🔇 Sound: off' : '🔊 Sound: on'; };
+sMuteLabel();
+$('sMute').addEventListener('click', () => { unlock(); toggleMute(); sMuteLabel(); });
+$('bMute').addEventListener('click', sMuteLabel);
+$('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('settings'); });
+$('sBack').addEventListener('click', () => show('menu'));
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
-function show(id) { for (const k of ['menu', 'over', 'pauseOv']) $(k).hidden = k !== id; document.body.classList.toggle('playing', !id && G && !G.demo); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings']) $(k).hidden = k !== id; document.body.classList.toggle('playing', !id && G && !G.demo); }
 function startDemo() { G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap the screen or Jump' },
