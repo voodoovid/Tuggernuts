@@ -149,7 +149,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">You have <b id="bank">0</b> treats. Bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
     <h2>Collars</h2>
     <div id="collarRow" class="shop"></div>
-    <h2>Hats</h2>
+    <h2>Hats &amp; coats</h2>
     <div id="hatRow" class="shop"></div>
     <p id="shopNote" class="small"></p>
     <button id="cBack" class="big">Back</button>
@@ -270,7 +270,20 @@ const COLLARS = [
   { id: 'gold', name: 'Gold', cost: 250, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 500, c: 'rainbow' }];
 const HATS = [
   { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 80 }, { id: 'bandana', name: 'Bandana', cost: 150 },
-  { id: 'party', name: 'Party hat', cost: 200 }, { id: 'crown', name: 'Crown', cost: 400 }];
+  { id: 'party', name: 'Party hat', cost: 200 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 300 }, { id: 'crown', name: 'Crown', cost: 400 }];
+const RAIN = '#ffd21f', RAIND = '#d9a400';
+// Thomas: the Lost Yellow Raincoat, hood + coat (worn in the hat slot)
+function tugCoat(up) {
+  ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+  if (up) { P(RAIN, () => { ctx.moveTo(52, -118); ctx.quadraticCurveTo(76, -134, 100, -118); ctx.lineTo(106, -56); ctx.quadraticCurveTo(76, -46, 46, -56); ctx.closePath(); }); for (const y of [-108, -92, -76]) P('#7a4a24', () => RR(84, y, 9, 4, 2)); }
+  else {
+    P(RAIN, () => { ctx.moveTo(14, -52); ctx.bezierCurveTo(18, -94, 124, -96, 126, -60); ctx.lineTo(124, -38); ctx.quadraticCurveTo(110, -32, 98, -38); ctx.quadraticCurveTo(84, -32, 70, -38); ctx.quadraticCurveTo(56, -32, 42, -38); ctx.quadraticCurveTo(28, -32, 16, -38); ctx.closePath(); });
+    ctx.save(); ctx.strokeStyle = RAIND; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(30, -76); ctx.quadraticCurveTo(70, -90, 112, -74); ctx.stroke(); ctx.restore();
+    P(RAIND, () => RR(58, -58, 22, 14, 4));
+    for (const x of [96, 108, 118]) P('#7a4a24', () => RR(x - 2, -66 + (x - 96) * .2, 4, 10, 2));
+  }
+  ctx.restore();
+}
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 let LOOK = { collar: store.get('collar', 'red'), hat: store.get('hat', 'none') };
 function collarFill(t) {
@@ -293,6 +306,9 @@ function tugHat(t) {
     P('#b89cff', () => { ctx.moveTo(108, -112); ctx.lineTo(126, -158); ctx.lineTo(144, -112); ctx.closePath(); });
     ctx.save(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(114, -128); ctx.lineTo(138, -128); ctx.moveTo(119, -142); ctx.lineTo(133, -142); ctx.stroke(); ctx.restore();
     P('#ff5c8a', () => E(126, -160, 6, 6));
+  } else if (h === 'raincoat') { // hood framing the face
+    P(RAIN, () => { ctx.moveTo(96, -70); ctx.bezierCurveTo(88, -112, 112, -128, 132, -124); ctx.quadraticCurveTo(152, -122, 156, -110); ctx.quadraticCurveTo(140, -116, 122, -114); ctx.quadraticCurveTo(108, -106, 110, -74); ctx.closePath(); });
+    ctx.save(); ctx.strokeStyle = RAIND; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(100, -78); ctx.bezierCurveTo(96, -106, 114, -120, 134, -119); ctx.stroke(); ctx.restore();
   } else if (h === 'crown') {
     P('#ffcc33', () => { ctx.moveTo(106, -110); ctx.lineTo(104, -140); ctx.lineTo(115, -126); ctx.lineTo(125, -146); ctx.lineTo(135, -126); ctx.lineTo(146, -140); ctx.lineTo(144, -110); ctx.closePath(); });
     P('#e23b3b', () => E(125, -120, 4, 4)); P('#3a7bff', () => E(112, -118, 3, 3)); P('#3fae45', () => E(138, -118, 3, 3));
@@ -443,6 +459,7 @@ function drawTugUp(x, y, o) {
   P(BLK, () => E(76, -84, 31, 46));
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(72, -90, 18, 32, 0, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke(); ctx.restore();
   leg(84, o.air ? .6 : a * .5, BLK);
+  if (LOOK.hat === 'raincoat') tugCoat(true);
   P(collarFill(o.t), () => RR(62, -128, 34, 10, 4)); P('#ffd23f', () => E(80, -115, 5, 5));
   ctx.save(); ctx.translate(-40, -62); tugHead(o); ctx.restore();
   const ar = -1.3;
@@ -477,6 +494,7 @@ function drawTug(x, y, o) {
   P(BLK, () => E(70, -54, 60, 31));
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(66, -60, 42, 17, 0, Math.PI * 1.12, Math.PI * 1.7); ctx.stroke(); ctx.restore();
   legT(28, -36, o.air ? .9 : -a * .6, BLK); legT(110, -36, o.air ? -.9 : a * .6, BLK);
+  if (LOOK.hat === 'raincoat') tugCoat(false);
   // collar
   tugHead(o);
   drawCollar(o.t);
@@ -1681,7 +1699,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.3';
+const VERSION = '1.5.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1735,7 +1753,7 @@ document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', (
 const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b.textContent = '👻 Best-run ghost: ' + (ghostOn ? 'on' : 'off'); b.setAttribute('aria-pressed', ghostOn); });
 ghostLabel();
 document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', () => { ghostOn = !ghostOn; store.set('ghostOn', ghostOn ? '1' : '0'); ghostLabel(); }));
-const HATICON = { none: '🚫', cap: '🧢', bandana: '🟥', party: '🥳', crown: '👑' };
+const HATICON = { none: '🚫', cap: '🧢', bandana: '🟥', party: '🥳', raincoat: '🧥', crown: '👑' };
 function renderCloset(note) {
   const bank = +store.get('bank', 0) || 0, own = owned();
   $('bank').textContent = bank.toLocaleString();
