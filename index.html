@@ -210,6 +210,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
     <div class="row quad" style="margin-top:12px"><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
+    <p class="small">Version <span class="ver"></span></p>
   </div>
 </div>
 
@@ -1680,7 +1681,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.2';
+const VERSION = '1.5.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1853,6 +1854,23 @@ $('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); G = SA
 // leaving mid-walk (closing the tab, switching apps) keeps the treats collected so far
 const bankNow = () => { const g0 = g0treats; if (SAVED) bankTreats(SAVED); if (G && !G.demo && !G.over) bankTreats(G); g0treats = g0; };
 addEventListener('pagehide', bankNow);
+/* ---------- auto update (Thomas): the web version checks for a newer release and reloads, never mid-walk ---------- */
+const CAN_UPDATE = /github\.io$/.test(location.hostname);
+const walkOn = () => (G && !G.demo && !G.over) || SAVED;
+async function checkUpdate() {
+  if (!CAN_UPDATE || document.hidden || walkOn()) return; // a walk is on or saved: wait for it to end
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  try {
+    const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/const VERSION = '([0-9.]+)'/);
+    if (!m || m[1] === VERSION || walkOn()) return;
+    if (sessionStorage.getItem('tug.tried') === m[1]) return; // tried once already, don't loop
+    sessionStorage.setItem('tug.tried', m[1]);
+    const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.href);
+  } catch (e) {}
+}
+setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 90000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
 for (const id of ['bPause', 'bMute']) $(id).addEventListener('click', e => e.currentTarget.blur());
