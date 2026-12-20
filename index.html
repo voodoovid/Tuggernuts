@@ -204,7 +204,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Tug is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
-    <div class="row" style="margin-top:12px"><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
+    <div class="row" style="margin-top:12px"><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
   </div>
 </div>
 
@@ -1586,7 +1586,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.3';
+const VERSION = '1.4.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1672,7 +1672,9 @@ function renderCloset(note) {
   $('shopNote').textContent = note || 'Tap something to buy it or put it on.';
 }
 $('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
-$('cBack').addEventListener('click', () => show('menu'));
+$('pCloset').addEventListener('click', () => { renderCloset(G && G.treats ? 'Treats from this walk (' + G.treats + ') are added when the walk ends.' : ''); show('closetOv'); });
+// back from the closet goes to Pause if a walk is paused, otherwise to the menu
+$('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 $('toHow').addEventListener('click', () => show('howOv'));
 $('hBack').addEventListener('click', () => show('menu'));
 
