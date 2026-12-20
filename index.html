@@ -58,7 +58,11 @@ body.leftJump #tbtns #bJump{background:rgba(255,154,31,.5)}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
 /* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
-#corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:flex;gap:10px;z-index:4}
+#corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:grid;grid-template-columns:auto auto;gap:10px;z-index:4}
+#bCloset{grid-column:2;justify-content:center}
+.ready{animation:shopPulse 1s ease-in-out infinite}
+@keyframes shopPulse{0%,100%{background:#fff;box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{background:#ffd23f;box-shadow:0 0 0 6px rgba(255,210,63,.55)}}
+.shop button.buy{background:#c9f7c2}
 #corner button{height:54px;min-width:54px;padding:0 16px;border-radius:16px;font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #corner button .ic{font-size:20px}
 #bPause .ic{font-family:"Arial Black",sans-serif;letter-spacing:-2px}
@@ -78,6 +82,7 @@ claude-share{display:inline-block;margin-top:10px}
 .shop button small{font-weight:600;opacity:.8}
 .shop button.on{background:#ffd23f}
 .shop button.locked{background:#eee;color:#666}
+.shop button.on small{opacity:1}
 .sw{display:inline-block;width:26px;height:10px;border:2px solid var(--ink);border-radius:5px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
 .stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
@@ -116,6 +121,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="corner">
   <button id="bMute" aria-label="Sound on or off" title="Sound (M)"></button>
   <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic">❚❚</span>Pause</button>
+  <button id="bCloset" aria-label="Tug's closet"><span class="ic">🦴</span>Closet</button>
 </div>
 
 <div id="tbtns">
@@ -146,7 +152,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="closetOv" class="ov" hidden>
   <div class="card">
     <h1>Tug's closet</h1>
-    <p class="tag">You have <b id="bank">0</b> treats. Bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
+    <p class="tag">You have <b id="bank">0</b> treats. Earn more on walks: bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
     <h2>Collars</h2>
     <div id="collarRow" class="shop"></div>
     <h2>Hats &amp; coats</h2>
@@ -240,10 +246,11 @@ function resize() {
 addEventListener('resize', resize); resize();
 // HUD lines in the top middle must stay clear of the Sound/Pause pills: HUDW is the free width around
 // the centre; when that is too tight (narrow landscape screens) the lines start below the pills (HUDY).
-let HUDY = 0, HUDW = 500;
+let HUDY = 0, HUDW = 500, HUDR = 110;
 function hudLayout() {
-  const cr = cv.getBoundingClientRect(), co = document.getElementById('corner').getBoundingClientRect();
-  HUDY = 0; HUDW = W - 300;
+  const cr = cv.getBoundingClientRect(), cb = document.getElementById('corner').getBoundingClientRect(), pr = document.getElementById('bPause').getBoundingClientRect(), kr = document.getElementById('bCloset').getBoundingClientRect();
+  const co = { width: cb.width, left: cb.left, bottom: pr.bottom };
+  HUDY = 0; HUDW = W - 300; HUDR = kr.height ? Math.max(110, (kr.bottom - cr.top) / S + 4) : 110;
   if (!co.width || co.bottom <= cr.top + 4 || co.left >= cr.right) return;
   const free = ((co.left - cr.left) / S - 14 - W / 2) * 2;
   if (free >= 250) HUDW = Math.min(HUDW, free); else { HUDY = Math.max(0, (co.bottom - cr.top) / S - 8); HUDW = W - 40; }
@@ -950,10 +957,12 @@ function drawHUD(g) {
   if (g.wacky > 0) {
     const x = W - 16;
     const hue = `hsl(${(g.t * 200) % 360},90%,65%)`, f = Math.max(0, Math.min(1, g.wacky / (g.wackyMax || 12)));
+    ctx.save(); ctx.translate(0, Math.max(0, HUDR + 16 - 128));
     T('Wacky ' + Math.ceil(g.wacky) + ' sec', x, 128, 24, hue, 'right');
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(x - 130, 144, 130, 10, 5)); ctx.fillStyle = hue; ctx.beginPath(); RR(x - 130 + 2, 146, Math.max(0, 126 * f), 6, 3); ctx.fill(); ctx.restore();
     T('Points ×2', x, 170, 16, '#fff', 'right');
     g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 192 + i * 20, 15, '#fff', 'right'));
+    ctx.restore();
   }
   if (g.banner) {
     const a = Math.min(1, g.banner.t * 3), sc = 1 + Math.max(0, g.banner.t - (g.banner.max - .25)) * 2;
@@ -970,7 +979,14 @@ const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble:
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
 // Thomas: treats go into the closet the moment they're grabbed
-function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
+function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); shopAlert(g); } }
+// Thomas: when you can afford something new, the Closet buttons pulse (and the walk says so once)
+function canBuy() { const bank = +store.get('bank', 0) || 0, own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].some(([sl, i]) => i.cost > 0 && i.cost <= bank && !own.includes(sl + ':' + i.id)); }
+function shopAlert(g) {
+  const can = canBuy();
+  for (const id of ['bCloset', 'pCloset', 'toCloset']) { const e = document.getElementById(id); if (e) e.classList.toggle('ready', can); }
+  if (can && g && !g.demo && !g.shopTold) { g.shopTold = true; pop(W / 2, H * .3, 'New in the Closet! Tap 🦴 Closet', '#ffd23f', 22); }
+}
 function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
 let GHOST = null;
 function loadGhost() { try { const v = JSON.parse(store.get('ghost', 'null')); GHOST = v && Array.isArray(v.d) && v.d.length > 20 ? v : null; } catch (e) { GHOST = null; } }
@@ -1699,7 +1715,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.4';
+const VERSION = '1.5.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1761,12 +1777,13 @@ function renderCloset(note) {
     box.textContent = '';
     for (const it of list) {
       const have = it.cost === 0 || own.includes(slot + ':' + it.id), on = LOOK[slot] === it.id;
-      const b = document.createElement('button'); b.className = on ? 'on' : have ? '' : 'locked';
+      const afford = !have && it.cost <= bank;
+      const b = document.createElement('button'); b.className = on ? 'on' : have ? '' : afford ? 'buy' : 'locked';
       const top = document.createElement('span');
       if (slot === 'collar') { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
       else top.textContent = HATICON[it.id];
       const nm = document.createElement('span'); nm.textContent = it.name;
-      const st = document.createElement('small'); st.textContent = on ? 'Wearing' : have ? 'Wear' : '🦴 ' + it.cost;
+      const st = document.createElement('small'); st.textContent = on ? '✓ Wearing' : have ? 'Tap to wear' : afford ? 'Buy · 🦴 ' + it.cost : '🦴 ' + it.cost + ' · need ' + (it.cost - bank);
       b.append(top, nm, st);
       b.addEventListener('click', () => {
         if (!have) {
@@ -1782,10 +1799,12 @@ function renderCloset(note) {
     }
   };
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
-  $('shopNote').textContent = note || 'Tap something to buy it or put it on.';
+  $('shopNote').textContent = note || (canBuy() ? 'Green means you can buy it: tap it to buy and put it on. Tap anything you own to wear it.' : 'Keep walking to earn treats. Tap anything you own to wear it.');
+  shopAlert(null);
 }
 $('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
-$('pCloset').addEventListener('click', () => { renderCloset(G && G.treats ? 'Includes the ' + G.treats + ' treats from this walk.' : ''); show('closetOv'); });
+$('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
+shopAlert(null);
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 $('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 $('toHow').addEventListener('click', () => show('howOv'));
@@ -1891,7 +1910,8 @@ setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 90000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
-for (const id of ['bPause', 'bMute']) $(id).addEventListener('click', e => e.currentTarget.blur());
+$('bCloset').addEventListener('click', () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); renderCloset(); show('closetOv'); });
+for (const id of ['bPause', 'bMute', 'bCloset']) $(id).addEventListener('click', e => e.currentTarget.blur());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
 function hushAll() { try { mus.pause(); } catch (e) {} try { if (AC && AC.state === 'running') AC.suspend(); } catch (e) {} }
