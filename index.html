@@ -879,12 +879,14 @@ function drawHUD(g) {
     ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / 8), 6);
     hy += 46;
   }
-  if (g.chase > 0) T('Chase ' + Math.ceil(g.chase) + 's', cx, hy, 22, '#ff9a1f', 'center', HUDW);
+  if (g.chase > 0) T('Chase ' + Math.ceil(g.chase) + ' sec', cx, hy, 22, '#ff9a1f', 'center', HUDW);
   if (g.wacky > 0) {
     const x = W - 16;
-    T('Wacky ' + Math.ceil(g.wacky) + 's', x, 128, 24, `hsl(${(g.t * 200) % 360},90%,65%)`, 'right');
-    T('Points ×2', x, 152, 16, '#fff', 'right');
-    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 174 + i * 20, 15, '#fff', 'right'));
+    const hue = `hsl(${(g.t * 200) % 360},90%,65%)`, f = Math.max(0, Math.min(1, g.wacky / (g.wackyMax || 12)));
+    T('Wacky ' + Math.ceil(g.wacky) + ' sec', x, 128, 24, hue, 'right');
+    ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(x - 130, 144, 130, 10, 5)); ctx.fillStyle = hue; ctx.beginPath(); RR(x - 130 + 2, 146, Math.max(0, 126 * f), 6, 3); ctx.fill(); ctx.restore();
+    T('Points ×2', x, 170, 16, '#fff', 'right');
+    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 192 + i * 20, 15, '#fff', 'right'));
   }
   if (g.banner) {
     const a = Math.min(1, g.banner.t * 3), sc = 1 + Math.max(0, g.banner.t - (g.banner.max - .25)) * 2;
@@ -900,6 +902,8 @@ function drawHUD(g) {
 const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
+// Thomas: treats go into the closet the moment they're grabbed
+function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
 function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
 let GHOST = null;
 function loadGhost() { try { const v = JSON.parse(store.get('ghost', 'null')); GHOST = v && Array.isArray(v.d) && v.d.length > 20 ? v : null; } catch (e) { GHOST = null; } }
@@ -1175,7 +1179,7 @@ function parkUpdate(g, ev, dt, rdt) {
     const myLane = Math.round(ev.ly);
     if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 'b' ? 44 : 52)) {
       w.hit = true;
-      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
+      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; earn(g); g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
       else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { g.park = null; jumpLabel(); gameOver(g); return; } }
     }
     if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
@@ -1239,7 +1243,7 @@ function drawParkTopDown(g, ev) {
     T('⇅  tap almost anywhere to switch sides', W / 2, 128 + py, 18, '#fff', 'center', HUDW);
     T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 340, 72, '#fff', 'center');
   }
-  if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + 's', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
+  if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + ' sec', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
 }
 function drawParkGate(g, ev) {
   // side view: the gate rolls in, Tug lunges for it
@@ -1294,10 +1298,10 @@ function startSmoke(g) {
 function startWacky(g) {
   const all = ['wobble', 'slow', 'psych', 'flip'];
   for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
-  g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0)); g.wacky = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
+  g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0)); g.wacky = g.wackyMax = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
   if ((!g.firstSwap || Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
     g.noSwap = 0; g.firstSwap = true;
-    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = 14; g.inv = 2.5; g.ride = 0; g.chase = 0;
+    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0;
     banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
     setTimeout(() => G && G.fx.includes('swap') && pop(posB(G) + 40, G.b.y - 120, pick(['Woof?', 'Arf arf!', 'Who\'s a good boy?']), '#fff', 20), 1200);
     return;
@@ -1444,7 +1448,7 @@ function update(dt) {
       it.got = true;
       if (g.demo) continue;
       const pts = (it.k === 'gold' ? 150 : it.k === 'steak' ? 60 : it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
-      const val = TREATVAL[it.k] || 1; g.score += pts; g.treats += val; g.got[it.k] = (g.got[it.k] || 0) + 1; sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
+      const val = TREATVAL[it.k] || 1; g.score += pts; g.treats += val; earn(g); g.got[it.k] = (g.got[it.k] || 0) + 1; sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
       if (it.hi || it.k === 'bacon' || it.k === 'steak') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
       if (it.k === 'gold') { pop(it.x, it.y - 30, 'Golden bone! +' + pts + ' · 🦴×10', '#ffd23f', 24); sparks(it.x, it.y, 14, '#ffd23f'); bark(1); }
       if (it.k === 'steak') pop(it.x, it.y - 50, '🦴×3', '#ffd9a0', 16);
@@ -1626,7 +1630,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.8';
+const VERSION = '1.4.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1711,8 +1715,8 @@ function renderCloset(note) {
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
   $('shopNote').textContent = note || 'Tap something to buy it or put it on.';
 }
-$('toCloset').addEventListener('click', () => { unlock(); renderCloset(SAVED && SAVED.treats > (SAVED.bankedN || 0) ? 'Treats from your paused walk (' + SAVED.treats + ') are added when it ends.' : ''); show('closetOv'); });
-$('pCloset').addEventListener('click', () => { renderCloset(G && G.treats > (G.bankedN || 0) ? 'Treats from this walk (' + (G.treats - (G.bankedN || 0)) + ') are added when the walk ends.' : ''); show('closetOv'); });
+$('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
+$('pCloset').addEventListener('click', () => { renderCloset(G && G.treats ? 'Includes the ' + G.treats + ' treats from this walk.' : ''); show('closetOv'); });
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 $('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 $('toHow').addEventListener('click', () => show('howOv'));
