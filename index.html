@@ -59,6 +59,7 @@ body:not(.playing) #bPause{display:none}
 @media (orientation:portrait){body.touch.playing #rot{display:block}}
 claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
+#nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>Tuggernuts</h1>
     <p class="tag">Take Tug for a walk. Tug has other plans.</p>
     <label for="nick">Your name on the leaderboard</label>
-    <input id="nick" maxlength="16" autocomplete="nickname" placeholder="Type a name">
+    <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
     <button id="play" class="big">Start the walk</button>
     <div class="how">
       <div><b>Jump</b>Tap anywhere, Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
@@ -1116,7 +1117,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '0.9.3';
+const VERSION = '0.9.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
