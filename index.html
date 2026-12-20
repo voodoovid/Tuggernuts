@@ -148,6 +148,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Jump</b>Tap almost anywhere on the screen (or the Jump button), Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
+      <div><b>Dog park</b>Sometimes Tug takes a shortcut through the dog park. The view flips to overhead: tap to switch sides and avoid the Dogparkers.</div>
       <div><b>Closet</b>Every treat you grab is saved. Spend them in the Closet on collars and hats for Tug.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
@@ -947,6 +948,7 @@ let duckHeld = false;
 function act(a) {
   const g = G; if (!g || g.demo || g.paused || g.over || g.smoke > 0) return;
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
+  if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
   if (a === 'jump') { const was = g.d.ground; doJump(g, g.who, false); if (g.tut) g.tut.did = was ? 'jump' : 'double'; }
   else if (g.who === 'brian') g.b.duckT = .5;
   else if (!g.d.ground) { g.d.vy = Math.max(g.d.vy, 950); if (g.tut) g.tut.did = 'drop'; }
@@ -1017,7 +1019,7 @@ function doSwitch(g) {
   sfx('switch'); bark(1);
 }
 function startEvent(g) {
-  const k = pick(['mail', 'sprinkler', 'truck', 'night', 'fetch'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night'))); g.lastEv = k;
+  const k = pick(['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park'))); g.lastEv = k;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
@@ -1028,13 +1030,15 @@ function startEvent(g) {
   }
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
   if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
+  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park!', 'Tug spots the gate and drags Brian in', '#7dff8a', 1.6); bark(3); }
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
 }
 function endEvent(g) {
   const ev = g.ev; g.ev = null; g.evT = R(16, 24);
-  const bonus = { mail: 150, sprinkler: 100, night: 200 }[ev.k];
-  if (bonus && !ev.hit) { const p = bonus * mult(g); g.score += p; pop(W / 2, H * .25, (ev.k === 'mail' ? 'Mail dodged!' : ev.k === 'night' ? 'Made it through the dark!' : 'Stayed on your feet!') + ' +' + p, '#ffd23f', 24); sfx('life'); }
+  if (ev.k === 'park') { g.park = null; $('bJump').textContent = 'Jump'; g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
+  const bonus = { mail: 150, sprinkler: 100, night: 200, park: 250 }[ev.k];
+  if (bonus && !ev.hit) { const p = bonus * mult(g); g.score += p; pop(W / 2, H * .25, (ev.k === 'mail' ? 'Mail dodged!' : ev.k === 'night' ? 'Made it through the dark!' : ev.k === 'park' ? 'Clean run through the park!' : 'Stayed on your feet!') + ' +' + p, '#ffd23f', 24); sfx('life'); }
   else if (ev.k === 'truck') pop(W / 2, H * .25, 'Bacon run over!', '#ff7a8a', 22);
 }
 function evUpdate(g, dt, dx, rdt) {
@@ -1057,6 +1061,7 @@ function evUpdate(g, dt, dx, rdt) {
     if (ev.x < -320) endEvent(g);
   } else if (ev.k === 'night') { if (ev.t > ev.dur) endEvent(g); }
   else if (ev.k === 'fetch') fetchUpdate(g, ev, dt, rdt);
+  else if (ev.k === 'park') parkUpdate(g, ev, dt, rdt);
 }
 // fetch: the kid throws 3 balls that arc over Tug's head; catch them in the air
 function fetchUpdate(g, ev, dt, rdt) {
@@ -1082,6 +1087,105 @@ function fetchUpdate(g, ev, dt, rdt) {
     if (ev.caught === 3) { const p = 500 * mult(g); g.score += p; pop(W / 2, H * .25, 'Fetch champ! 3 for 3 +' + p, '#ffd23f', 26); sfx('life'); }
     endEvent(g);
   }
+}
+/* ---------- Dog Park Shortcut: top-down, two lanes, a tap switches lanes ---------- */
+const PK = { top: 90, bot: 300, lane: [162, 238], tx: 330, bx: 200 }; // path kept above the Jump button
+function parkUpdate(g, ev, dt, rdt) {
+  ev.pt += rdt;
+  const go = (ph) => { ev.phase = ph; ev.pt = 0; };
+  if (ev.phase === 'gate') { if (ev.pt > 1.4) { go('count'); g.obs = []; g.items = []; g.walls = []; g.d.y = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; $('bJump').textContent = '⇅'; } return; }
+  ev.ly += (ev.lane - ev.ly) * Math.min(1, rdt * 12); ev.by += (ev.ly - ev.by) * Math.min(1, rdt * 6);
+  const spd = Math.min(560, g.speed + 40); ev.scroll += spd * dt;
+  if (ev.phase === 'count') { if (ev.pt > 3) { go('run'); banner('GO!', '', '#7dff8a', .8); bark(2); } return; }
+  if (ev.phase === 'exit') { if (ev.pt > .9) endEvent(g); return; }
+  // run
+  ev.run -= rdt;
+  if ((ev.spawnT -= dt) <= 0 && ev.run > 1.6) {
+    const last = ev.walkers.filter(w => w.k === 'w').slice(-1)[0];
+    let lane = Math.random() < .5 ? 0 : 1;
+    if (last && last.x > W - 150) lane = last.lane; // never wall off both lanes at once
+    ev.walkers.push({ k: 'w', lane, x: W + 60, v: R(40, 110), shirt: pick(['#3a7bff', '#3fae45', '#b89cff', '#ff9ec4', '#e23b3b', '#ffac4a']), hair: pick(['#4a2a12', '#222', '#d9a441', '#a33']), dog: pick(['#f6f2ff', '#c8955a', '#8c97a8', '#e8c77a', '#5a3a22']), hit: false, passed: false });
+    ev.spawnT = R(.75, 1.25) * (600 / Math.max(300, spd));
+  }
+  if ((ev.sqT -= dt) <= 0 && ev.run > 1.6) { ev.walkers.push({ k: 's', lane: Math.random() < .5 ? 0 : 1, x: W + 40, v: -30, hit: false, passed: false }); ev.sqT = R(2.4, 3.6); }
+  for (const w of ev.walkers) {
+    w.x -= (spd + w.v) * dt;
+    const myLane = Math.round(ev.ly);
+    if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 's' ? 46 : 52)) {
+      w.hit = true;
+      if (w.k === 's') { const p = 75 * mult(g); g.score += p; pop(PK.tx, PK.lane[w.lane] - 50, 'Squirrel chase! +' + p, '#ffd23f', 22); bark(2); sparks(PK.tx, PK.lane[w.lane], 10, '#a07a58'); }
+      else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { $('bJump').textContent = 'Jump'; g.park = null; gameOver(g); return; } }
+    }
+    if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
+  }
+  ev.walkers = ev.walkers.filter(w => w.x > -120 && !(w.k === 's' && w.hit));
+  if (ev.run <= 0) { go('exit'); pop(W / 2, H * .3, 'Out the far gate!', '#fff', 24); }
+}
+function drawParkTopDown(g, ev) {
+  const sc = ev.scroll;
+  ctx.fillStyle = XMAS ? '#e9f3f7' : '#5cc93a'; ctx.fillRect(-60, -60, W + 120, H + 120);
+  // mowing stripes
+  ctx.fillStyle = XMAS ? 'rgba(160,190,210,.25)' : 'rgba(0,80,0,.12)';
+  for (let x = -(sc % 120) - 120; x < W + 120; x += 120) ctx.fillRect(x, -60, 60, H + 120);
+  // path
+  ctx.lineWidth = 4; ctx.strokeStyle = OL;
+  P('#e8d9b5', () => ctx.rect(-60, PK.top + 30, W + 120, PK.bot - PK.top - 60));
+  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.setLineDash([30, 26]); ctx.lineDashOffset = sc % 56;
+  ctx.beginPath(); ctx.moveTo(-60, (PK.lane[0] + PK.lane[1]) / 2); ctx.lineTo(W + 60, (PK.lane[0] + PK.lane[1]) / 2); ctx.stroke(); ctx.restore();
+  // trees and benches along both edges (seen from above)
+  for (let i = 0; i < 14; i++) {
+    const x = ((i * 173 - sc * 1) % (W + 300) + W + 300) % (W + 300) - 150, top = i % 2 === 0, y = top ? 60 + (i % 3) * 8 : H - 40 - (i % 3) * 8;
+    if (i % 4 === 3) { P('#a0703c', () => RR(x - 26, top ? PK.top + 6 : PK.bot - 26, 52, 18, 4)); continue; }
+    blob(XMAS ? '#2f7f3f' : '#3fae45', () => { E(x, y, 38, 34); E(x - 26, y + 8, 24, 20); E(x + 24, y + 6, 26, 22); }, 5);
+    if (XMAS) { ctx.save(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - 6, y - 10, 18, 10, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  }
+  ctx.lineWidth = 3; ctx.strokeStyle = OL;
+  // walkers and squirrels coming the other way
+  for (const w of ev.walkers) {
+    const y = PK.lane[w.lane];
+    if (w.k === 's') { ctx.save(); ctx.translate(w.x, y); P('#a07a58', () => E(14, 0, 16, 10)); P('#a07a58', () => E(-6, 0, 9, 8)); P('#c79a72', () => E(28, 0, 10, 13)); ctx.restore(); continue; }
+    ctx.save(); ctx.translate(w.x, y);
+    // their dog out front on a leash
+    ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(6, 6); ctx.quadraticCurveTo(-20, 18, -40, 6); ctx.stroke(); ctx.strokeStyle = OL; ctx.lineWidth = 3;
+    P(w.dog, () => E(-52, 6, 22, 12)); P(w.dog, () => E(-74, 6, 10, 10)); P(w.dog, () => E(-74, -4, 5, 4)); P(w.dog, () => E(-74, 16, 5, 4));
+    // person: shoulders + head from above
+    P(w.shirt, () => E(10, 0, 16, 26)); P(SKIN, () => E(6, 0, 12, 12)); P(w.hair, () => E(9, 0, 9, 10));
+    if (XMAS) { P('#e0262b', () => E(9, 0, 9, 10)); P('#fff', () => E(18, 0, 3.5, 3.5)); }
+    ctx.restore();
+  }
+  // Brian and Tug from above
+  const ty = PK.lane[0] + (PK.lane[1] - PK.lane[0]) * ev.ly, by = PK.lane[0] + (PK.lane[1] - PK.lane[0]) * ev.by, wag = Math.sin(g.t * 16) * .5;
+  ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(PK.bx + 18, by + 10); ctx.quadraticCurveTo((PK.bx + PK.tx) / 2, (by + ty) / 2 + 22, PK.tx - 30, ty); ctx.stroke();
+  ctx.strokeStyle = OL; ctx.lineWidth = 3;
+  ctx.save(); ctx.translate(PK.bx, by); P(SHIRT, () => E(0, 0, 16, 28)); P(SKIN, () => E(4, 0, 12, 12));
+  if (XMAS) { P('#e0262b', () => E(2, 0, 9, 10)); P('#fff', () => E(-8, 0, 3.5, 3.5)); } else P(HAIR, () => { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = i % 2 ? 6 : 13; ctx[i ? 'lineTo' : 'moveTo'](2 + Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); });
+  ctx.restore();
+  ctx.save(); ctx.translate(PK.tx, ty);
+  ctx.save(); ctx.translate(-44, 0); ctx.rotate(wag); P(BLK, () => RR(-22, -4, 24, 8, 4)); ctx.restore();
+  for (const [lx, ly] of [[-28, -16], [-28, 16], [18, -18], [18, 18]]) P('#0c0c12', () => E(lx + Math.sin(g.t * 18 + lx) * 4, ly, 9, 5));
+  P(BLK, () => E(-8, 0, 40, 20)); P(BLK, () => E(36, 0, 17, 16)); P(BLK, () => E(54, 0, 9, 8));
+  P('#0f0f15', () => E(32, -15, 8, 5, -.4)); P('#0f0f15', () => E(32, 15, 8, 5, .4));
+  P(collarFill(g.t), () => RR(18, -14, 6, 28, 3));
+  if (LOOK.hat === 'crown') P('#ffcc33', () => E(36, 0, 8, 8)); else if (LOOK.hat !== 'none') P({ cap: '#3a7bff', bandana: '#e23b3b', party: '#b89cff' }[LOOK.hat], () => E(36, 0, 8, 8)); else if (XMAS) P('#e0262b', () => E(36, 0, 8, 8));
+  ctx.restore();
+  // big instructions during the countdown
+  if (ev.phase === 'count') {
+    ctx.fillStyle = 'rgba(22,18,26,.35)'; ctx.fillRect(0, 0, W, H);
+    T('DOG PARK SHORTCUT', W / 2, 50, 38, '#7dff8a', 'center');
+    T('TAP TO AVOID DOGPARKERS', W / 2, 96, 30, '#ffd23f', 'center');
+    T('⇅  tap almost anywhere to switch sides', W / 2, 128, 18, '#fff', 'center');
+    T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 340, 72, '#fff', 'center');
+  }
+  if (ev.phase === 'run') { T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + 's', W / 2, 30, 24, '#7dff8a', 'center'); T('Tap = switch sides', W / 2, 58, 16, '#fff', 'center'); }
+}
+function drawParkGate(g, ev) {
+  // side view: the gate rolls in, Tug lunges for it
+  const x = W - 80 - ev.pt * 260;
+  ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = OL;
+  P('#7a4a2a', () => RR(x - 8, GY - 150, 16, 150, 3)); P('#7a4a2a', () => RR(x + 112, GY - 150, 16, 150, 3));
+  P('#3fae45', () => RR(x - 20, GY - 196, 160, 44, 10));
+  ctx.restore();
+  T('DOG PARK', x + 60, GY - 174, 24, '#fff', 'center');
 }
 function drawKid(x, y, t, arm) {
   ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -1161,7 +1265,7 @@ function update(dt) {
     g.speed = Math.min(640, g.speed + 4.5 * dt);
     g.score += dx * .04 * mult(g);
   }
-  if (spd > 0 && !g.over && !g.tut) {
+  if (spd > 0 && !g.over && !g.tut && !g.park) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
@@ -1294,8 +1398,13 @@ function draw() {
   const wk = g.wacky > 0;
   if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(g.t * 2.3) * .075); const s = 1 + Math.sin(g.t * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
   if (wk && g.fx.includes('flip')) { ctx.translate(W, 0); ctx.scale(-1, 1); }
-  drawWorld(g);
+  const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
+  if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
   if (XMAS) drawSnow(g);
+  if (pk) { // white flash on the camera change
+    const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - 1) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - .45) / .45 : 0;
+    if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, f)})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
+  }
   ctx.restore();
   if (g.mud > 0) drawSplats(g);
   drawHUD(g);
@@ -1444,7 +1553,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1532,7 +1641,7 @@ $('hBack').addEventListener('click', () => show('menu'));
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); }
-function startDemo() { G = newGame(true); show('menu'); }
+function startDemo() { G = newGame(true); $('bJump').textContent = 'Jump'; show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
