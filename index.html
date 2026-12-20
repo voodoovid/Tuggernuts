@@ -63,6 +63,13 @@ claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 .xmasEd{margin:2px 0 0;font-family:"Luckiest Guy","Arial Black",sans-serif;font-size:24px;letter-spacing:.5px;color:#e0262b;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
 @media (max-height:620px){.xmasEd{font-size:19px}}
+#closetOv .card{width:min(760px,100%)}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.shop button small{font-weight:600;opacity:.8}
+.shop button.on{background:#ffd23f}
+.shop button.locked{background:#eee;color:#666}
+.sw{display:inline-block;width:26px;height:10px;border:2px solid var(--ink);border-radius:5px}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
 .card{overflow:hidden}
@@ -110,7 +117,7 @@ claude-share{display:inline-block;margin-top:10px}
     <label for="nick">Your name on the leaderboard</label>
     <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
     <button id="play" class="big">Start the walk</button>
-    <div class="row mt"><button id="toHow">How to play</button><button id="toSettings">⚙ Settings</button></div>
+    <div class="row mt"><button id="toHow">How to play</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
     <claude-share></claude-share>
     <p class="small">Version <span class="ver"></span></p>
     </div>
@@ -121,6 +128,19 @@ claude-share{display:inline-block;margin-top:10px}
   </div>
 </div>
 
+<div id="closetOv" class="ov" hidden>
+  <div class="card">
+    <h1>Tug's closet</h1>
+    <p class="tag">You have <b id="bank">0</b> treats. Treats you collect are saved here after every walk.</p>
+    <h2>Collars</h2>
+    <div id="collarRow" class="shop"></div>
+    <h2>Hats</h2>
+    <div id="hatRow" class="shop"></div>
+    <p id="shopNote" class="small"></p>
+    <button id="cBack" class="big">Back</button>
+  </div>
+</div>
+
 <div id="howOv" class="ov" hidden>
   <div class="card">
     <h1>How to play</h1>
@@ -128,6 +148,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Jump</b>Tap almost anywhere on the screen (or the Jump button), Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
+      <div><b>Closet</b>Every treat you grab is saved. Spend them in the Closet on collars and hats for Tug.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -209,6 +230,41 @@ const XMAS = (() => {
   try { const v = sessionStorage.getItem('tug.xmas'); if (v) return v === '1'; } catch (e) {}
   const n = new Date(); return n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26;
 })();
+/* ---------- Tug's closet: collars and hats bought with banked treats ---------- */
+const COLLARS = [
+  { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 40, c: '#3a7bff' },
+  { id: 'green', name: 'Green', cost: 60, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 120, c: '#2a2a33' },
+  { id: 'gold', name: 'Gold', cost: 250, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 500, c: 'rainbow' }];
+const HATS = [
+  { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 80 }, { id: 'bandana', name: 'Bandana', cost: 150 },
+  { id: 'party', name: 'Party hat', cost: 200 }, { id: 'crown', name: 'Crown', cost: 400 }];
+const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+let LOOK = { collar: store.get('collar', 'red'), hat: store.get('hat', 'none') };
+function collarFill(t) {
+  const c = (COLLARS.find(x => x.id === LOOK.collar) || COLLARS[0]).c;
+  return c === 'rainbow' ? `hsl(${((t || 0) * 120) % 360},90%,55%)` : c;
+}
+function drawSpikes(x, y, h) { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const sy = y + 6 + i * (h - 12) / 2; ctx.beginPath(); ctx.moveTo(x, sy - 4); ctx.lineTo(x + 9, sy); ctx.lineTo(x, sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+function tugHat(t) {
+  // head top sits around (104..146, -113)
+  const h = LOOK.hat;
+  if (h === 'cap') {
+    P('#3a7bff', () => { ctx.moveTo(102, -110); ctx.bezierCurveTo(102, -136, 146, -138, 148, -110); ctx.closePath(); });
+    P('#3a7bff', () => RR(140, -115, 30, 7, 3.5));
+    P('#fff', () => E(125, -132, 4, 3));
+  } else if (h === 'bandana') {
+    P('#e23b3b', () => { ctx.moveTo(101, -106); ctx.bezierCurveTo(104, -132, 144, -134, 149, -106); ctx.closePath(); });
+    ctx.save(); ctx.fillStyle = '#fff'; for (const [x, y] of [[114, -116], [126, -124], [138, -115], [122, -110]]) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill(); } ctx.restore();
+    P('#e23b3b', () => { ctx.moveTo(101, -110); ctx.lineTo(86, -118 + Math.sin(t * 10) * 3); ctx.lineTo(90, -104); ctx.closePath(); });
+  } else if (h === 'party') {
+    P('#b89cff', () => { ctx.moveTo(108, -112); ctx.lineTo(126, -158); ctx.lineTo(144, -112); ctx.closePath(); });
+    ctx.save(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(114, -128); ctx.lineTo(138, -128); ctx.moveTo(119, -142); ctx.lineTo(133, -142); ctx.stroke(); ctx.restore();
+    P('#ff5c8a', () => E(126, -160, 6, 6));
+  } else if (h === 'crown') {
+    P('#ffcc33', () => { ctx.moveTo(106, -110); ctx.lineTo(104, -140); ctx.lineTo(115, -126); ctx.lineTo(125, -146); ctx.lineTo(135, -126); ctx.lineTo(146, -140); ctx.lineTo(144, -110); ctx.closePath(); });
+    P('#e23b3b', () => E(125, -120, 4, 4)); P('#3a7bff', () => E(112, -118, 3, 3)); P('#3fae45', () => E(138, -118, 3, 3));
+  }
+}
 function santaHat(x, y, w, tipX, tipY, k) {
   k = k || 1;
   // red cone flopping toward the tip, white fur brim and pom-pom
@@ -312,7 +368,8 @@ function tugHead(o) {
     ctx.beginPath(); ctx.moveTo(116, -104); ctx.lineTo(153, -104); ctx.stroke();
   }
   P('#0f0f15', () => E(108, -84, 11, 23, .35 + Math.sin(o.t * 9) * .08));
-  if (XMAS) santaHat(104, -113, 42, 88, -150 + Math.sin(o.t * 9) * 2);
+  if (LOOK.hat !== 'none') tugHat(o.t);
+  else if (XMAS) santaHat(104, -113, 42, 88, -150 + Math.sin(o.t * 9) * 2);
 }
 function drawTugUp(x, y, o) {
   ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -324,7 +381,7 @@ function drawTugUp(x, y, o) {
   P(BLK, () => E(76, -84, 31, 46));
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(72, -90, 18, 32, 0, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke(); ctx.restore();
   leg(84, o.air ? .6 : a * .5, BLK);
-  P('#e23b3b', () => RR(62, -128, 34, 10, 4)); P('#ffd23f', () => E(80, -115, 5, 5));
+  P(collarFill(o.t), () => RR(62, -128, 34, 10, 4)); P('#ffd23f', () => E(80, -115, 5, 5));
   ctx.save(); ctx.translate(-40, -62); tugHead(o); ctx.restore();
   const ar = -1.3;
   ctx.save(); ctx.translate(88, -106); ctx.rotate(ar); P(BLK, () => RR(-7, 0, 14, 36, 7)); P(BLK, () => E(0, 36, 9, 7)); ctx.restore();
@@ -359,9 +416,13 @@ function drawTug(x, y, o) {
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(66, -60, 42, 17, 0, Math.PI * 1.12, Math.PI * 1.7); ctx.stroke(); ctx.restore();
   legT(28, -36, o.air ? .9 : -a * .6, BLK); legT(110, -36, o.air ? -.9 : a * .6, BLK);
   // collar
-  P('#e23b3b', () => RR(100, -84, 14, 34, 5));
-  P('#ffd23f', () => E(110, -48, 5, 5));
   tugHead(o);
+  // collar drawn over the neck, below the ear, so it shows
+  ctx.save(); ctx.translate(108, -60); ctx.rotate(-.35);
+  P(collarFill(o.t), () => RR(-14, -6, 30, 13, 6));
+  if (LOOK.collar === 'spiked') { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWidth = 2; for (const x of [-8, 1, 10]) { ctx.beginPath(); ctx.moveTo(x - 4, 7); ctx.lineTo(x, 15); ctx.lineTo(x + 4, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+  P('#ffd23f', () => E(2, LOOK.collar === 'spiked' ? 20 : 13, 5, 5));
+  ctx.restore();
   ctx.restore();
   return [x + 107, y - 62];
 }
@@ -796,7 +857,7 @@ function drawHUD(g) {
 const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
-function bankTreats(g) { if (!g.demo && g.treats > 0) store.set('bank', (+store.get('bank', 0) || 0) + g.treats); }
+function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (!g.demo && !g.banked && g.treats > 0) { g.banked = true; store.set('bank', (+store.get('bank', 0) || 0) + g.treats); } }
 let GHOST = null;
 function loadGhost() { try { const v = JSON.parse(store.get('ghost', 'null')); GHOST = v && Array.isArray(v.d) && v.d.length > 20 ? v : null; } catch (e) { GHOST = null; } }
 loadGhost();
@@ -1383,7 +1444,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1432,12 +1493,45 @@ $('xmasEd').hidden = !XMAS;
 const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b.textContent = '👻 Best-run ghost: ' + (ghostOn ? 'on' : 'off'); b.setAttribute('aria-pressed', ghostOn); });
 ghostLabel();
 document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', () => { ghostOn = !ghostOn; store.set('ghostOn', ghostOn ? '1' : '0'); ghostLabel(); }));
+const HATICON = { none: '🚫', cap: '🧢', bandana: '🟥', party: '🥳', crown: '👑' };
+function renderCloset(note) {
+  const bank = +store.get('bank', 0) || 0, own = owned();
+  $('bank').textContent = bank.toLocaleString();
+  const mk = (box, list, slot) => {
+    box.textContent = '';
+    for (const it of list) {
+      const have = it.cost === 0 || own.includes(slot + ':' + it.id), on = LOOK[slot] === it.id;
+      const b = document.createElement('button'); b.className = on ? 'on' : have ? '' : 'locked';
+      const top = document.createElement('span');
+      if (slot === 'collar') { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
+      else top.textContent = HATICON[it.id];
+      const nm = document.createElement('span'); nm.textContent = it.name;
+      const st = document.createElement('small'); st.textContent = on ? 'Wearing' : have ? 'Wear' : '🦴 ' + it.cost;
+      b.append(top, nm, st);
+      b.addEventListener('click', () => {
+        if (!have) {
+          const bk = +store.get('bank', 0) || 0;
+          if (bk < it.cost) { renderCloset('You need ' + (it.cost - bk) + ' more treats for the ' + it.name.toLowerCase() + '.'); return; }
+          store.set('bank', bk - it.cost); store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id)));
+          sfx('life'); bark(1);
+        }
+        LOOK[slot] = it.id; store.set(slot, it.id);
+        renderCloset(have ? 'Tug is wearing the ' + it.name.toLowerCase() + '.' : 'Bought! Tug is wearing the ' + it.name.toLowerCase() + '.');
+      });
+      box.append(b);
+    }
+  };
+  mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
+  $('shopNote').textContent = note || 'Tap something to buy it or put it on.';
+}
+$('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
+$('cBack').addEventListener('click', () => show('menu'));
 $('toHow').addEventListener('click', () => show('howOv'));
 $('hBack').addEventListener('click', () => show('menu'));
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); }
 function startDemo() { G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
@@ -1488,17 +1582,18 @@ function togglePause() {
   if (!G || G.demo || G.over) return;
   G.paused = !G.paused; show(G.paused ? 'pauseOv' : null);
 }
+let g0treats = 0;
 function showOver(sc, best) {
   if (!G || !G.over) return;
   $('finalScore').textContent = sc.toLocaleString();
-  $('overNote').textContent = sc > best ? 'New personal best!' : 'Your best: ' + best.toLocaleString();
+  $('overNote').textContent = (sc > best ? 'New personal best!' : 'Your best: ' + best.toLocaleString()) + (g0treats ? ' · 🦴 +' + g0treats + ' treats for the closet' : '');
   G = Object.assign(newGame(true), {}); show('over');
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
 $('toMenu').addEventListener('click', () => show('menu'));
 $('resume').addEventListener('click', togglePause);
-$('quit').addEventListener('click', startDemo);
+$('quit').addEventListener('click', () => { if (G && !G.demo) bankTreats(G); startDemo(); });
 $('bPause').addEventListener('click', togglePause);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
