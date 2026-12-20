@@ -126,6 +126,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
     <label for="nick">Your name on the leaderboard</label>
     <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
+    <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
     <div class="row mt"><button id="toHow">How to play</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
     <claude-share></claude-share>
@@ -873,7 +874,7 @@ function drawHUD(g) {
 const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
-function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (!g.demo && !g.banked && g.treats > 0) { g.banked = true; store.set('bank', (+store.get('bank', 0) || 0) + g.treats); } }
+function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
 let GHOST = null;
 function loadGhost() { try { const v = JSON.parse(store.get('ghost', 'null')); GHOST = v && Array.isArray(v.d) && v.d.length > 20 ? v : null; } catch (e) { GHOST = null; } }
 loadGhost();
@@ -1586,7 +1587,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.4.4';
+const VERSION = '1.4.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1671,7 +1672,7 @@ function renderCloset(note) {
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
   $('shopNote').textContent = note || 'Tap something to buy it or put it on.';
 }
-$('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
+$('toCloset').addEventListener('click', () => { unlock(); renderCloset(SAVED && SAVED.treats > (SAVED.bankedN || 0) ? 'Treats from your paused walk (' + SAVED.treats + ') are added when it ends.' : ''); show('closetOv'); });
 $('pCloset').addEventListener('click', () => { renderCloset(G && G.treats ? 'Treats from this walk (' + G.treats + ') are added when the walk ends.' : ''); show('closetOv'); });
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 $('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
@@ -1720,8 +1721,12 @@ function drawTut(g) {
   const line = tu.phase === 'demo' ? 'Watch Tug…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
   if (line) T(line, cx, 98, 22, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center');
 }
+// a walk left via Pause > Quit to menu is kept so it can be continued (Thomas)
+let SAVED = null;
+function menuState() { $('cont').hidden = !SAVED; $('play').textContent = SAVED ? 'Start a new walk' : 'Start the walk'; if (!$('menu').hidden) fitAll(); }
 function startGame(practice) {
   unlock();
+  if (SAVED) { bankTreats(SAVED); SAVED = null; menuState(); }
   const n = nick.value.trim().slice(0, 16); store.set('name', n);
   G = newGame(false); show(null);
   { G.tut = { step: 0, phase: 'demo', t: 0, a: 0, did: null }; G.speed = 230; }
@@ -1745,7 +1750,9 @@ $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
 $('toMenu').addEventListener('click', () => show('menu'));
 $('resume').addEventListener('click', togglePause);
-$('quit').addEventListener('click', () => { if (G && !G.demo) bankTreats(G); startDemo(); });
+$('quit').addEventListener('click', () => { if (G && !G.demo && !G.over) { G.paused = true; SAVED = G; } startDemo(); menuState(); });
+$('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); G = SAVED; SAVED = null; menuState(); G.paused = false; togglePause(); });
+addEventListener('pagehide', () => { if (SAVED) bankTreats(SAVED); });
 $('bPause').addEventListener('click', togglePause);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
