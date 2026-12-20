@@ -61,6 +61,8 @@ body:not(.playing) #bPause{display:none}
 @media (orientation:portrait){body.touch.playing #rot{display:block}}
 claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
+.xmasEd{margin:2px 0 0;font-family:"Luckiest Guy","Arial Black",sans-serif;font-size:24px;letter-spacing:.5px;color:#e0262b;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+@media (max-height:620px){.xmasEd{font-size:19px}}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
 .card{overflow:hidden}
@@ -102,7 +104,8 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="menu" class="ov">
   <div class="card cols">
     <div>
-    <h1>Tuggernuts</h1>
+    <h1 id="title">Tuggernuts</h1>
+    <p id="xmasEd" class="xmasEd" hidden>🎄 Christmas Edition 🎄</p>
     <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
     <label for="nick">Your name on the leaderboard</label>
     <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
@@ -198,6 +201,21 @@ function resize() {
 addEventListener('resize', resize); resize();
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
+/* ---------- Christmas Edition: Dec 24-26 (player's local date) ----------
+   Hidden preview: add ?xmas to the URL (or #xmas), or tap the title 5 times. ?xmas=0 forces it off. */
+const XMAS = (() => {
+  const q = (location.search + location.hash).match(/xmas(=0)?/);
+  if (q) return !q[1];
+  try { const v = sessionStorage.getItem('tug.xmas'); if (v) return v === '1'; } catch (e) {}
+  const n = new Date(); return n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26;
+})();
+function santaHat(x, y, w, tipX, tipY) {
+  // red cone flopping toward the tip, white fur brim and pom-pom
+  P('#e0262b', () => { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + w * .3, tipY - 6, tipX, tipY); ctx.quadraticCurveTo(x + w * .75, y - (y - tipY) * .45, x + w, y); ctx.closePath(); });
+  P('#fff', () => RR(x - 4, y - 5, w + 8, 11, 5.5));
+  P('#fff', () => E(tipX, tipY, 6.5, 6.5));
+}
+
 /* ---------- scenery ---------- */
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const HOUSE = ['#ff9ec4', '#7fdcb0', '#b89cff', '#ffac4a', '#6cc6ff', '#f2df4a'];
@@ -245,7 +263,8 @@ function brianHead(o) {
     ctx.save(); ctx.fillStyle = SKIN; ctx.beginPath(); ctx.ellipse(9, -126, 8.5, 8.5, 0, Math.PI, 0); ctx.ellipse(23, -126, 8.5, 8.5, 0, Math.PI, 0); ctx.fill(); ctx.restore();
     ctx.beginPath(); ctx.moveTo(0.5, -126); ctx.lineTo(31.5, -126); ctx.stroke();
   }
-  P(HAIR, () => { ctx.moveTo(-14, -128); ctx.lineTo(-19, -142); ctx.lineTo(-9, -139); ctx.lineTo(-8, -153); ctx.lineTo(0, -142); ctx.lineTo(5, -155); ctx.lineTo(9, -142); ctx.lineTo(17, -150); ctx.lineTo(16, -136); ctx.quadraticCurveTo(0, -140, -14, -128); });
+  if (XMAS) santaHat(-17, -136, 36, -30, -170);
+  else P(HAIR, () => { ctx.moveTo(-14, -128); ctx.lineTo(-19, -142); ctx.lineTo(-9, -139); ctx.lineTo(-8, -153); ctx.lineTo(0, -142); ctx.lineTo(5, -155); ctx.lineTo(9, -142); ctx.lineTo(17, -150); ctx.lineTo(16, -136); ctx.quadraticCurveTo(0, -140, -14, -128); });
   if (o.smoking) {
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = '#fafafa'; ctx.beginPath(); ctx.moveTo(24, -97); ctx.lineTo(37, -95); ctx.stroke();
     ctx.fillStyle = '#ff6a1f'; ctx.beginPath(); ctx.arc(38, -95, 2.6, 0, 7); ctx.fill(); ctx.restore();
@@ -292,6 +311,7 @@ function tugHead(o) {
     ctx.beginPath(); ctx.moveTo(116, -104); ctx.lineTo(153, -104); ctx.stroke();
   }
   P('#0f0f15', () => E(108, -84, 11, 23, .35 + Math.sin(o.t * 9) * .08));
+  if (XMAS) santaHat(104, -113, 42, 88, -150 + Math.sin(o.t * 9) * 2);
 }
 function drawTugUp(x, y, o) {
   ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -522,6 +542,15 @@ function drawCar(c, t) {
 
 /* ---------- world ---------- */
 let skyGrad;
+function drawSnow(g) {
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+  for (let i = 0; i < 70; i++) {
+    const sp = 28 + (i % 5) * 9, x = (((i * 137.5 + Math.sin(g.t * .8 + i) * 14 - g.dist * .25 * (1 + i % 3 * .3)) % (W + 40)) + W + 40) % (W + 40) - 20;
+    const y = (i * 53.7 + g.t * sp) % (H + 20) - 10, r = 1.6 + (i % 3) * .9;
+    ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7);
+  }
+  ctx.fill(); ctx.restore();
+}
 function drawWorld(g) {
   const d = g.dist;
   if (!skyGrad) { skyGrad = ctx.createLinearGradient(0, 0, 0, HZ); skyGrad.addColorStop(0, '#47b6ff'); skyGrad.addColorStop(1, '#bfe9ff'); }
@@ -544,6 +573,27 @@ function drawWorld(g) {
     P('#7a4a2a', () => RR(x + h.w / 2 - 14, HZ - 44, 28, 44, 3));
     for (const wx of [x + 18, x + h.w - 50]) { P('#cdeeff', () => RR(wx, top + 18, 32, 28, 3)); ctx.beginPath(); ctx.moveTo(wx + 16, top + 18); ctx.lineTo(wx + 16, top + 46); ctx.stroke(); }
     if (h.two) P('#cdeeff', () => E(x + h.w / 2, top - 14, 10, 10));
+    if (XMAS) {
+      const L = x - 14, R2 = x + h.w + 14, ax = x + h.w / 2, ay = top - 46, k = 14 / ((h.w + 28) / 2) * 46 / 46;
+      // snow cap following the roof, with lumpy drips along the eaves
+      P('#fbfdff', () => { ctx.moveTo(L - 2, top + 3); ctx.lineTo(ax, ay - 5); ctx.lineTo(R2 + 2, top + 3);
+        for (let i = 0; i <= 8; i++) { const fx = 1 - i / 8, px = ax + (R2 + 2 - ax) * fx, py = (top + 3) + (ay - 5 - top - 3) * (1 - fx); ctx.lineTo(px, py + 11 + (i % 2) * 5); }
+        for (let i = 1; i <= 8; i++) { const fx = i / 8, px = ax + (L - 2 - ax) * fx, py = (ay - 5) + (top + 3 - ay + 5) * fx; ctx.lineTo(px, py + 11 + (i % 2) * 5); }
+        ctx.closePath(); });
+      // string of lights along the eaves
+      ctx.save(); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, top + 8);
+      const n = Math.max(5, Math.round(h.w / 22));
+      for (let i = 1; i <= n; i++) { const bx = L + (R2 - L) * i / n; ctx.quadraticCurveTo(bx - (R2 - L) / n / 2, top + 16, bx, top + 8); }
+      ctx.stroke();
+      const cols = ['#ff3b3b', '#3bd16f', '#ffd23f', '#3a9bff'];
+      for (let i = 0; i < n; i++) { const bx = L + (R2 - L) * (i + .5) / n, on = ((i + Math.floor(g.t * 2.5) + h.x) % 4) !== 0;
+        ctx.fillStyle = on ? cols[(i + (h.x | 0)) % 4] : '#5a5a66';
+        if (on) { ctx.save(); ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(bx, top + 15, 7, 0, 7); ctx.fill(); ctx.restore(); }
+        ctx.beginPath(); ctx.ellipse(bx, top + 15, 3.2, 4.5, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
+      // wreath on the door
+      ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = '#2f8f3f'; ctx.beginPath(); ctx.arc(ax, HZ - 30, 7, 0, 7); ctx.stroke(); ctx.fillStyle = '#e0262b'; ctx.beginPath(); ctx.arc(ax, HZ - 23, 2.5, 0, 7); ctx.fill(); ctx.restore();
+    }
   }
   ctx.fillStyle = '#5cc93a'; ctx.fillRect(-60, HZ, W + 120, GY - 34 - HZ);
   ctx.beginPath(); ctx.moveTo(-60, HZ); ctx.lineTo(W + 60, HZ); ctx.stroke();
@@ -1041,6 +1091,7 @@ function draw() {
   if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(g.t * 2.3) * .075); const s = 1 + Math.sin(g.t * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
   if (wk && g.fx.includes('flip')) { ctx.translate(W, 0); ctx.scale(-1, 1); }
   drawWorld(g);
+  if (XMAS) drawSnow(g);
   ctx.restore();
   drawHUD(g);
   const rev = wk && g.fx.includes('reverse') && !g.demo;
@@ -1188,7 +1239,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '0.9.9';
+const VERSION = '1.0.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1231,6 +1282,9 @@ $('sMute').addEventListener('click', () => { unlock(); toggleMute(); sMuteLabel(
 $('bMute').addEventListener('click', sMuteLabel);
 $('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('settings'); });
 $('sBack').addEventListener('click', () => show('menu'));
+$('xmasEd').hidden = !XMAS;
+{ let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
+  if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
 $('toHow').addEventListener('click', () => show('howOv'));
 $('hBack').addEventListener('click', () => show('menu'));
 
