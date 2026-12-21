@@ -316,7 +316,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. Jump the trash it throws until its bar runs out: +1000.</div>
       <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
-      <div><b>Missions &amp; badges</b>3 new missions every day pay bonus treats (menu or Pause). Badges are for good: see them in the Closet.</div>
+      <div><b>Walk home</b>The route loops from Wallace St. out to Pacific Spirit and back. Getting back to Wallace is a lap: +1000 × the lap number. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
   </div>
@@ -1335,6 +1335,9 @@ function drawHUD(g) {
     T((sl ? '×' + (1 + sl) + ' ' : '') + 'Streak ' + sk, 16, 124, 17, sl ? c : '#fff');
     ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 138, 96, 9, 4.5));
     const f = nx ? Math.min(1, (sk - (sl ? STK[sl - 1] : 0)) / (nx - (sl ? STK[sl - 1] : 0))) : 1; ctx.fillStyle = c; ctx.beginPath(); RR(18, 140, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
+  { const hx = homeX(g.lap || 0), h0 = g.lap ? hx - XN * XS : 0, f = Math.max(0, Math.min(1, (g.dist + posT(g) + 100 - h0) / (hx - h0))); // the walk home: lap number and how far round the loop
+    T('🏠 Lap ' + ((g.lap || 0) + 1), 16, 166, 16, '#fff');
+    ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 179, 96, 9, 4.5)); ctx.fillStyle = '#7dff8a'; ctx.beginPath(); RR(18, 181, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
   if (g.paused) return; // Thomas: paused, so no banners, timers or street names behind the menu
   const cx = W / 2; let hy = 30 + HUDY;
   if (g.combo >= 2 && !g.park) { T('Wall combo ×' + g.combo, cx, hy, 26, '#7fe0ff', 'center', HUDW); hy += 32; }
@@ -1537,7 +1540,7 @@ function drawGhost(g) {
 function newGame(demo) {
   return {
     demo, over: false, paused: false, t: 0, dist: 0, speed: demo ? 300 : 265, cur: 0, score: 0, lives: 3, treats: 0, ph: 0,
-    who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(14, 20), lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
+    lap: 0, who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(14, 20), lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
     b: { y: GY, vy: 0, ground: true, slip: 0, hurt: 0, duckT: 0 }, d: { y: GY, vy: 0, ground: true, jumps: 0 },
     gap: 150, lunge: 0, sniff: 0, obs: [], walls: [], items: [], pops: [], parts: [],
     smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: 25, got: {}, mud: 0, splats: [], pt: 0, rec: []
@@ -1546,6 +1549,8 @@ function newGame(demo) {
 // closet value of each pickup, counted in bones
 const TREATVAL = { bone: 1, bacon: 2, steak: 3, gold: 10 };
 const swp = g => g.sw > .5;
+// where lap n ends (world x): Wallace St. on the way back from the park
+const homeX = n => XS0 + (n * XN + 2 * STREETS.length + 1) * XS;
 // Thomas (revised): the night walk (flashlight) can't START during zoomies or plant mode,
 // but zoomies or the plant may start during a night walk. Role swap and night walk never overlap.
 const noNight = g => g.zoom > 0 || g.smoke > 0 || g.wacky > 0;
@@ -2132,6 +2137,11 @@ function update(dt) {
     { const xs = xStreet(g.dist), nm = xsName(xs.k), sx = xs.x - XW / 2 - 22; if (nm && g.placeK !== xs.k && sx < W - 40 && sx > 0) { g.placeK = xs.k; g.place = { text: nm, t: 3, park: false }; }
 }
     if (g.place && (g.place.t -= dt) <= 0) g.place = null;
+    // Thomas (v2.1.5): a goal beyond the high score. The route loops from Wallace St. out to Pacific Spirit and back; every time Tugg gets back to Wallace he has made it home: one lap
+    if (g.dist + posT(g) + 100 > homeX(g.lap)) { g.lap++; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
+      if (g.lap > (+store.get('laps', 0) || 0)) store.set('laps', g.lap);
+      banner('Made it home!', 'Lap ' + g.lap + ' done · +' + p.toLocaleString() + ' · 🦴 +20 · Tugg wants to go again', '#ffd23f', 3.2); sfx('life'); setTimeout(() => sfx('wall'), 350);
+      for (let i = 0; i < 5; i++) sparks(W * (.15 + .175 * i), H * .3 + (i % 2) * 40, 14); }
   }
   // Thomas: the walk stops at the park sign and at the real-Tugg board until you tap
   if (!g.demo && !g.over && !g.tut && !g.park && g.smoke <= 0) { const ws = woodsSpan(g.dist + W / 2), px = ws[0] - 110 - g.dist, tp = photoX(g.dist + W / 2), qx = tp - g.dist;
@@ -2500,7 +2510,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.4';
+const VERSION = '2.1.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2714,7 +2724,7 @@ function togglePause() {
   G.paused = !G.paused;
   $('pCloset').classList.toggle('hint', G.paused && closetHint(G));
   if (G.paused) { const c = G.got || {}, st = $('pauseStats'); st.textContent = '';
-    for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); }
+    for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['🏠 Laps ' + (G.lap || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); }
     const mm = missions(), mb = document.createElement('button'); mb.className = 'mPill'; mb.textContent = '📋 Missions ' + mm.list.filter(x => x.done).length + '/3'; mb.addEventListener('click', () => { renderMissions(); show('missionsOv'); }); st.append(mb); }
   show(G.paused ? 'pauseOv' : null);
 }
@@ -2722,7 +2732,7 @@ let g0treats = 0;
 function showOver(sc, best) {
   if (!G || !G.over) return;
   $('finalScore').textContent = sc.toLocaleString();
-  $('overNote').textContent = (sc > best ? 'New personal best!' : 'Your best: ' + best.toLocaleString()) + (g0treats ? ' · 🦴 +' + g0treats + ' treats for the closet' : '');
+  $('overNote').textContent = (sc > best ? 'New personal best!' : 'Your best: ' + best.toLocaleString()) + (g0treats ? ' · 🦴 +' + g0treats + ' treats for the closet' : '') + (G.lap ? ' · 🏠 Made it home ' + (G.lap > 1 ? G.lap + ' times' : 'once') : '');
   G = Object.assign(newGame(true), {}); show('over');
 }
 $('play').addEventListener('click', () => startGame());
