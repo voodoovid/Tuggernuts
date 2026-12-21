@@ -1791,6 +1791,7 @@ function update(dt) {
   const rdt = dt, wk = g.wacky > 0;
   if (wk && g.fx.includes('slow')) dt *= .55;
   g.t += rdt;
+  { const on = g.wacky > 0 && g.fx.includes('flip') ? 1 : 0, fk = g.flipK || 0; if (on !== (fk >= .5 ? 1 : 0) || (fk > 0 && fk < 1)) { g.flipIn = !!on; g.flipK = Math.max(0, Math.min(1, fk + (on ? 1 : -1) * rdt / .9)); } }
   if (g.stop) { // stopped at a sign until a tap; at the park sign Tugg bounces in place, excited
     const st = g.stop, b0 = Math.floor(st.t / 1.3); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0;
     // Thomas: Tugg stands on the ground below the pop-up and hops, excited, at both stops
@@ -1972,7 +1973,9 @@ function draw() {
   const wk = g.wacky > 0;
   const wt = g.t - (g.frz || 0); // Thomas: the world holds still while stopped at a sign
   if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(wt * 2.3) * .075); const s = 1 + Math.sin(wt * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
-  if (wk && g.fx.includes('flip')) { ctx.translate(W, 0); ctx.scale(-1, 1); MIR = true; }
+  // Thomas (v1.9.2): the screen spins round into the backwards walk, and spins back out when it ends
+  { const fk = g.flipK || 0; if (fk > 0) { const e = fk * fk * (3 - 2 * fk), sx = Math.cos(Math.PI * e), sp = Math.sin(Math.PI * e);
+    ctx.translate(W / 2, H / 2); ctx.rotate(sp * .22 * (g.flipIn ? 1 : -1)); ctx.scale(Math.abs(sx) < .02 ? (sx < 0 ? -.02 : .02) : sx, 1 - sp * .08); ctx.translate(-W / 2, -H / 2); MIR = sx < 0; } }
   const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
   if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
   if (XMAS) drawSnow(g);
@@ -2154,7 +2157,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.1';
+const VERSION = '1.9.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
