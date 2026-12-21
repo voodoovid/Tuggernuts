@@ -693,7 +693,7 @@ function drawTug(x, y, o) {
 }
 
 /* ---------- obstacles and items ---------- */
-const SIZES = { mud: { w: 92, h: 12 }, bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
+const SIZES = { mud: { w: 92, h: 12 }, bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, fox: { w: 46, h: 36 }, coyote: { w: 56, h: 50 }, log: { w: 64, h: 26 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
 function drawObs(o, t) {
   ctx.save(); ctx.translate(o.x, o.y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const bob = Math.sin(t * 20 + o.x * .05);
@@ -742,6 +742,33 @@ function drawObs(o, t) {
     P('#ff5c8a', () => RR(0, -16, 46, 7, 4));
     ctx.save(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.rect(14, -14, 18, 3); ctx.fill(); ctx.restore();
     P('#ffd23f', () => E(9, -5, 5, 5)); P('#ffd23f', () => E(37, -5, 5, 5));
+  } else if (o.k === 'fox') { // Thomas: woods critters. A red fox, facing left like the cat
+    P('#e0662a', () => { ctx.moveTo(38, -16); ctx.bezierCurveTo(52, -10, 64, -22, 60, -34); ctx.bezierCurveTo(52, -30, 44, -26, 36, -24); ctx.closePath(); });
+    P('#fff', () => { ctx.moveTo(60, -34); ctx.bezierCurveTo(64, -28, 60, -24, 55, -24); ctx.quadraticCurveTo(57, -30, 60, -34); ctx.closePath(); });
+    P('#2a2a33', () => RR(12, -14, 6, 14, 3)); P('#2a2a33', () => RR(32, -14, 6, 14, 3));
+    P('#e0662a', () => E(26, -18, 17, 9));
+    P('#e0662a', () => { ctx.moveTo(1, -36); ctx.lineTo(3, -48); ctx.lineTo(9, -38); ctx.lineTo(12, -49); ctx.lineTo(16, -35); ctx.closePath(); });
+    P('#e0662a', () => E(10, -29, 10, 9));
+    P('#fff', () => { ctx.moveTo(0, -27); ctx.lineTo(-10, -24); ctx.quadraticCurveTo(4, -16, 14, -22); ctx.closePath(); });
+    P('#e0662a', () => { ctx.moveTo(4, -32); ctx.lineTo(-11, -25); ctx.lineTo(2, -24); ctx.closePath(); });
+    ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(-11, -25, 2.2, 0, 7); ctx.arc(6, -31, 1.8, 0, 7); ctx.fill();
+  } else if (o.k === 'coyote') { // a scruffy grey-tan coyote, facing left like the dog
+    P('#8c7a5e', () => { ctx.moveTo(46, -30); ctx.bezierCurveTo(58, -28, 66, -16, 62, -8); ctx.bezierCurveTo(56, -14, 50, -20, 44, -24); ctx.closePath(); });
+    P('#3a3026', () => E(62, -9, 3.5, 3));
+    P('#b39c78', () => RR(14, -20, 7, 20, 3)); P('#b39c78', () => RR(38, -20, 7, 20, 3));
+    P('#a68f6a', () => E(30, -28, 20, 11));
+    P('#a68f6a', () => { ctx.moveTo(3, -46); ctx.lineTo(5, -60); ctx.lineTo(11, -48); ctx.lineTo(15, -60); ctx.lineTo(19, -44); ctx.closePath(); });
+    P('#a68f6a', () => E(12, -38, 11, 10));
+    P('#a68f6a', () => { ctx.moveTo(6, -42); ctx.lineTo(-14, -36); ctx.quadraticCurveTo(-12, -30, 4, -31); ctx.closePath(); });
+    P('#efe4cc', () => E(16, -30, 6, 5));
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(7, -42, 2.6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(-14, -36, 2.4, 0, 7); ctx.arc(7, -42, 1.1, 0, 7); ctx.fill();
+  } else if (o.k === 'log') { // a fallen log across the trail
+    P('#8a5a30', () => RR(4, -24, 58, 24, 11));
+    ctx.save(); ctx.strokeStyle = '#6a4220'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, -18); ctx.lineTo(44, -18); ctx.moveTo(24, -8); ctx.lineTo(54, -8); ctx.stroke(); ctx.restore();
+    P('#d9a066', () => E(7, -12, 7, 12));
+    ctx.save(); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(7, -12, 3.5, 6.5, 0, 0, 7); ctx.stroke(); ctx.restore();
+    P('#3fae45', () => E(46, -26, 6, 3)); P('#e23b3b', () => E(34, -27, 4, 3)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(33, -28, 1, 0, 7); ctx.fill();
   } else if (o.k === 'hydrant') {
     P('#e23b3b', () => RR(5, -34, 18, 34, 3));
     P('#e23b3b', () => E(14, -34, 10, 8));
@@ -1189,15 +1216,15 @@ function heart(x, y, s, fill) {
 // the close-up shown while the walk is stopped at the park sign or the real-Tugg board
 function drawStop(g) {
   const st = g.stop, a = Math.min(1, st.t * 4), cx = W / 2;
-  ctx.save(); ctx.globalAlpha = a; if (st.k === 'photo') { ctx.fillStyle = 'rgba(10,20,15,.55)'; ctx.fillRect(-60, -60, W + 120, H + 120); }
+  ctx.save(); ctx.globalAlpha = a;
   ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
   if (st.k === 'photo') {
-    const pw = 312, ph = 234, top = 34;
-    P('#a86f3a', () => RR(cx - pw / 2 - 16, top, pw + 32, ph + 74, 10));
+    const ph = 168, pw = 224, top = 16;
+    P('#a86f3a', () => RR(cx - pw / 2 - 16, top, pw + 32, ph + 64, 10));
     P('#f6e7b8', () => RR(cx - pw / 2 - 5, top + 11, pw + 10, ph + 10, 4));
     if (TUGG_PIC.complete && TUGG_PIC.naturalWidth) ctx.drawImage(TUGG_PIC, cx - pw / 2, top + 16, pw, ph);
     ctx.strokeRect(cx - pw / 2, top + 16, pw, ph);
-    T('🐾 The real Tugg 🐾', cx, top + ph + 50, 26, '#fff4cf', 'center', pw);
+    T('🐾 The real Tugg 🐾', cx, top + ph + 44, 24, '#fff4cf', 'center', pw);
   } else {
     const sw = 380, sh = 150, top = 40;
     P('#a86f3a', () => RR(cx - sw / 2, top, sw, sh, 12));
@@ -1360,7 +1387,9 @@ function spawnObs() {
   // Thomas: squirrels only show up for a chase, never as plain obstacles
   const k = pick(who === 'tug' ? ['cat', 'dog', 'cat', 'hydrant', 'dog', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
   if ((k === 'hydrant' || k === 'mud') && xsBlocked(g.dist + W - 20, g.dist + W + 160)) { g.spawnT = .3; return; } // nothing parked in the crosswalk
-  const o = { k, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[k] };
+  // Thomas: in Pacific Spirit Park the critters are foxes and coyotes and Tugg jumps logs, not hydrants
+  const wk2 = inWoods(g.dist + W + 40) ? ({ cat: 'fox', dog: 'coyote', hydrant: 'log' })[k] || k : k;
+  const o = { k: wk2, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[wk2] };
   if (k === 'squirrel') o.vx = -90;
   if (k === 'trash') o.vx = -70;
   if (k === 'skate') o.vx = -170;
@@ -1452,10 +1481,10 @@ function hurt(g, o) {
   g.lives--; g.inv = 1.7; g.shake = .4;
   const tx = posT(g);
   const at = [tx + 110, g.d.y - (swp(g) ? 190 : 130)];
-  const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', mud: 'Splat!', branch: 'Bonk!', bird: 'Pigeon to the face!' }[o.k];
+  const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', fox: 'FOX!!', coyote: 'Coyote stare-down!', log: 'Must... sniff... log...', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', mud: 'Splat!', branch: 'Bonk!', bird: 'Pigeon to the face!' }[o.k];
   pop(at[0], at[1], msg, '#ffd23f', 24);
   if (g.who === 'tug') {
-    if (o.k === 'dog' || o.k === 'hydrant') { g.sniff = .7; bark(1); }
+    if (o.k === 'dog' || o.k === 'hydrant' || o.k === 'log' || o.k === 'coyote') { g.sniff = .7; bark(1); }
     else { g.lunge = .7; bark(3); pop(BX + 30, g.b.y - 185, 'Yank!', '#ff5c8a', 22); }
   } else {
     g.b.hurt = .6; sfx('hit');
@@ -1761,8 +1790,11 @@ function update(dt) {
   if (wk && g.fx.includes('slow')) dt *= .55;
   g.t += rdt;
   if (g.stop) { // stopped at a sign until a tap; at the park sign Tugg bounces in place, excited
-    const st = g.stop, b0 = Math.floor(st.t / 1.3); st.t += rdt;
-    if (st.k === 'park') { if (st.y0 === undefined) st.y0 = g.d.y; g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * 28; if (Math.floor(st.t / 1.3) > b0) bark(1); }
+    const st = g.stop, b0 = Math.floor(st.t / 1.3); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0;
+    // Thomas: Tugg stands on the ground below the pop-up and hops, excited, at both stops
+    if (st.y0 === undefined) { st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
+    g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
+    if (st.k === 'park' && Math.floor(st.t / 1.3) > b0) bark(1);
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); }
@@ -1934,9 +1966,10 @@ function draw() {
   const g = G;
   ctx.setTransform(S * DPR, 0, 0, S * DPR, 0, 0);
   ctx.save();
-  if (g.shake > 0) ctx.translate(R(-7, 7) * g.shake * 2.5, R(-5, 5) * g.shake * 2.5);
+  if (g.shake > 0 && !g.paused && !g.stop) ctx.translate(R(-7, 7) * g.shake * 2.5, R(-5, 5) * g.shake * 2.5);
   const wk = g.wacky > 0;
-  if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(g.t * 2.3) * .075); const s = 1 + Math.sin(g.t * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
+  const wt = g.t - (g.frz || 0); // Thomas: the world holds still while stopped at a sign
+  if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(wt * 2.3) * .075); const s = 1 + Math.sin(wt * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
   if (wk && g.fx.includes('flip')) { ctx.translate(W, 0); ctx.scale(-1, 1); MIR = true; }
   const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
   if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
@@ -2100,7 +2133,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.8.8';
+const VERSION = '1.8.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2557,7 +2590,7 @@ function drawLock(now, dt) {
   const hit = (x, y, r) => boxes.find(q => x > q.left - pad - r && x < q.right + pad + r && y > q.top - pad - r && y < q.bottom + pad + r);
   const inText = (x, y, r) => !!hit(x, y, r);
   if (!lockF) {
-    const kinds = ['squirrel', 'cat', 'dog', 'bird', 'cat', 'squirrel', 'bird', 'dog', 'carrier', 'kid', 'squirrel', 'cat', 'bird', 'dog'];
+    const kinds = ['squirrel', 'cat', 'dog', 'fox', 'bird', 'coyote', 'log', 'carrier', 'kid', 'cat', 'fox', 'squirrel', 'dog', 'coyote'];
     const n = Math.max(6, Math.min(14, Math.round(vw * vh / 38000))), k0 = Math.max(.7, Math.min(1.5, Math.min(vw, vh) / 480));
     lockF = { fl: [], st: [] };
     for (let i = 0; i < n; i++) {
