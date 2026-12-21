@@ -238,7 +238,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <h2>Credits</h2>
-    <p class="small">Game by Thomas, made with Claude.</p>
+    <p class="small">Created by THTM.</p>
     <p class="small" id="credits"></p>
     <p class="small">Version <span class="ver"></span></p>
     <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases treats, closet, best run and settings on this device.</span></div>
@@ -426,7 +426,8 @@ function brianHead(o) {
   // five-o'clock-shadow muzzle with overbite
   P(STUB, () => { ctx.moveTo(-6, -110); ctx.quadraticCurveTo(28, -114, 28, -101); ctx.quadraticCurveTo(26, -88, 4, -90); ctx.quadraticCurveTo(-10, -94, -6, -110); });
   ctx.beginPath();
-  if (o.hurt) { ctx.ellipse(18, -98, 4, 5, 0, 0, 7); } else { ctx.moveTo(8, -99); ctx.quadraticCurveTo(18, -95, 27, -100); }
+  if (o.scream) { ctx.stroke(); P('#5a1420', () => E(17, -98, 7.5, 6.5)); P('#ff6f91', () => E(17, -95, 4.5, 2.6)); ctx.beginPath(); }
+  else if (o.hurt) { ctx.ellipse(18, -98, 4, 5, 0, 0, 7); } else { ctx.moveTo(8, -99); ctx.quadraticCurveTo(18, -95, 27, -100); }
   ctx.stroke();
   P(SKIN, () => RR(15, -124, 15, 9, 4.5));
   P('#fff', () => E(9, -126, 8.5, 8.5)); P('#fff', () => E(23, -126, 8.5, 8.5));
@@ -448,21 +449,30 @@ function drawBrian(cx, y, o) {
   const lean = o.lean || 0, kx = o.duck ? 1.12 : 1, ky = o.duck ? .55 : 1;
   ctx.rotate(lean); ctx.scale(kx, ky);
   ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const sw = o.air ? .55 : Math.sin(o.ph) * .6, fl = o.ride ? Math.sin(o.t * 26) * .7 : 0;
+  // rk (0..1) eases Brian into the "along for the ride" pose: flat out behind Tug, both arms stretched
+  // to the leash, legs trailing and kicking gently, mouth wide open
+  const rk = o.rk || 0, mix = (a, b2) => a + (b2 - a) * rk, kick = Math.sin(o.t * 11) * .28;
+  const sw = o.air && !rk ? .55 : Math.sin(o.ph) * .6, AL = 1 + .45 * rk;
   const leg = (x, r) => { ctx.save(); ctx.translate(x, -44); ctx.rotate(r); P(PANTS, () => RR(-7.5, 0, 15, 40, 5)); P('#2a2a2a', () => E(5, 42, 12, 6.5)); ctx.restore(); };
-  const arm = (x, r) => { ctx.save(); ctx.translate(x, -78); ctx.rotate(r); P(SHIRT, () => RR(-7, -2, 14, 15, 6)); P(SKIN, () => RR(-4.5, 10, 9, 17, 4.5)); P(SKIN, () => E(0, 29, 6, 6)); ctx.restore(); };
-  leg(-3, o.ride ? -.9 + fl : o.air ? -.5 : -sw);
-  arm(-7, o.ride ? 2.6 + fl : o.air ? .9 : sw * .7);
+  const arm = (x, r) => { ctx.save(); ctx.translate(x, -78); ctx.rotate(r); ctx.scale(1, AL); P(SHIRT, () => RR(-7, -2, 14, 15, 6)); P(SKIN, () => RR(-4.5, 10, 9, 17, 4.5)); ctx.scale(1, 1 / AL); P(SKIN, () => E(0, 29 * AL, 6, 6)); ctx.restore(); };
+  if (rk > .3) { // speed streaks trailing off his feet
+    ctx.save(); ctx.globalAlpha *= (rk - .3) * .9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    for (let i = 0; i < 3; i++) { const ph = (o.t * 3 + i * .37) % 1, sx = -20 + i * 18; ctx.beginPath(); ctx.moveTo(sx, 54 + ph * 30); ctx.lineTo(sx, 74 + ph * 44); ctx.stroke(); }
+    ctx.restore();
+  }
+  leg(-3, mix(o.air ? -.5 : -sw, -.12 + kick));
+  arm(-7, mix(o.air ? .9 : sw * .7, -2.78 - kick * .12));
   P(SHIRT, () => RR(-18, -88, 36, 48, 13));
   ctx.beginPath(); ctx.moveTo(-6, -86); ctx.lineTo(0, -78); ctx.lineTo(6, -86); ctx.stroke();
   P(PANTS, () => RR(-17, -48, 34, 9, 3));
-  leg(4, o.ride ? .6 - fl : o.air ? .7 : sw);
-  brianHead(o);
-  const ar = o.ride ? -2.3 + fl * .3 : -.9;
+  leg(4, mix(o.air ? .7 : sw, .16 - kick));
+  // head tips back so he looks ahead at Tug instead of at the sidewalk
+  ctx.save(); ctx.translate(2, -94); ctx.rotate(-.95 * rk); ctx.translate(-2 - 5 * rk, 94 + 3 * rk); brianHead(rk > .4 ? { ...o, scream: true } : o); ctx.restore();
+  const ar = mix(-.9, -2.62);
   arm(5, ar);
   ctx.restore();
-  // hand position in world space (arm pivot (5,-78), length 29)
-  const hx = (5 - 29 * Math.sin(ar)) * kx, hy = (-78 + 29 * Math.cos(ar)) * ky;
+  // hand position in world space (arm pivot (5,-78), length 29, longer while riding)
+  const hx = (5 - 29 * AL * Math.sin(ar)) * kx, hy = (-78 + 29 * AL * Math.cos(ar)) * ky;
   return [cx + hx * Math.cos(lean) - hy * Math.sin(lean), y + hx * Math.sin(lean) + hy * Math.cos(lean)];
 }
 
@@ -912,7 +922,7 @@ function drawWorld(g) {
   drawGhost(g);
   const shadowY = (x1, x2) => { let y = GY; for (const w of g.walls) if (x2 > w.x && x1 < w.x + w.w && GY - w.h >= dg.y - 3) y = Math.min(y, GY - w.h); return y; };
   { const sy = shadowY(tx + 40, tx + 130), k = Math.max(.4, 1 - (sy - dg.y) / 300); ctx.beginPath(); ctx.ellipse(tx + (up ? 78 : 85), sy, (up ? 34 : 62) * k, 8 * k, 0, 0, 7); ctx.fill(); }
-  { const k = Math.max(.4, 1 - (GY - b.y) / 300); ctx.beginPath(); ctx.ellipse(bx + (up ? 0 : 2), GY, (up ? 50 : 24) * k, 6 * k, 0, 0, 7); ctx.fill(); }
+  { const k = Math.max(.4, 1 - (GY - b.y) / 300), rs = up ? 0 : (g.rideK || 0); ctx.beginPath(); ctx.ellipse(bx + (up ? 0 : 2) + rs * 62, GY, (up ? 50 : 24 + rs * 40) * k, 6 * k, 0, 0, 7); ctx.fill(); }
   const flashT = g.inv > 0 && !g.smoke && g.wacky <= 0 && Math.floor(g.t * 14) % 2;
   const stoned = g.wacky > 0 || g.smoke > 0;
   let hand, col;
@@ -929,11 +939,12 @@ function drawWorld(g) {
     hand = drawTugUp(tx, dg.y, { ph: g.ph * 1.1, air: !dg.ground, t: g.t, stoned });
   } else {
     ctx.globalAlpha = 1;
-    hand = drawBrian(bx, b.y, { t: g.t, ride: g.ride > 0, ph: g.ph, air: !b.ground, duck: isDucking(g), lean: g.ride > 0 ? .95 + Math.sin(g.t * 9) * .12 : g.lunge > 0 ? .25 : b.slip > 0 ? -.3 : 0, smoking: g.smoke > 0, stoned, hurt: b.hurt > 0 });
+    const rk = g.rideK || 0, rks = rk * rk * (3 - 2 * rk);
+    hand = drawBrian(bx, b.y + Math.sin(g.t * 6.5) * 5 * rks, { t: g.t, rk: rks, ph: g.ph, air: !b.ground, duck: isDucking(g), lean: rks * (1.28 + Math.sin(g.t * 6.5 + 1) * .06) + (g.ride > 0 ? 0 : g.lunge > 0 ? .25 : b.slip > 0 ? -.3 : 0), smoking: g.smoke > 0, stoned, hurt: b.hurt > 0 });
     col = [tx + 107, dg.y - 62];
   }
   const dist = Math.hypot(col[0] - hand[0], col[1] - hand[1]);
-  const tight = g.lunge > 0 || g.ride > 0;
+  const tight = g.lunge > 0 || g.ride > 0 || (g.rideK || 0) > .5;
   const sag = tight ? 0 : Math.max(6, 250 - dist) * .4;
   ctx.globalAlpha = 1; ctx.lineCap = 'round';
   for (const [lw, c] of [[7, OL], [3.5, tight ? '#ff2d2d' : '#d6402f']]) {
@@ -1551,10 +1562,11 @@ function update(dt) {
   // physics
   const grav = 2000, b = g.b, d = g.d;
   g.rideCool = Math.max(0, g.rideCool - dt);
+  g.rideK = (g.rideK || 0) + ((g.ride > 0 ? 1 : 0) - (g.rideK || 0)) * Math.min(1, dt * (g.ride > 0 ? 9 : 6));
   if (g.ride > 0) {
     g.ride -= dt; b.ground = false; b.vy = 0;
-    b.y += (Math.min(GY, d.y + 6) - b.y) * Math.min(1, dt * 7);
-    if (g.ride <= 0) { b.vy = -250; g.rideCool = 2; }
+    b.y += (Math.min(GY - 40, d.y - 26) - b.y) * Math.min(1, dt * 9);
+    if (g.ride <= 0) { b.vy = -330; g.rideCool = 2; }
     if (g.who === 'brian' && !g.demo) { g.ride = 0; b.vy = 0; }
   } else if (!b.ground) { b.vy += grav * dt; b.y += b.vy * dt; if (b.y >= GY) { b.y = GY; b.vy = 0; b.ground = true; } }
   b.duckT = Math.max(0, b.duckT - dt); b.slip = Math.max(0, b.slip - dt); b.hurt = Math.max(0, b.hurt - dt);
@@ -1592,7 +1604,7 @@ function update(dt) {
   if (g.jbuf > 0) { g.jbuf -= rdt; if (d.ground && !g.demo && !g.over && !g.park && g.smoke <= 0) { g.jbuf = 0; doJump(g, 'tug', false); } }
   // leash gap
   g.lunge = Math.max(0, g.lunge - rdt); g.sniff = Math.max(0, g.sniff - rdt);
-  const target = g.ride > 0 ? 178 : g.chase > 0 ? 205 : 150 + (g.lunge > 0 ? 110 : 0) - (g.sniff > 0 ? 60 : 0);
+  const target = g.ride > 0 ? 212 : g.chase > 0 ? 205 : 150 + (g.lunge > 0 ? 110 : 0) - (g.sniff > 0 ? 60 : 0);
   g.gap += (target - g.gap) * Math.min(1, dt * 6);
   // collisions
   g.inv = Math.max(0, g.inv - rdt); g.shake = Math.max(0, g.shake - rdt);
@@ -1800,7 +1812,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.6.2';
+const VERSION = '1.6.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
