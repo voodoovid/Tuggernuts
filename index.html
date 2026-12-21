@@ -1846,7 +1846,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.7.1';
+const VERSION = '1.7.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2249,24 +2249,30 @@ if (window.visualViewport) visualViewport.addEventListener('resize', checkRot);
 
 /* ---------- "Don't Open Until Christmas" (Thomas) ----------
    One time only: the game stays behind this screen until 12:00:01 AM on Dec 25, 2026 (device clock), then never
-   again. Secret early unlock: 4 quick taps, a pause, then 2 quick taps. That opens it only until the game is closed:
+   again. Secret early unlock: 4 quick taps, pause, 2, pause, 4, pause, 2, pause. That opens it only until the game is closed:
    the next time it loads it is locked again.
    ?lock previews the screen. The street animals drift around and are kept off the text. */
 const LOCK_UNTIL = new Date(2026, 11, 25, 0, 0, 1).getTime();
 const LOCK_PREVIEW = /[?&#]lock\b/.test(location.search + location.hash);
 try { localStorage.removeItem('tug.early'); } catch (e) {} // 1.7.0 remembered the code; Thomas: it must lock again once closed
 let LOCKED = LOCK_PREVIEW || Date.now() < LOCK_UNTIL;
-let lockF = null, lockSec = -1, lockTaps = [];
+let lockF = null, lockSec = -1, lockTaps = [], lockTm = 0;
 function lockOpen(early) {
   if (!early && !LOCK_PREVIEW) { location.reload(); return; } // Christmas has arrived: reload so the holiday edition starts
   LOCKED = false; $('lockOv').hidden = true; $('lockOv').style.filter = ''; last = performance.now(); checkRot(); relayout(); fitAll();
 }
 $('lockOv').addEventListener('pointerdown', e => {
   e.preventDefault();
-  const t = performance.now(); lockTaps.push(t); if (lockTaps.length > 6) lockTaps.shift();
-  if (lockTaps.length < 6) return;
-  const d = lockTaps.slice(1).map((v, i) => v - lockTaps[i]);
-  if (d[0] < 550 && d[1] < 550 && d[2] < 550 && d[3] >= 650 && d[3] <= 3500 && d[4] < 550) { lockTaps = []; lockOpen(true); }
+  // code: 4 taps, pause, 2 taps, pause, 4 taps, pause, 2 taps, pause. Taps under 0.6 sec apart are one group;
+  // a pause is 0.6 to 3.5 sec; it opens after the last pause if the groups end 4-2-4-2.
+  const t = performance.now();
+  if (lockTaps.length && t - lockTaps[lockTaps.length - 1] > 3500) lockTaps = [];
+  lockTaps.push(t); if (lockTaps.length > 40) lockTaps.shift();
+  clearTimeout(lockTm);
+  lockTm = setTimeout(() => {
+    const gr = [1]; for (let i = 1; i < lockTaps.length; i++) { if (lockTaps[i] - lockTaps[i - 1] >= 600) gr.push(1); else gr[gr.length - 1]++; }
+    if (gr.slice(-4).join() === '4,2,4,2') { lockTaps = []; lockOpen(true); }
+  }, 700);
 });
 function drawLock(now, dt) {
   const ov = $('lockOv'), c = $('lockCv'), vw = innerWidth, vh = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
