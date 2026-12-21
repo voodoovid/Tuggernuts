@@ -1305,6 +1305,7 @@ function drawHUD(g) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(cx - tw / 2 + 4, hy - 14, tw - 8, 28, 5); ctx.stroke();
     T(pl.text, cx, hy + 1, 22, '#fff', 'center', tw - 20); ctx.restore(); hy += 44; }
   if (g.chase > 0) { T('Chase ' + Math.ceil(g.chase) + ' sec', cx, hy, 22, '#ff9a1f', 'center', HUDW); hy += 28; }
+  if (g.wx && !g.park) { const w = WX[g.wx.k]; T(w.ic + ' ' + w.nm.replace('!', '') + ' ' + Math.max(1, Math.ceil(g.wx.dur - g.wx.t)) + ' sec · ' + w.hud, cx, hy, 20, w.c, 'center', HUDW); hy += 26; }
   if (g.paws > 0 && !g.tut) T('🧼 Clean paws ' + Math.ceil(g.paws) + ' sec · no slipping', cx, hy, 18, '#8fd0ff', 'center', HUDW);
   if (g.wacky > 0) {
     const x = W - 16;
@@ -1495,7 +1496,52 @@ const swp = g => g.sw > .5;
 // but zoomies or the plant may start during a night walk. Role swap and night walk never overlap.
 const noNight = g => g.zoom > 0 || g.smoke > 0 || g.wacky > 0;
 // Thomas: the dog park, the Pacific Spirit stop and the real-Tugg stop never start while any effect is running
-const anyFx = g => g.wacky > 0 || g.smoke > 0 || g.zoom > 0 || g.chase > 0 || !!g.ev || g.joy > 0;
+const anyFx = g => g.wacky > 0 || g.smoke > 0 || g.zoom > 0 || g.chase > 0 || !!g.ev || g.joy > 0 || !!g.wx;
+/* ---------- weather (Thomas, v2.0.6): rain, snow or a tailwind now and then; each changes the jumps ----------
+   counts as an effect: never starts with another effect running, in the calm zone around the woods stops, or in the dark */
+const WX = {
+  rain: { nm: 'Rain!', sub: 'Heavy wet paws · lower jumps, a bit slower', ic: '🌧', hud: 'lower jumps', c: '#8fd0ff', j: .9, gv: 1, sp: .92 },
+  snow: { nm: 'Snow!', sub: 'Floaty jumps · Tugg hangs in the air', ic: '❄️', hud: 'floaty jumps', c: '#e8f6ff', j: 1, gv: .74, sp: .95 },
+  wind: { nm: 'Tailwind!', sub: 'Faster walk · longer jumps', ic: '💨', hud: 'faster, longer jumps', c: '#c9f7d0', j: 1, gv: .9, sp: 1.14 } };
+// how much the weather changes a number right now (eases in and out with g.wxA)
+function wxMul(g, key) { const w = g.wx || g.wxLast; if (!w || !(g.wxA > 0)) return 1; const v = WX[w.k][key]; if (key === 'j' || key === 'sp') { if (w.k === 'rain' && g.paws > 0) return 1; } return 1 + (v - 1) * g.wxA; }
+function weatherTick(g, rdt) {
+  if (g.demo || g.tut) return;
+  if (g.wxT === undefined) g.wxT = R(35, 55);
+  if (g.wx) { g.wx.t += rdt; if (g.wx.t >= g.wx.dur) { g.wxLast = g.wx; g.wx = null; g.wxT = R(55, 85); } }
+  else if (!g.park && (g.wxT -= rdt) <= 0) {
+    if (anyFx(g) || g.nightA > .02 || calmZone(g) || g.who !== 'tug') g.wxT = R(3, 6);
+    else { const ks = Object.keys(WX).filter(k => k !== (g.wxLast && g.wxLast.k)), k = pick(ks), w = WX[k];
+      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, w.sub, w.c, 2.2); mprog('weather'); }
+  }
+  g.wxA = (g.wxA || 0) + ((g.wx && g.wx.t < g.wx.dur - 1.2 ? 1 : 0) - (g.wxA || 0)) * Math.min(1, rdt * 1.6);
+}
+function drawWeather(g) {
+  const w = g.wx || g.wxLast, a = g.wxA || 0; if (!w || a < .01) return; const wt = g.t - (g.frz || 0);
+  ctx.save();
+  if (w.k === 'rain') {
+    ctx.fillStyle = `rgba(30,45,75,${.2 * a})`; ctx.fillRect(-60, -60, W + 120, H + 120);
+    ctx.strokeStyle = `rgba(210,230,255,${.6 * a})`; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i < 110; i++) { const x = ((i * 97.3 - wt * 160 - g.dist * .3) % (W + 80) + W + 80) % (W + 80) - 40, y = (i * 61.7 + wt * (620 + (i % 4) * 90)) % (H + 40) - 20;
+      ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 20); }
+    ctx.stroke();
+  } else if (w.k === 'snow') {
+    ctx.fillStyle = `rgba(235,245,255,${.16 * a})`; ctx.fillRect(-60, -60, W + 120, H + 120);
+    ctx.fillStyle = `rgba(255,255,255,${.95 * a})`; ctx.beginPath();
+    for (let i = 0; i < 120; i++) { const sp = 34 + (i % 5) * 12, x = (((i * 131.7 + Math.sin(wt * .9 + i) * 18 - g.dist * .3 * (1 + i % 3 * .3)) % (W + 40)) + W + 40) % (W + 40) - 20;
+      const y = (i * 47.3 + wt * sp) % (H + 20) - 10, r = 2 + (i % 3) * 1.2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = `rgba(255,255,255,${.55 * a})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let i = 0; i < 26; i++) { const L = 60 + (i % 4) * 30, x = ((i * 211.3 - wt * (900 + (i % 3) * 200)) % (W + 300) + W + 300) % (W + 300) - 150, y = 30 + (i * 73.1) % (H - 90) + Math.sin(wt * 3 + i) * 6;
+      ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L / 2, y - 6, x + L, y); }
+    ctx.stroke();
+    const lc = ['#e07b2a', '#d9b23a', '#7fbf4a', '#b5542a'];
+    for (let i = 0; i < 16; i++) { const x = ((i * 173.9 - wt * (520 + (i % 3) * 130)) % (W + 100) + W + 100) % (W + 100) - 50, y = 40 + (i * 59.3) % (H - 120) + Math.sin(wt * 2.2 + i * 1.7) * 26;
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(wt * (3 + i % 3) + i); ctx.fillStyle = lc[i % 4]; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  }
+  ctx.restore();
+}
 // the stretch from well before the park sign to just past the real-Tugg board: no new effects start here, so both stops come in the clear
 function calmZone(g) { const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500, b = photoX(g.dist + W / 2) + 300, x = g.dist + W; return x > a && g.dist < b; }
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
@@ -1570,7 +1616,7 @@ function act(a) {
 }
 function doJump(g, who, ai) {
   if (who === 'brian') { const b = g.b; if (b.ground) { b.vy = -720; b.ground = false; if (!ai) sfx('jump'); } }
-  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? .88 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
+  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? .88 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
   if (ROT || LOCKED) return;
@@ -1640,7 +1686,7 @@ function doSwitch(g) {
 }
 function startEvent(g) {
   const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tugg board
-  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && e === 'park'));
+  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && e === 'park') && !(g.wx && (e === 'park' || e === 'night')));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
   const k = opts.includes('park') && g.sinceP >= 3 ? 'park' : pick(opts); g.lastEv = k; if (k === 'park') g.sinceP = 0;
@@ -1936,8 +1982,9 @@ function update(dt) {
   jumpWander(g, rdt);
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   if (g.joy > 0) g.joy = Math.max(0, g.joy - rdt);
+  weatherTick(g, rdt);
   const grip = g.paws > 0;
-  let spd = g.speed * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? .7 : 1) * (g.mud > 1.8 && !grip ? .8 : 1);
+  let spd = g.speed * wxMul(g, 'sp') * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? .7 : 1) * (g.mud > 1.8 && !grip ? .8 : 1);
   if (g.smoke > 0) {
     g.smoke -= rdt; spd = 0;
     if (Math.random() < rdt * 14) g.parts.push({ k: 'smoke', x: BX + 54 + R(-4, 4), y: g.b.y - 86, vx: R(10, 50), vy: R(-50, -25), life: 1.6, max: 1.6, r: R(6, 11) });
@@ -1964,7 +2011,7 @@ function update(dt) {
     // v1.9.6 (Thomas got into the woods without the sign stop): a stop that was missed still happens later, anywhere inside the woods
     const inW2 = g.dist + W / 2 < ws[1], dueP = g.placeW !== ws[0] && px < W * .62 && inW2, dueT = g.photoAt !== tp && qx < W * .62 && inW2;
     if (anyFx(g) && ((dueP && px < W * .45) || (dueT && qx < W * .45))) {
-      if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.ev && g.ev.k !== 'park') endEvent(g); }
+      if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && g.ev.k !== 'park') endEvent(g); }
     if (anyFx(g)) {} else if (dueP) { g.placeW = ws[0]; mprog('spirit'); g.stop = { k: 'park', t: 0 }; bark(1); }
     else if (dueT) { g.photoAt = tp; mprog('photo'); const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park) {
@@ -2008,7 +2055,7 @@ function update(dt) {
     for (const w of g.walls) { const dd = w.x - (tx + 120); if (g.d.ground && GY - w.h < g.d.y - 4 && dd > -20 && dd < spd * .22 + 10) doJump(g, 'tug', true); }
   }
   // physics
-  const grav = 2000, b = g.b, d = g.d;
+  const grav = 2000 * wxMul(g, 'gv'), b = g.b, d = g.d;
   g.rideCool = Math.max(0, g.rideCool - dt);
   g.rideK = (g.rideK || 0) + ((g.ride > 0 ? 1 : 0) - (g.rideK || 0)) * Math.min(1, dt * (g.ride > 0 ? 9 : 6));
   if (g.ride > 0) {
@@ -2116,6 +2163,7 @@ function draw() {
   const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
   if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
   if (XMAS) drawSnow(g);
+  if (!top) drawWeather(g);
   if (pk) { // white flash on the camera change
     const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - 3.4) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - .45) / .45 : 0;
     if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, f)})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
@@ -2322,7 +2370,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.0.5';
+const VERSION = '2.0.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
