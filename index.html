@@ -60,7 +60,7 @@ body.leftJump #tbtns #bJump{background:rgba(255,154,31,.5)}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
 /* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
-#corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:grid;grid-template-columns:auto auto;gap:10px;z-index:4}
+#corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:grid;grid-template-columns:auto;gap:10px;z-index:4}
 #bCloset{grid-column:2;justify-content:center}
 .ready{animation:shopPulse 1s ease-in-out infinite}
 @keyframes shopPulse{0%,100%{background:#fff;box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{background:#ffd23f;box-shadow:0 0 0 6px rgba(255,210,63,.55)}}
@@ -68,7 +68,7 @@ body.touch.playing #tbtns{display:flex}
 #corner button{height:54px;min-width:54px;padding:0 16px;border-radius:16px;font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #corner button .ic{font-size:20px}
 #bPause .ic{font-family:"Arial Black",sans-serif;letter-spacing:-2px}
-#bMute.off{background:#ffd9e2}
+#pMute.off{background:#ffd9e2}
 @media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
 body:not(.playing) #corner{display:none}
 /* "Don't Open Until Christmas" (Thomas): one-time waiting screen until 12:00:01 AM on Dec 25, 2026 */
@@ -160,6 +160,7 @@ claude-share{display:inline-block;margin-top:10px}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
 .quad{display:grid;grid-template-columns:repeat(4,1fr)}
+.quint{grid-template-columns:repeat(5,1fr)}
 @media (max-width:560px){.quad{grid-template-columns:1fr 1fr}.opts{display:grid;grid-template-columns:1fr}.trio{gap:8px}.trio button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:15px}}
 .card{overflow:hidden}
 .cols{width:min(880px,100%)}
@@ -206,7 +207,6 @@ claude-share{display:inline-block;margin-top:10px}
   </div>
 </div>
 <div id="corner">
-  <button id="bMute" aria-label="Sound on or off" title="Sound (M)"></button>
   <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic">❚❚</span>Pause</button>
   <button id="bCloset" aria-label="Tugg's closet"><span class="ic">🦴</span>Closet</button>
 </div>
@@ -309,7 +309,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Tugg is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
-    <div class="row quad" style="margin-top:12px"><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
+    <div class="row quad quint" style="margin-top:12px"><button id="pMute"></button><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
     <p class="small">Version <span class="ver"></span></p>
   </div>
 </div>
@@ -452,6 +452,12 @@ function xStreet(d) { const k = Math.max(0, Math.round((d + W / 2 - XS0) / XS));
 // true when a stretch of the walk (world x) would sit in a crossing
 function xsBlocked(a, b) { for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - XW / 2 - 30 < b; k++) if (xsName(k) && k * XS + XS0 + XW / 2 + 30 > a) return true; return false; }
 // the woods of this lap, as [start, end] in world x: from a little past Blanca to a little before Blanca again
+// Thomas: walls must never hide a sign. True when a stretch (world x) would cover a street sign, the park sign or the real-Tugg board
+function signBlocked(a, b) {
+  for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - 260 < b; k++) if (xsName(k) && k * XS + XS0 + XW / 2 + 30 > a) return true;
+  for (const X of [a, b]) { const w = woodsSpan(X), m = (w[0] + w[1]) / 2; for (const [l, r] of [[w[0] - 250, w[0] + 30], [m - 130, m + 130]]) if (b > l && a < r) return true; }
+  return false;
+}
 function woodsSpan(X) { const c = Math.max(0, Math.floor((X - XS0) / (XN * XS))), n = STREETS.length; return [XS0 + (c * XN + n - 1) * XS + 900, XS0 + (c * XN + n + 2) * XS - 900]; }
 function inWoods(X) { const w = woodsSpan(X); return X > w[0] && X < w[1]; }
 const hsh = i => { const v = Math.sin(i * 127.1 + 3.3) * 43758.5453; return v - Math.floor(v); };
@@ -1061,7 +1067,8 @@ function drawWorld(g) {
       P('#a86f3a', () => RR(sx - 96, sy - 112, 192, 60, 6));
       ctx.save(); ctx.strokeStyle = '#f6e7b8'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(sx - 90, sy - 106, 180, 48, 4); ctx.stroke();
       ctx.translate(sx, sy - 82); if (MIR) ctx.scale(-1, 1);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f6e7b8'; ctx.font = '19px ' + FONT; ctx.fillText('Pacific Spirit', 0, -9, 168); ctx.font = '15px ' + FONT; ctx.fillText('🌲 Park 🌲', 0, 12, 168); ctx.restore(); }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#4a2c12'; ctx.fillStyle = '#fff4cf';
+      ctx.font = '25px ' + FONT; ctx.strokeText('Pacific Spirit', 0, -9, 176); ctx.fillText('Pacific Spirit', 0, -9, 176); ctx.font = '18px ' + FONT; ctx.strokeText('🌲 Park 🌲', 0, 14, 176); ctx.fillText('🌲 Park 🌲', 0, 14, 176); ctx.restore(); }
     const tp = photoX(d + W / 2) - d; if (tp > -120 && tp < W + 120) drawTuggPhoto(tp);
   }
   ctx.fillStyle = '#b9b2a6'; ctx.fillRect(-60, GY + 14, W + 120, 8);
@@ -1079,10 +1086,10 @@ function drawWorld(g) {
     const px = xb - hw - 22, pt = xy1 - 152, nm = xsName(xs.k);
     P('#9aa0ab', () => RR(px - 3, pt, 6, 152, 2));
     P('#9aa0ab', () => E(px, pt - 1, 5, 5));
-    P('#1f8a4c', () => RR(px - 72, pt + 8, 144, 30, 5));
-    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(px - 68, pt + 12, 136, 22, 3); ctx.stroke();
-    ctx.translate(px, pt + 24); if (MIR) ctx.scale(-1, 1);
-    ctx.font = '17px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(nm, 0, 0, 128); ctx.restore();
+    P('#14713c', () => RR(px - 92, pt + 4, 184, 42, 6));
+    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); RR(px - 87, pt + 9, 174, 32, 4); ctx.stroke();
+    ctx.translate(px, pt + 26); if (MIR) ctx.scale(-1, 1);
+    ctx.font = '25px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#0a3d20'; ctx.strokeText(nm, 0, 1, 164); ctx.fillStyle = '#fff'; ctx.fillText(nm, 0, 1, 164); ctx.restore();
   }
 
   if (g.ev && g.ev.k === 'sprinkler') { ctx.fillStyle = 'rgba(89,180,240,.35)'; ctx.fillRect(g.ev.x, GY - 34, g.ev.w, 48); }
@@ -1179,9 +1186,34 @@ function heart(x, y, s, fill) {
   P(fill, () => { ctx.moveTo(0, 6); ctx.bezierCurveTo(-14, -4, -8, -16, 0, -8); ctx.bezierCurveTo(8, -16, 14, -4, 0, 6); });
   ctx.restore();
 }
+// the close-up shown while the walk is stopped at the park sign or the real-Tugg board
+function drawStop(g) {
+  const st = g.stop, a = Math.min(1, st.t * 4), cx = W / 2;
+  ctx.save(); ctx.globalAlpha = a; if (st.k === 'photo') { ctx.fillStyle = 'rgba(10,20,15,.55)'; ctx.fillRect(-60, -60, W + 120, H + 120); }
+  ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+  if (st.k === 'photo') {
+    const pw = 312, ph = 234, top = 34;
+    P('#a86f3a', () => RR(cx - pw / 2 - 16, top, pw + 32, ph + 74, 10));
+    P('#f6e7b8', () => RR(cx - pw / 2 - 5, top + 11, pw + 10, ph + 10, 4));
+    if (TUGG_PIC.complete && TUGG_PIC.naturalWidth) ctx.drawImage(TUGG_PIC, cx - pw / 2, top + 16, pw, ph);
+    ctx.strokeRect(cx - pw / 2, top + 16, pw, ph);
+    T('🐾 The real Tugg 🐾', cx, top + ph + 50, 26, '#fff4cf', 'center', pw);
+  } else {
+    const sw = 380, sh = 150, top = 40;
+    P('#a86f3a', () => RR(cx - sw / 2, top, sw, sh, 12));
+    ctx.save(); ctx.strokeStyle = '#f6e7b8'; ctx.lineWidth = 3; ctx.beginPath(); RR(cx - sw / 2 + 10, top + 10, sw - 20, sh - 20, 7); ctx.stroke(); ctx.restore();
+    T('Pacific Spirit', cx, top + 56, 44, '#fff4cf', 'center', sw - 40);
+    T('🌲 Park 🌲', cx, top + 104, 30, '#fff4cf', 'center', sw - 40);
+    // Thomas: Tugg gets excited waiting at the park sign (he bounces in place, see update); exclamation marks over him
+    if (Math.sin(st.t * 7) > .3) { const x = posT(g) + (swp(g) ? 110 : 160), y = g.d.y - (swp(g) ? 200 : 140); T('!', x, y, 36, '#ffd23f', 'center'); T('!', x + 22, y + 14, 28, '#ffd23f', 'center'); }
+  }
+  if (st.t > .6) T('Tap to continue', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
+  ctx.restore();
+}
 function drawHUD(g) {
   if (g.demo) return;
   if (g.tut) { drawTut(g); return; }
+  if (g.stop) { drawStop(g); return; }
   T(String(Math.floor(g.score)), 16, 30, 34, '#fff');
   for (let i = 0; i < Math.max(g.lives, 3); i++) heart(30 + i * 30, 66, 1.15, i < g.lives ? '#ff3b5c' : '#ffffff55');
   ctx.save(); ctx.translate(26, 96); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore();
@@ -1195,6 +1227,11 @@ function drawHUD(g) {
     ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / 8), 6);
     hy += 46;
   }
+  if (g.place && !g.park) { const pl = g.place, a = Math.min(1, pl.t * 2, (3 - pl.t) * 5);
+    ctx.save(); ctx.globalAlpha = a; ctx.font = '22px ' + FONT; const tw = Math.min(HUDW - 10, ctx.measureText(pl.text).width + 34);
+    ctx.lineWidth = 3; ctx.strokeStyle = OL; P(pl.park ? '#a86f3a' : '#14713c', () => RR(cx - tw / 2, hy - 18, tw, 36, 8));
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(cx - tw / 2 + 4, hy - 14, tw - 8, 28, 5); ctx.stroke();
+    T(pl.text, cx, hy + 1, 22, '#fff', 'center', tw - 20); ctx.restore(); hy += 44; }
   if (g.chase > 0) { T('Chase ' + Math.ceil(g.chase) + ' sec', cx, hy, 22, '#ff9a1f', 'center', HUDW); hy += 28; }
   if (g.paws > 0 && !g.tut) T('🧼 Clean paws ' + Math.ceil(g.paws) + ' sec · no slipping', cx, hy, 18, '#8fd0ff', 'center', HUDW);
   if (g.wacky > 0) {
@@ -1340,7 +1377,7 @@ function addWall(x, h, w) {
 }
 function spawnWall() {
   const g = G, r = Math.random(), x0 = W + 60; let x = x0;
-  if (xsBlocked(g.dist + x0 - 40, g.dist + x0 + 700)) { g.wallT = .35; return; } // no walls across a cross-street
+  if (signBlocked(g.dist + x0 - 40, g.dist + x0 + 700)) { g.wallT = .35; return; } // no walls across a cross-street or in front of a sign
   if (r < .3) { const h = pick([42, 65, 90, 115, 140]) + R(-6, 6); const w = R(110, 230); addWall(x, h, w); x += w; }
   else if (r < .62) { const n = 3 + (Math.random() < .45 ? 1 : 0); let h = R(38, 55); for (let i = 0; i < n; i++) { const w = R(90, 130); addWall(x, h, w); x += w + R(55, 95); h += R(24, 34); } }
   else if (r < .85) { for (const h of pick([[50, 105, 60, 125], [95, 45, 120], [60, 140, 70]])) { const w = R(90, 140); addWall(x, h + R(-5, 5), w); x += w + R(55, 100); } }
@@ -1364,6 +1401,7 @@ function spawnItem() {
 let duckHeld = false;
 function act(a) {
   const g = G; if (ROT || LOCKED || !g || g.demo || g.paused || g.over || g.smoke > 0) return;
+  if (g.stop) { if (g.stop.t > .6) { if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); } return; }
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
   if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
   if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tugg
@@ -1439,7 +1477,11 @@ function doSwitch(g) {
   sfx('switch'); bark(1);
 }
 function startEvent(g) {
-  const k = pick(['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park'))); g.lastEv = k;
+  const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 4000 && g.dist < wsp[1]; // no dog-park shortcut that would skip the park sign or the real-Tugg board
+  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park'));
+  // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
+  g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
+  const k = opts.includes('park') && g.sinceP >= 3 ? 'park' : pick(opts); g.lastEv = k; if (k === 'park') g.sinceP = 0;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tugg gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
@@ -1716,6 +1758,10 @@ function update(dt) {
   const rdt = dt, wk = g.wacky > 0;
   if (wk && g.fx.includes('slow')) dt *= .55;
   g.t += rdt;
+  if (g.stop) { // stopped at a sign until a tap; at the park sign Tugg bounces in place, excited
+    const st = g.stop, b0 = Math.floor(st.t / 1.3); st.t += rdt;
+    if (st.k === 'park') { if (st.y0 === undefined) st.y0 = g.d.y; g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * 28; if (Math.floor(st.t / 1.3) > b0) bark(1); }
+    return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); }
   g.sw += ((g.wacky > 0 && g.fx.includes('swap') ? 1 : 0) - g.sw) * Math.min(1, rdt * 3);
@@ -1739,9 +1785,15 @@ function update(dt) {
   if (playing) {
     g.speed = Math.min(640, g.speed + 4.5 * dt);
     g.score += dx * .04 * mult(g);
-    // saying hi to the real Tugg at the turnaround
-    const tp = photoX(g.dist + W / 2); if (g.photoAt !== tp && tp - g.dist < W * .32 && tp - g.dist > -200) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .25, 'Hi, real Tugg! +' + p, '#ffd23f', 24); bark(1); }
+    // Thomas: signs are hard to read at speed, so the name also shows at the top for a few seconds
+    { const xs = xStreet(g.dist), nm = xsName(xs.k), sx = xs.x - XW / 2 - 22; if (nm && g.placeK !== xs.k && sx < W - 40 && sx > 0) { g.placeK = xs.k; g.place = { text: nm, t: 3, park: false }; }
+}
+    if (g.place && (g.place.t -= dt) <= 0) g.place = null;
   }
+  // Thomas: the walk stops at the park sign and at the real-Tugg board until you tap
+  if (!g.demo && !g.over && !g.tut && !g.park && g.smoke <= 0) { const ws = woodsSpan(g.dist + W / 2), px = ws[0] - 110 - g.dist, tp = photoX(g.dist + W / 2), qx = tp - g.dist;
+    if (g.placeW !== ws[0] && px < W * .62 && px > -60) { g.placeW = ws[0]; g.stop = { k: 'park', t: 0 }; bark(1); }
+    else if (g.photoAt !== tp && qx < W * .62 && qx > -60) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
@@ -2046,7 +2098,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.8.5';
+const VERSION = '1.8.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2082,13 +2134,13 @@ function toggleMute() {
   muted = !muted; store.set('muted', muted ? '1' : '0'); muteBtn();
   if (master) master.gain.value = muted ? 0 : .55;
 }
-function muteBtn() { const b = $('bMute'); b.innerHTML = muted ? '<span class="ic">🔇</span>Sound off' : '<span class="ic">🔊</span>Sound on'; b.classList.toggle('off', muted); }
+function muteBtn() { const b = $('pMute'); b.innerHTML = muted ? '<span class="ic">🔇</span>Sound off' : '<span class="ic">🔊</span>Sound on'; b.classList.toggle('off', muted); }
 muteBtn();
-$('bMute').addEventListener('click', () => { unlock(); toggleMute(); });
+$('pMute').addEventListener('click', () => { unlock(); toggleMute(); });
 const sMuteLabel = () => { $('sMute').textContent = muted ? '🔇 Sound: off' : '🔊 Sound: on'; };
 sMuteLabel();
 $('sMute').addEventListener('click', () => { unlock(); toggleMute(); sMuteLabel(); });
-$('bMute').addEventListener('click', sMuteLabel);
+$('pMute').addEventListener('click', sMuteLabel);
 $('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('settings'); });
 $('sBack').addEventListener('click', () => show('menu'));
 // Reset (Thomas): first tap arms the button, second tap within 5 sec wipes this device's save and reloads.
@@ -2284,7 +2336,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
 $('bCloset').addEventListener('click', () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); renderCloset(); show('closetOv'); });
-for (const id of ['bPause', 'bMute', 'bCloset']) $(id).addEventListener('click', e => e.currentTarget.blur());
+for (const id of ['bPause', 'pMute', 'bCloset']) $(id).addEventListener('click', e => e.currentTarget.blur());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
 function hushAll() { try { mus.pause(); } catch (e) {} try { if (AC && AC.state === 'running') AC.suspend(); } catch (e) {} }
