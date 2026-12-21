@@ -161,6 +161,12 @@ claude-share{display:inline-block;margin-top:10px}
 .mRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;text-align:left}
 .mRow.done{background:#d9f7c8}
 .mRow b{font-size:16px}.mRow .rw{font-weight:800;white-space:nowrap}
+.cBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cBtns .big{margin:0}.big.alt{background:#ffd23f;color:var(--ink)}
+.bgList{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.bg{background:#eee;border:3px solid var(--ink);border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.75}
+.bg.got{background:#ffe680;opacity:1;box-shadow:0 0 0 3px #fff inset}
+.bg i{font-style:normal;font-size:26px;line-height:1.1}.bg:not(.got) i{filter:grayscale(1)}
+.bg b{font-size:14px;line-height:1.1}.bg small{font-size:11.5px;line-height:1.15;color:#444}
 .mBar{grid-column:1 / -1;height:10px;border:2px solid var(--ink);border-radius:6px;background:#eee;overflow:hidden}.mBar i{display:block;height:100%;background:#3fae45}
 .stats button.mPill{background:#b8f0ff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800;font-size:inherit;min-height:0}
 .mini.narrow{padding:10px}.mini.narrow .mgrid{gap:6px}.mini.narrow .mgrid button{font-size:13px;padding:4px 2px;white-space:nowrap}.mini.narrow .nameRow label{font-size:14px}
@@ -275,7 +281,15 @@ claude-share{display:inline-block;margin-top:10px}
     <h2>Extras</h2>
     <div id="extraRow" class="shop"></div>
     <p id="shopNote" class="small"></p>
-    <button id="cBack" class="big">Back</button>
+    <div class="cBtns"><button id="toBadges" class="big alt">🏅 Badges</button><button id="cBack" class="big">Back</button></div>
+  </div>
+</div>
+<div id="badgeOv" class="ov" hidden>
+  <div class="card">
+    <h1>Tugg's badges</h1>
+    <p class="tag" id="bgTag">Earned on walks. They stay with you for good.</p>
+    <div id="bgList" class="bgList"></div>
+    <button id="bgBack" class="big">Back to the Closet</button>
   </div>
 </div>
 
@@ -1376,12 +1390,44 @@ function missions() {
 // count progress on a mission; 'set' for best-so-far goals like a streak
 function mprog(id, by, set) {
   const g = G; if (!g || g.demo || g.tut) return;
+  ach(id === 'steak' ? '' : id, by, set);
   const m = missions(); let ch = false;
   for (const x of m.list) { if (x.id !== id || x.done) continue;
     x.have = set ? Math.max(x.have, by) : x.have + (by || 1); ch = true;
     if (x.have >= x.need) { x.have = x.need; x.done = true; store.set('bank', (+store.get('bank', 0) || 0) + x.rew);
       const tm = MISSIONS.find(t => t.id === id); banner('Mission done!', tm.t(x.need) + ' · +' + x.rew + ' closet treats', '#b8f0ff', 2.4); sfx('life'); shopAlert(g); } }
-  if (ch) store.set('missions', JSON.stringify(m));
+  if (ch) { store.set('missions', JSON.stringify(m)); if (m.list.every(x => x.done)) ach('mday'); }
+}
+/* ---------- achievements (Thomas, v2.0.5): lifetime badges, shown from the Closet ---------- */
+const BADGES = [
+  { id: 'spirit', i: '🌲', nm: 'Trail regular', n: 10, t: 'Visit Pacific Spirit 10 times' },
+  { id: 'photo', i: '📸', nm: 'Hi, real Tugg', n: 1, t: 'Meet the real Tugg' },
+  { id: 'walls', i: '🧱', nm: 'Wall walker', n: 500, t: 'Land on 500 walls' },
+  { id: 'streak', i: '🔥', nm: 'On fire', n: 16, set: 1, t: 'Reach a ×3 streak' },
+  { id: 'chase', i: '🐿️', nm: 'Squirrel hunter', n: 10, t: 'Chase 10 squirrels' },
+  { id: 'dogpark', i: '🐕', nm: 'Dog park pro', n: 5, t: 'Run the dog park 5 times' },
+  { id: 'fetch', i: '⚾', nm: 'Good catch', n: 25, t: 'Catch 25 fetch balls' },
+  { id: 'gold', i: '🌟', nm: 'Gold digger', n: 10, t: 'Find 10 golden bones' },
+  { id: 'bacon', i: '🥓', nm: 'Bacon lover', n: 50, t: 'Eat 50 bacon' },
+  { id: 'plant', i: '🌿', nm: 'Plant break', n: 10, t: 'Stop for 10 plant breaks' },
+  { id: 'mday', i: '📋', nm: 'Busy day', n: 1, t: 'Finish all 3 missions in a day' },
+  { id: 'score', i: '🏆', nm: 'Big walk', n: 25000, set: 1, t: 'Score 25,000 in one walk' }];
+function achData() { let a = null; try { a = JSON.parse(store.get('ach', 'null')); } catch (e) {} return a && a.c ? a : { c: {}, got: [] }; }
+function ach(id, by, set) {
+  const b = BADGES.find(x => x.id === id); if (!b) return;
+  const a = achData(); if (a.got.includes(id)) return;
+  a.c[id] = set ? Math.max(a.c[id] || 0, by) : (a.c[id] || 0) + (by || 1);
+  if (a.c[id] >= b.n) { a.got.push(id); const g = G; let k = 0; if (g) { g.bgN = g.t - (g.bgT ?? -9) < 1.5 ? (g.bgN || 0) + 1 : 0; g.bgT = g.t; k = g.bgN % 4; } pop(W / 2, H * .2 + k * 32, '🏅 New badge: ' + b.nm + '!', '#ffd23f', 24); sfx('life'); }
+  store.set('ach', JSON.stringify(a));
+}
+function renderBadges() {
+  const a = achData(), box = $('bgList'); box.textContent = '';
+  for (const b of BADGES) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
+    const i = document.createElement('i'); i.textContent = b.i; const nm = document.createElement('b'); nm.textContent = b.nm;
+    const sm = document.createElement('small'); sm.textContent = got ? '✓ ' + b.t : b.t + (b.n > 1 && !b.set ? ' (' + Math.min(a.c[b.id] || 0, b.n) + '/' + b.n + ')' : '');
+    d.append(i, nm, sm); box.append(d); }
+  $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
+  $('toBadges').textContent = '🏅 Badges ' + a.got.length + '/' + BADGES.length;
 }
 function renderMissions() {
   const m = missions(), box = $('mList'); box.textContent = '';
@@ -1580,6 +1626,7 @@ function hurt(g, o) {
 function gameOver(g) {
   g.over = true; g.overT = 0; banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over');
   const sc = Math.floor(g.score), best = +store.get('best', 0);
+  if (!g.demo) ach('score', sc, true);
   if (sc > best) { store.set('best', sc); if (g.rec && g.rec.length > 20) store.set('ghost', JSON.stringify({ s: sc, d: g.rec })); }
   bankTreats(g);
   submitScore(sc);
@@ -1919,7 +1966,7 @@ function update(dt) {
     if (anyFx(g) && ((dueP && px < W * .45) || (dueT && qx < W * .45))) {
       if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.ev && g.ev.k !== 'park') endEvent(g); }
     if (anyFx(g)) {} else if (dueP) { g.placeW = ws[0]; mprog('spirit'); g.stop = { k: 'park', t: 0 }; bark(1); }
-    else if (dueT) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
+    else if (dueT) { g.photoAt = tp; mprog('photo'); const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
@@ -2027,7 +2074,7 @@ function update(dt) {
       const ib = [it.x - 14, it.y - 14, it.x + 14, it.y + 14];
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
-      if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0 && !g.park) { it.got = true; startSmoke(g); } continue; }
+      if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0 && !g.park) { it.got = true; mprog('plant'); startSmoke(g); } continue; }
       if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = 8; banner('ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
@@ -2275,7 +2322,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.0.4';
+const VERSION = '2.0.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2401,10 +2448,12 @@ function renderCloset(note) {
     info.textContent = 'Kicks in at the first mud or water Tugg meets, then mud and sprinklers don\'t slow him for 30 sec. Stackable: carry up to ' + PAWMAX + ', one is used each time.';
     box.append(b, info); }
   $('shopNote').textContent = note || (canBuy() ? 'Gold = wearing · blue = yours · green = you can buy it · white = not yet. Tap to buy or wear.' : 'Gold = wearing · blue = yours · white = not yet. Keep walking to earn treats.');
-  shopAlert(null);
+  shopAlert(null); renderBadges();
 }
 $('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
 $('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
+$('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
+$('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
 $('mBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 shopAlert(null);
@@ -2418,7 +2467,7 @@ $('hBack').addEventListener('click', () => show('menu'));
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent = pk && (pk.phase === 'count' || pk.phase === 'run') ? '⇅' : 'Jump'; }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
