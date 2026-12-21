@@ -263,7 +263,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Tennis ball</b>Grab it for zoomies: Tugg jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
       <div><b>Dog park</b>Sometimes Tugg takes a shortcut through the dog park. The view flips to overhead: tap to switch sides, dodge the Dogparkers and grab the bones.</div>
-      <div><b>Closet</b>Every treat is saved for the Closet: bone 1, bacon 2, steak 3, golden bone 10. Spend them on collars and hats for Tugg.</div>
+      <div><b>Closet</b>Every treat is saved for the Closet: bone 1, bacon 2, steak 3, golden bone 10. Spend them on collars and hats for Tugg. Paw cleaners stop mud and water slowing him for 30 seconds, and they stack: carry up to 3.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -440,13 +440,26 @@ const P1 = 2700, P2 = 2100, P3 = 3200;
   x = 0; while (x < P3 - 200) { clouds.push({ x, y: 40 + r() * 90, s: .7 + r() * .7 }); x += 300 + r() * 380; }
 }
 
-/* ---------- cross-streets (Thomas): names go in order, then back, then in order again ---------- */
-const STREETS = ['Wallace St.', 'Crown St.', 'Camosun St.', 'Courtney St.', 'Discovery St.'], XS = 3600, XS0 = 2100, XW = 190;
-function xsName(k) { const n = STREETS.length, i = k % (2 * n - 2); return STREETS[i < n ? i : 2 * n - 2 - i]; }
-// the crossing nearest the screen: k = which one, x = screen x of its centre at sidewalk level
+/* ---------- cross-streets and the park (Thomas) ----------
+   Streets come in his order, Wallace to Blanca; after Blanca the walk goes through the woods of Pacific Spirit Park,
+   then the same streets in reverse back to Wallace, and round again. */
+const STREETS = ['Wallace St.', 'Crown St.', 'Camosun St.', 'Courtenay St.', 'Discovery St.', 'Trimble St.', 'Sasamat St.', 'Tolmie St.', 'Blanca St.'];
+const XS = 5200, XS0 = 2600, XW = 190, XN = 2 * STREETS.length + 3;
+// slot k along the walk: a street name, or null for the woods slots and the breather before the loop starts again
+function xsName(k) { const n = STREETS.length, j = k % XN; return j < n ? STREETS[j] : j >= n + 2 && j < 2 * n + 2 ? STREETS[2 * n + 1 - j] : null; }
+// the slot nearest the screen: k = which one, x = screen x of its centre at sidewalk level
 function xStreet(d) { const k = Math.max(0, Math.round((d + W / 2 - XS0) / XS)); return { k, x: k * XS + XS0 - d }; }
 // true when a stretch of the walk (world x) would sit in a crossing
-function xsBlocked(a, b) { for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - XW / 2 - 30 < b; k++) if (k * XS + XS0 + XW / 2 + 30 > a) return true; return false; }
+function xsBlocked(a, b) { for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - XW / 2 - 30 < b; k++) if (xsName(k) && k * XS + XS0 + XW / 2 + 30 > a) return true; return false; }
+// the woods of this lap, as [start, end] in world x: from a little past Blanca to a little before Blanca again
+function woodsSpan(X) { const c = Math.max(0, Math.floor((X - XS0) / (XN * XS))), n = STREETS.length; return [XS0 + (c * XN + n - 1) * XS + 900, XS0 + (c * XN + n + 2) * XS - 900]; }
+function inWoods(X) { const w = woodsSpan(X); return X > w[0] && X < w[1]; }
+const hsh = i => { const v = Math.sin(i * 127.1 + 3.3) * 43758.5453; return v - Math.floor(v); };
+// a fir tree: trunk and three stacked tiers
+function fir(x, base, h, w, col, trunk) {
+  if (trunk) P('#7a4f2a', () => RR(x - w * .09, base - h * .3, w * .18, h * .3, 2));
+  for (let t = 0; t < 3; t++) { const y0 = base - h * (.16 + t * .25), y1 = base - h * (.58 + t * .21), hw = w * (.5 - t * .12); P(col, () => { ctx.moveTo(x - hw, y0); ctx.lineTo(x, y1); ctx.lineTo(x + hw, y0); ctx.closePath(); }); }
+}
 
 /* ---------- drawing helpers ---------- */
 function E(x, y, rx, ry, rot) { ctx.moveTo(x + rx * Math.cos(rot || 0), y + rx * Math.sin(rot || 0)); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
@@ -887,6 +900,9 @@ function drawSnow(g) {
 }
 function drawWorld(g) {
   const d = g.dist;
+  // Pacific Spirit Park: each layer swaps to forest between the same two world points, at its own scroll speed
+  const WS = woodsSpan(d + W / 2), LB = (X, f) => X * f + W / 2 * (1 - f) - d * f, wd = LB(WS[0], 1) < W + 400 && LB(WS[1], 1) > -400;
+  const inW = (x, f) => wd && x > LB(WS[0], f) && x < LB(WS[1], f);
   if (!skyGrad) { skyGrad = ctx.createLinearGradient(0, 0, 0, HZ); skyGrad.addColorStop(0, '#47b6ff'); skyGrad.addColorStop(1, '#bfe9ff'); }
   ctx.fillStyle = skyGrad; ctx.fillRect(-60, -60, W + 120, HZ + 60);
   ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
@@ -901,6 +917,7 @@ function drawWorld(g) {
   ctx.lineTo(W + 60, HZ); ctx.closePath(); ctx.fill(); ctx.stroke();
   for (const h of houses) {
     const x = ((h.x - d * .3) % P1 + P1) % P1 - 260; if (x > W + 40 || x + h.w < -60) continue;
+    if (inW(x + h.w / 2, .3)) continue;
     const top = HZ - h.h;
     P(h.c, () => ctx.rect(x, top, h.w, h.h));
     P(h.rf, () => { ctx.moveTo(x - 14, top + 2); ctx.lineTo(x + h.w / 2, top - 46); ctx.lineTo(x + h.w + 14, top + 2); ctx.closePath(); });
@@ -929,10 +946,17 @@ function drawWorld(g) {
       ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = '#2f8f3f'; ctx.beginPath(); ctx.arc(ax, HZ - 30, 7, 0, 7); ctx.stroke(); ctx.fillStyle = '#e0262b'; ctx.beginPath(); ctx.arc(ax, HZ - 23, 2.5, 0, 7); ctx.fill(); ctx.restore();
     }
   }
+  if (wd) { // far wall of firs where the houses were
+    const a = Math.max(-60, LB(WS[0], .3)), b = Math.min(W + 60, LB(WS[1], .3)), o = d * .3;
+    ctx.save(); ctx.lineWidth = 2.5;
+    for (let i = Math.ceil((a + o) / 34); i * 34 - o <= b; i++) fir(i * 34 - o, HZ + 2, 120 + hsh(i) * 80, 62 + hsh(i + .5) * 20, i % 2 ? '#1f6f3f' : '#2a7d47', false);
+    ctx.restore();
+  }
   ctx.fillStyle = '#5cc93a'; ctx.fillRect(-60, HZ, W + 120, GY - 34 - HZ);
+  if (wd) { const a = Math.max(-60, LB(WS[0], .9)), b = Math.min(W + 60, LB(WS[1], .9)); if (b > a) { ctx.fillStyle = '#3f9a45'; ctx.fillRect(a, HZ, b - a, GY - 34 - HZ); } }
   ctx.beginPath(); ctx.moveTo(-60, HZ); ctx.lineTo(W + 60, HZ); ctx.stroke();
   // cross-street running away between the houses
-  const xs = xStreet(d), xb = xs.x, xon = xb > -XW - 160 && xb < W + XW + 160, xt = W / 2 + (xb - W / 2) * .8, xy1 = GY - 34;
+  const xs = xStreet(d), xb = xs.x, xon = !!xsName(xs.k) && xb > -XW - 160 && xb < W + XW + 160, xt = W / 2 + (xb - W / 2) * .8, xy1 = GY - 34;
   const xsFade = x => { if (!xon) return 1; const c = xt + (xb - xt) * .65, hw = XW * .45; return Math.max(0, Math.min(1, (Math.abs(x - c) - hw - 8) / 36)); };
   if (xon) {
     P('#6f727d', () => { ctx.moveTo(xt - XW * .36, HZ); ctx.lineTo(xt + XW * .36, HZ); ctx.lineTo(xb + XW / 2, xy1); ctx.lineTo(xb - XW / 2, xy1); ctx.closePath(); });
@@ -940,27 +964,39 @@ function drawWorld(g) {
   }
   for (const tr of trees) {
     const x = ((tr.x - d * .55) % P2 + P2) % P2 - 160; if (x > W + 80) continue;
-    const s = tr.s, by = HZ + 26, fa = xsFade(x); if (fa <= 0) continue;
+    const s = tr.s, by = HZ + 26, fa = xsFade(x); if (fa <= 0 || inW(x, .55)) continue;
     ctx.globalAlpha = fa;
     P('#8a5a30', () => RR(x - 8 * s, by - 70 * s, 16 * s, 70 * s, 4));
     blob('#3fae45', () => { E(x, by - 92 * s, 44 * s, 36 * s); E(x - 30 * s, by - 72 * s, 26 * s, 22 * s); E(x + 30 * s, by - 74 * s, 28 * s, 22 * s); }, 6);
     ctx.globalAlpha = 1;
   }
+  if (wd) { // big firs along the trail
+    const a = Math.max(-90, LB(WS[0], .55) + 40), b = Math.min(W + 90, LB(WS[1], .55) - 40), o = d * .55;
+    for (let i = Math.ceil((a + o) / 118); i * 118 - o <= b; i++) fir(i * 118 - o + hsh(i) * 50 - 25, HZ + 26, 215 + hsh(i + .3) * 70, 120 + hsh(i + .7) * 30, i % 3 ? '#2f9a4a' : '#267f3f', true);
+  }
   // power poles and sagging wires
   { const PP = 460, off = (d * .7) % PP;
     ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = OL; ctx.beginPath();
-    for (let x = -off - PP; x < W + PP; x += PP) for (const dy of [0, 12]) { ctx.moveTo(x + 22, HZ - 150 + dy); ctx.quadraticCurveTo(x + PP / 2, HZ - 110 + dy, x + PP + 22, HZ - 150 + dy); }
+    for (let x = -off - PP; x < W + PP; x += PP) if (!inW(x + 22, .7) && !inW(x + PP + 22, .7)) for (const dy of [0, 12]) { ctx.moveTo(x + 22, HZ - 150 + dy); ctx.quadraticCurveTo(x + PP / 2, HZ - 110 + dy, x + PP + 22, HZ - 150 + dy); }
     ctx.stroke(); ctx.restore();
     ctx.lineWidth = 3.5;
-    for (let x = -off - PP; x < W + PP; x += PP) { const fa = xsFade(x + 22); if (fa <= 0) continue; ctx.globalAlpha = fa; P('#8a5a30', () => RR(x + 16, HZ - 160, 12, 160 + 26, 3)); P('#8a5a30', () => RR(x - 4, HZ - 152, 52, 8, 2)); ctx.globalAlpha = 1; }
+    for (let x = -off - PP; x < W + PP; x += PP) { const fa = xsFade(x + 22); if (fa <= 0 || inW(x + 22, .7)) continue; ctx.globalAlpha = fa; P('#8a5a30', () => RR(x + 16, HZ - 160, 12, 160 + 26, 3)); P('#8a5a30', () => RR(x - 4, HZ - 152, 52, 8, 2)); ctx.globalAlpha = 1; }
   }
   // white picket fence in sections
   { ctx.lineWidth = 2.5; const fo = d * .85, fy = GY - 36;
     for (let x = -(fo % 18) - 18; x < W + 18; x += 18) {
       const seg = Math.floor((x + fo) / 540) % 3; if (seg === 2) continue;
+      if (inW(x + 5, .85)) continue;
       if (xon && Math.abs(x + 5 - xb) < XW / 2 + 12) continue;
       P('#ffffff', () => { ctx.moveTo(x, fy); ctx.lineTo(x, fy - 26); ctx.lineTo(x + 5, fy - 33); ctx.lineTo(x + 10, fy - 26); ctx.lineTo(x + 10, fy); ctx.closePath(); });
     }
+  }
+  if (wd) { // ferns at the edge of the trail instead of the fence
+    const a = Math.max(-40, LB(WS[0], .85) + 20), b = Math.min(W + 40, LB(WS[1], .85) - 20), o = d * .85, fy = GY - 35;
+    ctx.save(); ctx.lineWidth = 2;
+    for (let i = Math.ceil((a + o) / 58); i * 58 - o <= b; i++) { const x = i * 58 - o + hsh(i) * 26, k = .8 + hsh(i + .4) * .5;
+      P(i % 2 ? '#2f9a4a' : '#49b85a', () => { for (const [dx, dy] of [[-17, -9], [-9, -19], [0, -23], [9, -19], [17, -9]]) { ctx.moveTo(x - 3, fy); ctx.quadraticCurveTo(x + dx * k * .5, fy + dy * k * 1.05, x + dx * k, fy + dy * k); ctx.quadraticCurveTo(x + dx * k * .4, fy + dy * k * .5, x + 3, fy); } }); }
+    ctx.restore();
   }
   // sidewalk, curb, road
   ctx.fillStyle = '#e9dfcc'; ctx.fillRect(-60, GY - 34, W + 120, 48);
@@ -968,6 +1004,18 @@ function drawWorld(g) {
   ctx.save(); ctx.strokeStyle = '#c8bca5'; ctx.lineWidth = 2; ctx.beginPath();
   for (let x = -(d % 90) - 60; x < W + 60; x += 90) { ctx.moveTo(x, GY - 34); ctx.lineTo(x - 14, GY + 14); }
   ctx.stroke(); ctx.restore();
+  if (wd) { // the trail: packed dirt instead of paving, and the park sign at the way in
+    const a = Math.max(-60, LB(WS[0], 1)), b = Math.min(W + 60, LB(WS[1], 1));
+    if (b > a) { ctx.fillStyle = '#c9a56e'; ctx.fillRect(a, GY - 34, b - a, 48); ctx.beginPath(); ctx.moveTo(a, GY - 34); ctx.lineTo(b, GY - 34); ctx.stroke();
+      ctx.fillStyle = '#a98552'; for (let i = Math.ceil((a + d) / 70); i * 70 - d <= b - 12; i++) { ctx.beginPath(); ctx.ellipse(i * 70 - d + hsh(i) * 40, GY - 26 + hsh(i + .2) * 34, 5 + hsh(i + .6) * 5, 2.2, 0, 0, 7); ctx.fill(); } }
+    const sx = LB(WS[0], 1) - 110;
+    if (sx > -140 && sx < W + 140) { const sy = GY - 36;
+      for (const px of [sx - 78, sx + 78]) P('#8a5a30', () => RR(px - 5, sy - 104, 10, 104, 2));
+      P('#a86f3a', () => RR(sx - 96, sy - 112, 192, 60, 6));
+      ctx.save(); ctx.strokeStyle = '#f6e7b8'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(sx - 90, sy - 106, 180, 48, 4); ctx.stroke();
+      ctx.translate(sx, sy - 82); if (MIR) ctx.scale(-1, 1);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f6e7b8'; ctx.font = '19px ' + FONT; ctx.fillText('Pacific Spirit', 0, -9, 168); ctx.font = '15px ' + FONT; ctx.fillText('🌲 Park 🌲', 0, 12, 168); ctx.restore(); }
+  }
   ctx.fillStyle = '#b9b2a6'; ctx.fillRect(-60, GY + 14, W + 120, 8);
   ctx.fillStyle = '#6f727d'; ctx.fillRect(-60, GY + 22, W + 120, H - GY + 60);
   ctx.beginPath(); ctx.moveTo(-60, GY + 14); ctx.lineTo(W + 60, GY + 14); ctx.stroke();
@@ -1139,7 +1187,7 @@ function jumpWander(g, rdt) {
 }
 function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); shopAlert(g); } }
 // Thomas: Paw cleaner. No jump boost; each one bought waits in the bag and its 30 sec start at the first mud or water Tugg meets
-const PAWCOST = 25, PAWSECS = 30;
+const PAWCOST = 25, PAWSECS = 30, PAWMAX = 3; // Thomas: stackable, carry up to 3
 function usePaws(g) {
   const n = +store.get('paws', 0) || 0; if (!n || g.demo) return false;
   banner('Paw cleaner packed!', 'It kicks in at the first mud or water · no slipping for ' + PAWSECS + ' sec', '#8fd0ff', 2.8);
@@ -1237,7 +1285,7 @@ function spawnObs() {
 }
 const WSTY = ['brick', 'stone', 'block', 'hedge'];
 function addWall(x, h, w) {
-  const wl = { x, w: w | 0, h: h | 0, id: Math.random(), s: pick(WSTY) };
+  const wl = { x, w: w | 0, h: h | 0, id: Math.random(), s: inWoods(G.dist + x) ? pick(['stone', 'hedge']) : pick(WSTY) }; // no brick walls in the woods
   G.walls.push(wl);
   const n = Math.max(1, Math.floor(wl.w / 54));
   for (let i = 0; i < n; i++) G.items.push({ k: 'bone', hi: true, x: x + 28 + i * 48, y: GY - wl.h - 62 });
@@ -1948,7 +1996,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2053,21 +2101,22 @@ function renderCloset(note) {
     }
   };
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
-  { const box = $('extraRow'), n = +store.get('paws', 0) || 0, afford = bank >= PAWCOST; box.textContent = '';
-    const b = document.createElement('button'); b.className = afford ? 'buy' : 'locked';
+  { const box = $('extraRow'), n = +store.get('paws', 0) || 0, full = n >= PAWMAX, afford = bank >= PAWCOST && !full; box.textContent = '';
+    const b = document.createElement('button'); b.className = full ? 'own' : afford ? 'buy' : 'locked';
     const top = document.createElement('span'); top.textContent = '🧼';
-    const nm = document.createElement('span'); nm.textContent = 'Paw cleaner' + (n ? ' (have ' + n + ')' : '');
-    const st = document.createElement('small'); st.textContent = afford ? 'Buy · 🦴 ' + PAWCOST : '🦴 ' + PAWCOST + ' · need ' + (PAWCOST - bank);
+    const nm = document.createElement('span'); nm.textContent = 'Paw cleaner (' + Math.min(n, PAWMAX) + ' of ' + PAWMAX + ')';
+    const st = document.createElement('small'); st.textContent = full ? 'Bag is full' : afford ? 'Buy · 🦴 ' + PAWCOST : '🦴 ' + PAWCOST + ' · need ' + (PAWCOST - bank);
     b.append(top, nm, st);
     b.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
+      if ((+store.get('paws', 0) || 0) >= PAWMAX) { renderCloset('Tugg can carry ' + PAWMAX + ' paw cleaners at most. Use one first.'); return; }
       if (bk < PAWCOST) { renderCloset('You need ' + (PAWCOST - bk) + ' more treats for a paw cleaner.'); return; }
       store.set('bank', bk - PAWCOST); sfx('life');
       // Thomas: it waits in the bag (mid-walk too) and its 30 sec start at the first mud or water.
       store.set('paws', (+store.get('paws', 0) || 0) + 1); renderCloset('Bought! It kicks in at the first mud or water: no slipping for ' + PAWSECS + ' sec.');
     });
     const info = document.createElement('p'); info.className = 'small'; info.style.margin = '0'; info.style.alignSelf = 'center'; info.style.gridColumn = '2 / -1'; info.style.textAlign = 'left';
-    info.textContent = 'Kicks in at the first mud or water Tugg meets, then mud and sprinklers don\'t slow him for 30 sec.';
+    info.textContent = 'Kicks in at the first mud or water Tugg meets, then mud and sprinklers don\'t slow him for 30 sec. Stackable: carry up to ' + PAWMAX + ', one is used each time.';
     box.append(b, info); }
   $('shopNote').textContent = note || (canBuy() ? 'Gold = wearing · blue = yours · green = you can buy it · white = not yet. Tap to buy or wear.' : 'Gold = wearing · blue = yours · white = not yet. Keep walking to earn treats.');
   shopAlert(null);
