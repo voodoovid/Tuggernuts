@@ -67,6 +67,7 @@ body.touch.playing #tbtns{display:flex}
 .shop button.buy{background:#c9f7c2}
 #corner button{height:54px;min-width:54px;padding:0 16px;border-radius:16px;font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #corner button .ic{font-size:20px}
+.pz{display:inline-flex;gap:4px;align-items:center;height:18px}.pz i{display:block;width:5px;height:18px;border-radius:2px;background:currentColor}
 #bPause .ic{font-family:"Arial Black",sans-serif;letter-spacing:-2px}
 #pMute.off{background:#ffd9e2}
 @media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
@@ -207,7 +208,7 @@ claude-share{display:inline-block;margin-top:10px}
   </div>
 </div>
 <div id="corner">
-  <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic">❚❚</span>Pause</button>
+  <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic pz" aria-hidden="true"><i></i><i></i></span>Pause</button>
   <button id="bCloset" aria-label="Tugg's closet"><span class="ic">🦴</span>Closet</button>
 </div>
 
@@ -1755,7 +1756,7 @@ function drawFetchBall(b) {
 }
 function startChase(g) {
   g.chase = 7; g.chaseT = R(20, 32); g.wallT = Math.min(g.wallT, .4); g.spawnT = Math.max(g.spawnT, 1.2);
-  banner('SQUIRREL!!', 'Tugg gives chase · double points · walls everywhere', '#ff9a1f', 2); bark(1);
+  banner('SQUIRREL!!', 'Tugg gives chase · double points · walls everywhere', '#ff9a1f', 2); bark(2);
 }
 function endChase(g) {
   g.chase = 0;
@@ -1826,6 +1827,7 @@ function update(dt) {
   if (playing) {
     g.speed = Math.min(640, g.speed + 4.5 * dt);
     g.score += dx * .04 * mult(g);
+    if (g.chase <= 0 && inWoods(g.dist + W / 2) && Math.random() < rdt * .18) bark(1); // the odd happy woof in the woods
     // Thomas: signs are hard to read at speed, so the name also shows at the top for a few seconds
     { const xs = xStreet(g.dist), nm = xsName(xs.k), sx = xs.x - XW / 2 - 22; if (nm && g.placeK !== xs.k && sx < W - 40 && sx > 0) { g.placeK = xs.k; g.place = { text: nm, t: 3, park: false }; }
 }
@@ -1855,7 +1857,7 @@ function update(dt) {
     if (c.honk && c.x > W * .3 && c.x < W * .7) { c.honk = false; sfx('honk'); if (Math.random() < .7) setTimeout(() => bark(2), 250); if (!g.demo) pop(posT(g) + 100, g.d.y - 160, pick(['Woof woof!', 'GRRR!', 'Bark at it!']), '#fff', 18); }
   }
   g.cars = g.cars.filter(c => c.x > -260 && c.x < W + 300);
-  if (g.chase > 0) { g.chase -= rdt; if (Math.random() < rdt * .25) bark(1); if (g.chase <= 0) endChase(g); }
+  if (g.chase > 0) { g.chase -= rdt; if (Math.random() < rdt * 1.2) bark(1 + (Math.random() < .3 ? 1 : 0)); if (g.chase <= 0) endChase(g); }
   g.zoom = Math.max(0, g.zoom - rdt);
   if (g.zoom > 0 && !g.demo && !g.park && Math.random() < rdt * 60) g.parts.push({ k: 'spark', x: posT(g) + R(20, 140), y: g.d.y - R(10, 90), vx: R(-200, -80), vy: R(-60, 0), life: .4, max: .4, r: 3, c: '#d8f03a' });
   const mv = spd > 0 ? 1 : 0;
@@ -2054,6 +2056,8 @@ function loadWoof() {
 let barkCurve = null;
 function bark(n) {
   if (!AC) return; if (AC.state !== 'running') AC.resume();
+  // Thomas (v1.9.7): Tugg only barks while chasing a squirrel, and in Pacific Spirit Park (stops included)
+  if (!G || G.demo || !(G.chase > 0 || G.stop || inWoods(G.dist + W / 2))) return;
   if (woofBuf) { const t0 = AC.currentTime + .01; let last = -1;
     for (let i = 0; i < n; i++) { let v = Math.random() * 3 | 0; if (v === last) v = (v + 1) % 3; last = v;
       const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = woofBuf; src.playbackRate.value = .94 + Math.random() * .1; g.gain.value = 1.6;
@@ -2192,7 +2196,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.6';
+const VERSION = '1.9.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
