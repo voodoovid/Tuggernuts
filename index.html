@@ -161,6 +161,7 @@ claude-share{display:inline-block;margin-top:10px}
 .mRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;text-align:left}
 .mRow.done{background:#d9f7c8}
 .mRow b{font-size:16px}.mRow .rw{font-weight:800;white-space:nowrap}
+.perk{font-style:normal;font-size:.85em;color:#1d5fa8;font-weight:800}
 .cBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cBtns .big{margin:0}.big.alt{background:#ffd23f;color:var(--ink)}
 .bgList{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .bg{background:#eee;border:3px solid var(--ink);border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.75}
@@ -304,7 +305,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. Jump the trash it throws until its bar runs out: +1000.</div>
-      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (stack up to 3) stop mud and water slowing him for 30 sec.</div>
+      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (stack up to 3) stop mud and water slowing him for 30 sec. The Lost Yellow Raincoat is weatherproof: no slowing in rain, mud or sprinklers, half the snow.</div>
       <div><b>Missions &amp; badges</b>3 new missions every day pay bonus treats (menu or Pause). Badges are for good: see them in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -1384,7 +1385,10 @@ function usePaws(g) {
   return true;
 }
 // first mud or water with a cleaner in the bag: use one, 30 sec of clean paws from now
+// Thomas (v2.1.1): the Lost Yellow Raincoat is weatherproof: rain, mud and sprinklers don't slow Tugg, snow counts half
+const coat = () => LOOK.hat === 'raincoat';
 function pawTrigger(g) {
+  if (coat()) return; // the coat already keeps him dry, so the paw cleaner stays in the bag
   if (g.demo || g.paws > 0) return;
   const n = +store.get('paws', 0) || 0; if (!n) return;
   store.set('paws', n - 1); g.paws = PAWSECS; sfx('life');
@@ -1602,7 +1606,7 @@ const WX = {
   snow: { nm: 'Snow!', sub: 'Floaty jumps · Tugg hangs in the air', ic: '❄️', hud: 'floaty jumps', c: '#e8f6ff', j: 1, gv: .74, sp: .95 },
   wind: { nm: 'Tailwind!', sub: 'Faster walk · longer jumps', ic: '💨', hud: 'faster, longer jumps', c: '#c9f7d0', j: 1, gv: .9, sp: 1.14 } };
 // how much the weather changes a number right now (eases in and out with g.wxA)
-function wxMul(g, key) { const w = g.wx || g.wxLast; if (!w || !(g.wxA > 0)) return 1; const v = WX[w.k][key]; if (key === 'j' || key === 'sp') { if (w.k === 'rain' && g.paws > 0) return 1; } return 1 + (v - 1) * g.wxA; }
+function wxMul(g, key) { const w = g.wx || g.wxLast; if (!w || !(g.wxA > 0)) return 1; const v = WX[w.k][key]; if (w.k === 'rain' && (coat() || ((key === 'j' || key === 'sp') && g.paws > 0))) return 1; return 1 + (v - 1) * g.wxA * (w.k === 'snow' && coat() ? .5 : 1); }
 function weatherTick(g, rdt) {
   if (g.demo || g.tut) return;
   if (g.wxT === undefined) g.wxT = R(35, 55);
@@ -1610,7 +1614,7 @@ function weatherTick(g, rdt) {
   else if (!g.park && (g.wxT -= rdt) <= 0) {
     if (anyFx(g) || g.nightA > .02 || calmZone(g) || g.who !== 'tug') g.wxT = R(3, 6);
     else { const ks = Object.keys(WX).filter(k => k !== (g.wxLast && g.wxLast.k)), k = pick(ks), w = WX[k];
-      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, w.sub, w.c, 2.2); mprog('weather'); }
+      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, coat() && k !== 'wind' ? (k === 'rain' ? '☔ Tugg\'s raincoat keeps him dry · no effect' : '☔ The raincoat helps · only half as floaty') : w.sub, w.c, 2.2); mprog('weather'); }
   }
   g.wxA = (g.wxA || 0) + ((g.wx && g.wx.t < g.wx.dur - 1.2 ? 1 : 0) - (g.wxA || 0)) * Math.min(1, rdt * 1.6);
 }
@@ -1714,7 +1718,7 @@ function act(a) {
 }
 function doJump(g, who, ai) {
   if (who === 'brian') { const b = g.b; if (b.ground) { b.vy = -720; b.ground = false; if (!ai) sfx('jump'); } }
-  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? .88 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
+  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) && !coat() ? .88 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
   if (ROT || LOCKED) return;
@@ -1733,7 +1737,7 @@ hold($('bJump'), () => act('jump'));
 /* ---------- update ---------- */
 function mudSplat(g) {
   pawTrigger(g);
-  g.mud = 2.8; g.splats = [];
+  g.mud = coat() ? 1.4 : 2.8; g.splats = []; if (coat()) pop(W / 2, H * .36, '☔ Raincoat! Mud doesn\'t slow Tugg', '#ffd23f', 22);
   for (let i = 0; i < 8; i++) {
     const r = R(30, 66), sp = { x: R(50, W - 50), y: R(40, H - 80), r, lobes: [], drops: [], drips: [] };
     const n = 6 + (Math.random() * 4 | 0);
@@ -2081,7 +2085,7 @@ function update(dt) {
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   if (g.joy > 0) g.joy = Math.max(0, g.joy - rdt);
   weatherTick(g, rdt); bossTick(g, rdt);
-  const grip = g.paws > 0;
+  const grip = g.paws > 0 || coat();
   let spd = g.speed * wxMul(g, 'sp') * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? .7 : 1) * (g.mud > 1.8 && !grip ? .8 : 1);
   if (g.smoke > 0) {
     g.smoke -= rdt; spd = 0;
@@ -2471,7 +2475,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.0';
+const VERSION = '2.1.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2563,6 +2567,7 @@ function renderCloset(note) {
       }
       else top.textContent = HATICON[it.id];
       const nm = document.createElement('span'); nm.textContent = it.name;
+      if (it.id === 'raincoat') { const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = '☔ Weatherproof'; nm.append(document.createElement('br'), pk); }
       const st = document.createElement('small'); st.textContent = on ? '✓ Wearing' : have ? 'Tap to wear' : afford ? 'Buy · 🦴 ' + it.cost : '🦴 ' + it.cost + ' · need ' + (it.cost - bank);
       b.append(top, nm, st);
       b.addEventListener('click', () => {
