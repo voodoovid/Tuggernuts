@@ -2196,7 +2196,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.7';
+const VERSION = '1.9.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2658,13 +2658,15 @@ function drawLock(now, dt) {
   const inText = (x, y, r) => !!hit(x, y, r);
   if (!lockF) {
     const kinds = ['squirrel', 'cat', 'dog', 'fox', 'bird', 'coyote', 'carrier', 'kid', 'cat', 'fox', 'squirrel', 'dog', 'coyote', 'bird'];
-    const n = Math.max(6, Math.min(14, Math.round(vw * vh / 38000))), k0 = Math.max(.7, Math.min(1.5, Math.min(vw, vh) / 480));
+    const n = Math.max(6, Math.min(12, Math.round(vw * vh / 42000))), k0 = Math.max(.7, Math.min(1.5, Math.min(vw, vh) / 480));
     lockF = { fl: [], st: [] };
     for (let i = 0; i < n; i++) {
-      const k = kinds[i % kinds.length], sc = k0 * R(1.05, 1.5), r = 36 * sc; let x = 0, y = 0;
-      for (let tr2 = 0; tr2 < 60; tr2++) { x = R(r, vw - r); y = R(r, vh - r); if (!inText(x, y, r) && !lockF.fl.some(f => Math.hypot(f.x - x, f.y - y) < (f.r + r) * 1.1)) break; }
+      // Thomas (v1.9.8): nothing clipped by the screen edge, the words or each other, so each one gets a radius that covers its whole drawing
+      const k = kinds[i % kinds.length], sc = k0 * R(1.05, 1.4), z = SIZES[k], r = sc * (k === 'carrier' ? 50 : k === 'kid' ? 48 : k === 'fox' ? 42 : k === 'coyote' ? 44 : Math.hypot(z.w, z.h) / 2 + 10); let x = 0, y = 0;
+      let ok = false; for (let tr2 = 0; tr2 < 120 && !ok; tr2++) { x = R(r, vw - r); y = R(r, vh - r); ok = !inText(x, y, r) && !lockF.fl.some(f => Math.hypot(f.x - x, f.y - y) < (f.r + r) * 1.1); }
+      if (!ok) continue; // no room for another one without overlapping
       const a = R(0, 6.28), v = R(14, 30);
-      lockF.fl.push({ k, x, y, r, sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: R(-.6, .6), vr: R(-.35, .35) });
+      lockF.fl.push({ k, x, y, r, sc, v, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: R(-.6, .6), vr: R(-.35, .35) });
     }
     for (let i = 0; i < 80; i++) lockF.st.push([Math.random(), Math.random(), R(1, 3), R(0, 6.28)]);
   }
@@ -2673,6 +2675,9 @@ function drawLock(now, dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh); ctx.globalAlpha = 1;
     for (const [sx, sy, sr, ph] of lockF.st) { ctx.fillStyle = 'rgba(255,255,255,' + (.45 + .4 * Math.sin(t * 1.3 + ph)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(sx * vw, (sy * vh + t * 9 * sr) % vh, sr, 0, 7); ctx.fill(); }
     for (const f of lockF.fl) {
+      // bounce off the words before touching them, then move; always keep the same slow, steady speed
+      if (inText(f.x + f.vx * dt * 4, f.y, f.r)) f.vx = -f.vx; if (inText(f.x, f.y + f.vy * dt * 4, f.r)) f.vy = -f.vy;
+      { const sp = Math.hypot(f.vx, f.vy) || 1; f.vx *= f.v / sp; f.vy *= f.v / sp; }
       f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
       if (f.x < f.r) { f.x = f.r; f.vx = Math.abs(f.vx); } if (f.x > vw - f.r) { f.x = vw - f.r; f.vx = -Math.abs(f.vx); }
       if (f.y < f.r) { f.y = f.r; f.vy = Math.abs(f.vy); } if (f.y > vh - f.r) { f.y = vh - f.r; f.vy = -Math.abs(f.vy); }
@@ -2685,8 +2690,9 @@ function drawLock(now, dt) {
         if (best) { f.x = best[0]; f.y = best[1]; if (best[2]) f.vx = best[2] * Math.abs(f.vx); if (best[3]) f.vy = best[3] * Math.abs(f.vy); }
       }
       for (const o2 of lockF.fl) { // drift apart instead of piling up
-        if (o2 === f) continue; const dx = f.x - o2.x, dy = f.y - o2.y, d = Math.hypot(dx, dy) || 1, min = (f.r + o2.r) * .85;
-        if (d < min) { const sp = Math.hypot(f.vx, f.vy); f.vx += dx / d * 40 * dt; f.vy += dy / d * 40 * dt; const s2 = Math.hypot(f.vx, f.vy) || 1; f.vx *= sp / s2; f.vy *= sp / s2; }
+        if (o2 === f) continue; const dx = f.x - o2.x, dy = f.y - o2.y, d = Math.hypot(dx, dy) || 1, min = (f.r + o2.r) * 1.02;
+        if (d < min) { const nx = dx / d, ny = dy / d, push = (min - d) / 2; f.x += nx * push; f.y += ny * push; // nudge apart, and bounce if still heading in
+          const vn = f.vx * nx + f.vy * ny; if (vn < 0) { f.vx -= 2 * vn * nx; f.vy -= 2 * vn * ny; } }
       }
       ctx.save(); ctx.translate(f.x, f.y + Math.sin(t * 1.7 + f.r) * 4); ctx.rotate(f.rot); ctx.scale(f.sc, f.sc);
       if (f.k === 'carrier') { ctx.scale(.42, .42); drawCarrier(0, 70, t); }
