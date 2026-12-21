@@ -1846,7 +1846,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1897,7 +1897,7 @@ $('sBack').addEventListener('click', () => show('menu'));
   b.addEventListener('click', () => {
     if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to erase'; note.textContent = 'Are you sure? This cannot be undone.'; tm = setTimeout(disarm, 5000); return; }
     clearTimeout(tm); store.off = true; SAVED = null;
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith('tug.') && k !== 'tug.name' && k !== 'tug.early') localStorage.removeItem(k); } catch (e) {}
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('tug.') && k !== 'tug.name') localStorage.removeItem(k); } catch (e) {}
     location.reload();
   });
   $('sBack').addEventListener('click', disarm); }
@@ -2249,14 +2249,15 @@ if (window.visualViewport) visualViewport.addEventListener('resize', checkRot);
 
 /* ---------- "Don't Open Until Christmas" (Thomas) ----------
    One time only: the game stays behind this screen until 12:00:01 AM on Dec 25, 2026 (device clock), then never
-   again. Secret early unlock: 4 quick taps, a pause, then 2 quick taps (remembered on this device).
+   again. Secret early unlock: 4 quick taps, a pause, then 2 quick taps. That opens it only until the game is closed:
+   the next time it loads it is locked again.
    ?lock previews the screen. The street animals drift around and are kept off the text. */
 const LOCK_UNTIL = new Date(2026, 11, 25, 0, 0, 1).getTime();
 const LOCK_PREVIEW = /[?&#]lock\b/.test(location.search + location.hash);
-let LOCKED = LOCK_PREVIEW || (Date.now() < LOCK_UNTIL && store.get('early', '0') !== '1');
+try { localStorage.removeItem('tug.early'); } catch (e) {} // 1.7.0 remembered the code; Thomas: it must lock again once closed
+let LOCKED = LOCK_PREVIEW || Date.now() < LOCK_UNTIL;
 let lockF = null, lockSec = -1, lockTaps = [];
 function lockOpen(early) {
-  if (early) store.set('early', '1');
   if (!early && !LOCK_PREVIEW) { location.reload(); return; } // Christmas has arrived: reload so the holiday edition starts
   LOCKED = false; $('lockOv').hidden = true; $('lockOv').style.filter = ''; last = performance.now(); checkRot(); relayout(); fitAll();
 }
