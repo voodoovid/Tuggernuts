@@ -119,7 +119,7 @@ claude-share{display:inline-block;margin-top:10px}
 .box .rib{background:#1f6fd1}.box .rib:before,.box .rib:after{background:#154d94}
 #closetOv .card{width:min(760px,100%)}
 .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-.shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .shop button small{font-weight:600;opacity:.8}
 .shop button.on{background:#ffd23f}
 .shop button.locked{background:#fff;color:#777}
@@ -187,6 +187,16 @@ claude-share{display:inline-block;margin-top:10px}
 .cols{width:min(880px,100%)}
 @media (min-aspect-ratio:1/1) and (min-width:600px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cols>div:last-child h2{margin-top:4px}}
 #howOv .card{width:min(760px,100%)}
+@media (max-height:480px){#howOv .card,#closetOv .card{width:min(960px,100%)}}
+/* short phones: title shares its row (with Back on How to play, with the treat count in the Closet) so the text below can be bigger */
+@media (max-height:480px){
+  #howOv .card{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px}
+  #howOv .how{grid-column:1/-1;order:3;margin-top:6px}#howOv h1{order:1}#howOv #hBack{order:2;width:auto;margin:0;padding:4px 26px}
+  #closetOv .card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline}
+  #closetOv .card>*{grid-column:1/-1}#closetOv .card>h1{grid-column:1}#closetOv .card>.tag{grid-column:2}
+  #closetOv h2{margin:4px 0 2px;font-size:17px}#shopNote{margin:3px 0 0;font-size:12.5px}#closetOv .cBtns{margin-top:6px}
+}
+#pMute .ic{margin-right:5px}
 #howOv .how{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 @media (max-height:620px){
   .card{padding:12px 16px 14px}
@@ -389,7 +399,7 @@ function hudLayout() {
   HUDY = 0; HUDW = W - 300; HUDR = kr.height ? Math.max(110, (kr.bottom - cr.top) / S + 4) : 110;
   if (!co.width || co.bottom <= cr.top + 4 || co.left >= cr.right) return;
   const free = ((co.left - cr.left) / S - 14 - W / 2) * 2;
-  if (free >= 250) HUDW = Math.min(HUDW, free); else { HUDY = Math.max(0, (co.bottom - cr.top) / S - 8); HUDW = W - 40; }
+  if (free >= 250) HUDW = Math.min(HUDW, free); else { HUDY = Math.max(0, (co.bottom - cr.top) / S - 8); HUDW = Math.max(250, W - 2 * 184); } // narrow screens: lines drop below the pills and stay between the hearts and the wacky panel
 }
 const relayout = () => { resize(); hudLayout(); };
 addEventListener('orientationchange', () => setTimeout(relayout, 250));
@@ -1153,7 +1163,13 @@ function drawWorld(g) {
     if (b > a) { ctx.fillStyle = '#4f7f36'; ctx.fillRect(a, GY + 14, b - a, H - GY + 60);
       ctx.fillStyle = '#3e6b2b'; for (let i = Math.ceil((a + d) / 46); i * 46 - d <= b; i++) { ctx.beginPath(); ctx.ellipse(i * 46 - d + hsh(i) * 30, GY + 30 + hsh(i + .3) * 34, 14 + hsh(i + .6) * 10, 5, 0, 0, 7); ctx.fill(); }
       ctx.fillStyle = '#7a5a34'; for (let i = Math.ceil((a + d) / 130); i * 130 - d <= b; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - d + hsh(i + .1) * 60, GY + 22 + hsh(i + .8) * 10, 18, 3, hsh(i) * .4 - .2, 0, 7); ctx.fill(); }
-      ctx.beginPath(); ctx.moveTo(a, GY + 14); ctx.lineTo(b, GY + 14); ctx.stroke(); } }
+      ctx.beginPath(); ctx.moveTo(a, GY + 14); ctx.lineTo(b, GY + 14); ctx.stroke();
+      // where the street meets the forest: a ragged mossy edge and scattered dirt instead of a ruler-straight seam
+      for (const [ex, dir] of [[LB(WS[0], 1), -1], [LB(WS[1], 1), 1]]) { if (ex < -90 || ex > W + 90) continue;
+        ctx.fillStyle = '#4f7f36'; ctx.beginPath(); for (let k = 0; k < 6; k++) { const yy = GY + 22 + k * 11; ctx.moveTo(ex + 20, yy); ctx.ellipse(ex + dir * (4 + hsh(k + 3.1) * 12), yy, 14 + hsh(k + 7.7) * 12, 8, 0, 0, 7); } ctx.fill();
+        ctx.fillStyle = '#3e6b2b'; ctx.beginPath(); for (let k = 0; k < 3; k++) { ctx.moveTo(ex, GY + 30); ctx.ellipse(ex + dir * (18 + hsh(k + 1.3) * 16), GY + 28 + k * 18, 9, 3.5, 0, 0, 7); } ctx.fill();
+        ctx.fillStyle = '#c9a56e'; ctx.beginPath(); for (let k = 0; k < 5; k++) { const yy = GY - 28 + k * 9; ctx.moveTo(ex, yy); ctx.ellipse(ex + dir * (3 + hsh(k + 5.5) * 10), yy, 10 + hsh(k + 2.2) * 9, 5.5, 0, 0, 7); } ctx.fill();
+        ctx.fillStyle = '#a98552'; ctx.beginPath(); for (let k = 0; k < 3; k++) { ctx.moveTo(ex, GY); ctx.ellipse(ex + dir * (22 + hsh(k + 9.4) * 22), GY - 24 + k * 14, 5, 2.2, 0, 0, 7); } ctx.fill(); } } }
   if (xon) {
     // the crossing: asphalt through the sidewalk, zebra bars Brian walks over, and the street sign on the corner
     const sl = y => -(y - xy1) * 14 / 48, hw = XW / 2, yb = GY + 23;
@@ -1259,7 +1275,8 @@ function drawWorld(g) {
   }
   if (wd) { // Thomas (v2.0.9): in the park, trees pass by in front (faster than the trail, a little see-through so play stays readable)
     const f = 1.7, SP = 760, a = Math.max(-260, LB(WS[0], f) + 80), b = Math.min(W + 260, LB(WS[1], f) - 80), o = d * f;
-    ctx.save(); ctx.globalAlpha = .84; ctx.lineWidth = 3; ctx.strokeStyle = OL;
+    g.fgA = (g.fgA ?? .84) + ((g.boss ? .38 : .84) - (g.fgA ?? .84)) * .06; // fainter during the raccoon fight so the flying trash is never hidden
+    ctx.save(); ctx.globalAlpha = g.fgA; ctx.lineWidth = 3; ctx.strokeStyle = OL;
     for (let i = Math.ceil((a + o + 130) / SP); i * SP - o - 130 <= b; i++) { const x = i * SP - o + hsh(i + .9) * 260 - 130; if (x < a || x > b) continue;
       P('#5b3a1e', () => RR(x - 22, -40, 44, H + 80, 6));
       ctx.save(); ctx.strokeStyle = '#3f2814'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let k = 0; k < 6; k++) { const yy = 10 + k * 72 + hsh(i + k) * 20; ctx.moveTo(x - 12 + (k % 3) * 9, yy); ctx.lineTo(x - 9 + (k % 3) * 9, yy + 34); } ctx.stroke(); ctx.restore();
@@ -1551,7 +1568,7 @@ function bossTick(g, rdt) {
     banner('Giant raccoon!', 'It won\'t share the trail · jump the trash it throws', '#d6dbe0', 2.4); critter('growl'); bark(2);
     return;
   }
-  const bs = g.boss, home = W - 300; bs.t += rdt; bs.hop = Math.max(0, bs.hop - rdt);
+  const bs = g.boss, home = Math.max(W - 300, Math.min(W - 84, posT(g) + 354)); bs.t += rdt; // on narrow screens (iPad, Duo) W - 300 put the raccoon right on top of Tugg bs.hop = Math.max(0, bs.hop - rdt);
   if (bs.phase === 'in') { bs.x += (home - bs.x) * Math.min(1, rdt * 2.4); if (bs.t > 1.8) { bs.phase = 'fight'; bs.t = 0; } }
   else if (bs.phase === 'fight') {
     bs.x += (home + Math.sin(bs.t * 1.3) * 14 - bs.x) * Math.min(1, rdt * 4);
@@ -1826,7 +1843,7 @@ function evUpdate(g, dt, dx, rdt) {
   const ev = g.ev; ev.t += rdt;
   if (ev.k === 'mail') {
     const out = ev.t > ev.dur - 1.6;
-    ev.x += out ? 320 * dt : (W - 170 - ev.x) * Math.min(1, dt * 2);
+    ev.x += out ? 320 * dt : (Math.min(W - 170, kidSpot(g) + 40) - ev.x) * Math.min(1, dt * 2); // stands left of the Jump button so he is never hidden behind it
     if (!out && (ev.throwT -= dt) <= 0) { g.obs.push({ k: 'bag', t: 'tug', x: ev.x - 10, vx: -70, y: GY, hit: false, passed: false, ...SIZES.bag }); ev.throwT = R(1.1, 1.7); if (Math.random() < .5) bark(1); }
     if (ev.t > ev.dur) endEvent(g);
   } else if (ev.k === 'sprinkler') {
@@ -1906,7 +1923,7 @@ function parkUpdate(g, ev, dt, rdt) {
     const myLane = Math.round(ev.ly);
     if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 'b' ? 44 : 52)) {
       w.hit = true;
-      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; addTreats(g, 1); earn(g); g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
+      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; addTreats(g, 1); earn(g); g.got.bone = (g.got.bone || 0) + 1; mprog('bone'); sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
       else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { g.park = null; jumpLabel(); gameOver(g); return; } }
     }
     if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
@@ -2483,7 +2500,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.3';
+const VERSION = '2.1.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2830,7 +2847,9 @@ function localBoard() {
 }
 function saveLocal(sc) {
   if (sc <= 0) return;
-  const a = localBoard(); lastLocalAt = Date.now();
+  let a = []; try { a = JSON.parse(store.get('local', '[]')); } catch (e) {} if (!Array.isArray(a)) a = [];
+  if (!a.length) a = localBoard().filter(r => r.score !== sc); // the stand-in row made from an older best score, never this same walk twice
+  a = a.filter(r => r && typeof r.score === 'number'); lastLocalAt = Date.now();
   a.push({ name: (store.get('name', '') || 'Brian').slice(0, 16), score: sc, at: lastLocalAt });
   a.sort((x, y) => y.score - x.score);
   store.set('local', JSON.stringify(a.slice(0, 10)));
