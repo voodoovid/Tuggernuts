@@ -2196,7 +2196,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.8';
+const VERSION = '1.9.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2223,7 +2223,9 @@ function musicTick() {
   if (!G || (rateT = (rateT + 1) % 6)) return;
   const wk = G.wacky > 0, slow = wk && G.fx.includes('slow');
   const joy = G.joy > 0 && !G.demo; // bacon joy: the tune speeds up and rises in pitch for a moment
-  const r = (G.smoke > 0 ? .85 : slow ? .75 : wk ? 1 + Math.sin(G.t * 2) * .06 : 1) * (joy ? 1.3 : 1);
+  // Thomas (v1.9.9): squirrel chases speed the tune up about 12% (same pitch), easing in and out
+  G.chMus = (G.chMus || 0) + ((G.chase > 0 && !G.demo ? 1 : 0) - (G.chMus || 0)) * .25; if (G.chMus < .03 && !(G.chase > 0)) G.chMus = 0;
+  const r = (G.smoke > 0 ? .85 : slow ? .75 : wk ? 1 + Math.sin(G.t * 2) * .06 : 1) * (joy ? 1.3 : 1) * (1 + .12 * G.chMus);
   const pp = !(wk || G.smoke > 0 || joy);
   if (mus.preservesPitch !== pp) { mus.preservesPitch = pp; mus.webkitPreservesPitch = pp; }
   if (Math.abs(mus.playbackRate - r) > .01) mus.playbackRate = r;
