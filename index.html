@@ -299,13 +299,13 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>How to play</h1>
     <div class="how">
       <div><b>Jump</b>Tap almost anywhere (or the Jump button, Space, ↑). Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
-      <div><b>Streak</b>Land on walls in a row without getting hit: 6 makes Tugg glow and doubles every point, 12 triples them. One hit resets it.</div>
+      <div><b>Streak</b>Land on walls in a row without getting hit: 6 makes Tugg glow and doubles every point, 12 triples them (4 and 10 in the party hat). One hit resets it.</div>
       <div><b>Tennis ball</b>Zoomies for 8 sec: super jumps, double points, steaks and golden bones up in the sky.</div>
       <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird and points double.</div>
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. Jump the trash it throws until its bar runs out: +1000.</div>
-      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (stack up to 3) stop mud and water slowing him for 30 sec. The Lost Yellow Raincoat is weatherproof: no effect from rain, half the snow, and mud and sprinklers only slow him a little.</div>
+      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
       <div><b>Missions &amp; badges</b>3 new missions every day pay bonus treats (menu or Pause). Badges are for good: see them in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -1325,7 +1325,7 @@ function drawHUD(g) {
     if (g.park) hy += 58;
     T('ZOOMIES! Super jumps · points ×2', cx, hy, 20, '#d8f03a', 'center', HUDW);
     ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(cx - 80, hy + 16, 160, 10, 5));
-    ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / 8), 6);
+    ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / (wears("rainbow") ? 16 : 8)), 6);
     hy += 46;
   }
   if (g.place && !g.park) { const pl = g.place, a = Math.min(1, pl.t * 2, (3 - pl.t) * 5);
@@ -1650,7 +1650,13 @@ const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
 // Thomas (v2.0.3): combo meter. Every new wall Tugg lands on without getting hurt adds to his streak; 6 walls = x2 points, 12 = x3 (Thomas: 8 was too tough). A hit resets it
-const STK = [6, 12], stkLvl = g => (g.streak || 0) >= STK[1] ? 2 : (g.streak || 0) >= STK[0] ? 1 : 0;
+// Thomas (v2.1.3): perks for the pricey items while Tugg wears them
+const PERK = { raincoat: '☔ Weatherproof', crown: '👑 Treats ×1.5', rainbow: '🌈 Zoomies ×2', gold: '🛡 1 free hit a walk', party: '🎉 Streak from 4' };
+const wears = id => LOOK.hat === id || LOOK.collar === id;
+let STK = [6, 12]; const stkSet = () => { STK = LOOK.hat === 'party' ? [4, 10] : [6, 12]; };
+const stkLvl = g => { stkSet(); return (g.streak || 0) >= STK[1] ? 2 : (g.streak || 0) >= STK[0] ? 1 : 0; };
+// treats with the crown on: worth 1.5x (the half treats add up)
+function addTreats(g, v) { if (wears('crown')) { g.tHalf = (g.tHalf || 0) + v * .5; const x = Math.floor(g.tHalf); g.tHalf -= x; v += x; } g.treats += v; return v; }
 const mult = g => (g.wacky > 0 ? 2 : 1) * (g.chase > 0 ? 2 : 1) * (g.zoom > 0 ? 2 : 1) * (1 + stkLvl(g));
 function pop(x, y, text, c, size) { G.pops.push({ x, y, text, c, size, life: 1.2 }); }
 function banner(text, sub, c, t) { G.banner = { text, sub, c, t: t || 1.8, max: t || 1.8 }; }
@@ -1753,6 +1759,8 @@ function mudSplat(g) {
 }
 function hurt(g, o) {
   if (o.k === 'mud') { mudSplat(g); return; }
+  if (wears('gold') && !g.freeHit && !g.demo) { // gold collar: the first hit of the walk is free
+    g.freeHit = true; g.inv = 1.7; g.shake = .25; sfx('wall'); pop(posT(g) + 90, g.d.y - 170, '🛡 Gold collar saved you!', '#ffd23f', 22); sparks(posT(g) + 90, g.d.y - 60, 18, '#ffd23f'); return; }
   if (g.ev) g.ev.hit = true;
   g.lives--; g.inv = 1.7; g.shake = .4;
   const tx = posT(g);
@@ -1898,7 +1906,7 @@ function parkUpdate(g, ev, dt, rdt) {
     const myLane = Math.round(ev.ly);
     if (!w.hit && w.lane === myLane && Math.abs(w.x - PK.tx) < (w.k === 'b' ? 44 : 52)) {
       w.hit = true;
-      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; g.treats++; earn(g); g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
+      if (w.k === 'b') { const p = 20 * mult(g); g.score += p; addTreats(g, 1); earn(g); g.got.bone = (g.got.bone || 0) + 1; sfx('treat'); pop(PK.tx + 20, PK.lane[w.lane] - 40, '+' + p, '#fff', 18); sparks(PK.tx + 20, PK.lane[w.lane], 5, '#fff8e7'); if (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
       else if (g.inv <= 0) { ev.hit = true; g.lives--; g.inv = 1.4; g.shake = .4; pop(PK.tx, PK.lane[w.lane] - 60, pick(['Leash tangle!', 'Butt-sniff pileup!', 'Sorry! Sorry!']), '#ffd23f', 22); bark(3); sfx('hit'); if (g.lives <= 0) { g.park = null; jumpLabel(); gameOver(g); return; } }
     }
     if (w.k === 'w' && !w.passed && !w.hit && w.x < PK.tx - 60) { w.passed = true; g.score += 15 * mult(g); }
@@ -2226,11 +2234,11 @@ function update(dt) {
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
       if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0 && !g.park) { it.got = true; mprog('plant'); startSmoke(g); } continue; }
-      if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = 8; banner('ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
+      if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = wears('rainbow') ? 16 : 8; banner(wears('rainbow') ? '🌈 ZOOMIES ×2!' : 'ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
       const pts = (it.k === 'gold' ? 150 : it.k === 'steak' ? 60 : it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
-      const val = TREATVAL[it.k] || 1; g.score += pts; g.treats += val; earn(g); g.got[it.k] = (g.got[it.k] || 0) + 1; mprog(it.k); sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
+      const val = TREATVAL[it.k] || 1; g.score += pts; addTreats(g, val); earn(g); g.got[it.k] = (g.got[it.k] || 0) + 1; mprog(it.k); sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
       if (it.hi || it.k === 'bacon' || it.k === 'steak') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
       if (it.k === 'bacon') { // Thomas: bacon joy. Colours explode and the music lifts for a moment
         if (!(g.joy > 0)) { pop(W / 2, H * .44, 'BACON!!!', '#ff9aa8', 34); sfx('life'); bark(1); }
@@ -2475,7 +2483,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.2';
+const VERSION = '2.1.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2567,7 +2575,7 @@ function renderCloset(note) {
       }
       else top.textContent = HATICON[it.id];
       const nm = document.createElement('span'); nm.textContent = it.name;
-      if (it.id === 'raincoat') { const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = '☔ Weatherproof'; nm.append(document.createElement('br'), pk); }
+      if (PERK[it.id]) { const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERK[it.id]; nm.append(document.createElement('br'), pk); }
       const st = document.createElement('small'); st.textContent = on ? '✓ Wearing' : have ? 'Tap to wear' : afford ? 'Buy · 🦴 ' + it.cost : '🦴 ' + it.cost + ' · need ' + (it.cost - bank);
       b.append(top, nm, st);
       b.addEventListener('click', () => {
