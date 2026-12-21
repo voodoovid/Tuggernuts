@@ -305,7 +305,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. Jump the trash it throws until its bar runs out: +1000.</div>
-      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (stack up to 3) stop mud and water slowing him for 30 sec. The Lost Yellow Raincoat is weatherproof: no slowing in rain, mud or sprinklers, half the snow.</div>
+      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (stack up to 3) stop mud and water slowing him for 30 sec. The Lost Yellow Raincoat is weatherproof: no effect from rain, half the snow, and mud and sprinklers only slow him a little.</div>
       <div><b>Missions &amp; badges</b>3 new missions every day pay bonus treats (menu or Pause). Badges are for good: see them in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -1385,7 +1385,7 @@ function usePaws(g) {
   return true;
 }
 // first mud or water with a cleaner in the bag: use one, 30 sec of clean paws from now
-// Thomas (v2.1.1): the Lost Yellow Raincoat is weatherproof: rain, mud and sprinklers don't slow Tugg, snow counts half
+// Thomas (v2.1.1/2.1.2): the Lost Yellow Raincoat is weatherproof: rain has no effect, snow counts half, mud and sprinklers a third
 const coat = () => LOOK.hat === 'raincoat';
 function pawTrigger(g) {
   if (coat()) return; // the coat already keeps him dry, so the paw cleaner stays in the bag
@@ -1718,7 +1718,7 @@ function act(a) {
 }
 function doJump(g, who, ai) {
   if (who === 'brian') { const b = g.b; if (b.ground) { b.vy = -720; b.ground = false; if (!ai) sfx('jump'); } }
-  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) && !coat() ? .88 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
+  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? (coat() ? .96 : .88) : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
   if (ROT || LOCKED) return;
@@ -1737,7 +1737,7 @@ hold($('bJump'), () => act('jump'));
 /* ---------- update ---------- */
 function mudSplat(g) {
   pawTrigger(g);
-  g.mud = coat() ? 1.4 : 2.8; g.splats = []; if (coat()) pop(W / 2, H * .36, '☔ Raincoat! Mud doesn\'t slow Tugg', '#ffd23f', 22);
+  g.mud = coat() ? 1.4 : 2.8; g.splats = []; if (coat()) pop(W / 2, H * .36, '☔ Raincoat! Mud barely slows Tugg', '#ffd23f', 22);
   for (let i = 0; i < 8; i++) {
     const r = R(30, 66), sp = { x: R(50, W - 50), y: R(40, H - 80), r, lobes: [], drops: [], drips: [] };
     const n = 6 + (Math.random() * 4 | 0);
@@ -2085,8 +2085,8 @@ function update(dt) {
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   if (g.joy > 0) g.joy = Math.max(0, g.joy - rdt);
   weatherTick(g, rdt); bossTick(g, rdt);
-  const grip = g.paws > 0 || coat();
-  let spd = g.speed * wxMul(g, 'sp') * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? .7 : 1) * (g.mud > 1.8 && !grip ? .8 : 1);
+  const grip = g.paws > 0, ck = coat() ? 1 / 3 : 1; // Thomas (v2.1.2): with the raincoat mud and sprinklers still slow him a little (a third)
+  let spd = g.speed * wxMul(g, 'sp') * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? 1 - .3 * ck : 1) * (g.mud > 1.8 && !grip ? 1 - .2 * ck : 1);
   if (g.smoke > 0) {
     g.smoke -= rdt; spd = 0;
     if (Math.random() < rdt * 14) g.parts.push({ k: 'smoke', x: BX + 54 + R(-4, 4), y: g.b.y - 86, vx: R(10, 50), vy: R(-50, -25), life: 1.6, max: 1.6, r: R(6, 11) });
@@ -2475,7 +2475,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.1';
+const VERSION = '2.1.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
