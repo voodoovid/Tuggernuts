@@ -72,6 +72,10 @@ body.touch.playing #tbtns{display:flex}
 @media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
 body:not(.playing) #corner{display:none}
 /* landscape only (Thomas): in portrait everything freezes behind this screen until the phone is turned */
+.resetRow{align-items:center;justify-content:center;gap:10px}
+.resetRow .small{margin:0;text-align:left;flex:1 1 180px}
+#sReset{white-space:nowrap}
+#sReset.sure{background:#e0262b;color:#fff}
 #rotOv{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#2a2340;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;touch-action:none}
 #rotOv[hidden]{display:none}
 .rotIn{max-width:100%}
@@ -237,6 +241,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="small">Game by Thomas, made with Claude.</p>
     <p class="small" id="credits"></p>
     <p class="small">Version <span class="ver"></span></p>
+    <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases treats, closet, best run and settings on this device.</span></div>
     <button id="sBack" class="big">Back</button>
   </div>
 </div>
@@ -282,7 +287,7 @@ const R = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
 const store = {
   get(k, d) { try { const v = localStorage.getItem('tug.' + k); return v == null ? d : v; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('tug.' + k, v); } catch (e) {} }
+  set(k, v) { if (store.off) return; try { localStorage.setItem('tug.' + k, v); } catch (e) {} }
 };
 
 function resize() {
@@ -1795,7 +1800,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1839,6 +1844,17 @@ $('sMute').addEventListener('click', () => { unlock(); toggleMute(); sMuteLabel(
 $('bMute').addEventListener('click', sMuteLabel);
 $('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('settings'); });
 $('sBack').addEventListener('click', () => show('menu'));
+// Reset (Thomas): first tap arms the button, second tap within 5 sec wipes this device's save and reloads.
+// The player's name and the shared leaderboard are kept.
+{ let tm = 0; const b = $('sReset'), note = $('resetNote'), txt = note.textContent;
+  const disarm = () => { clearTimeout(tm); b.classList.remove('sure'); b.textContent = '🗑 Reset game'; note.textContent = txt; };
+  b.addEventListener('click', () => {
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to erase'; note.textContent = 'Are you sure? This cannot be undone.'; tm = setTimeout(disarm, 5000); return; }
+    clearTimeout(tm); store.off = true; SAVED = null;
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('tug.') && k !== 'tug.name') localStorage.removeItem(k); } catch (e) {}
+    location.reload();
+  });
+  $('sBack').addEventListener('click', disarm); }
 $('xmasEd').hidden = !XMAS;
 { let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
   if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
