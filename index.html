@@ -88,22 +88,30 @@ claude-share{display:inline-block;margin-top:10px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
 .stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
 .stats .tot{background:#ffd23f}
-/* title screen (Thomas): title floats over the walk, controls in a small corner card */
+/* title screen (Thomas): logo floats centred over the walk; a small card sits clear of Brian and Tug.
+   Positions are set by menuZone()/menuPlace() so everything stays inset and balanced on every screen. */
 .menuOv{display:block;background:none;padding:0;pointer-events:none}
-.menuOv>*{pointer-events:auto}
-.titleFloat{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 16px}
-.titleFloat h1{font-size:clamp(46px,11vw,84px)}
-.titleFloat .tag{color:#fff;font-size:clamp(16px,2.6vw,22px);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);margin-top:4px}
-.mini{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:min(330px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:12px 14px 10px}
-.mini label{margin:0 0 4px;font-size:14px}
+.titleFloat{position:absolute;left:0;right:0;top:20px;text-align:center;pointer-events:none;padding:8px 16px 0}
+.titleFloat h1{display:inline-block;pointer-events:auto;font-size:clamp(40px,min(13.5vw,15vh),132px);line-height:1;letter-spacing:1px;-webkit-text-stroke:.05em var(--ink);text-shadow:.045em .07em 0 var(--ink),.045em .1em 0 var(--ink);transform:rotate(-2.5deg);animation:logoBob 3.2s ease-in-out infinite}
+@keyframes logoBob{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(-1.5deg) translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.titleFloat h1{animation:none}}
+.titleFloat .tag{color:#fff;font-size:clamp(15px,min(3.6vw,3.4vh),26px);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);margin:.35em 0 0}
+.titleFloat .xmasEd{margin-top:.3em}
+.mini{position:absolute;left:0;top:0;width:330px;max-width:calc(100% - 24px);padding:12px 14px;pointer-events:auto}
+.nameRow{display:flex;align-items:center;gap:8px}
+.nameRow label{margin:0;font-size:15px;white-space:nowrap}
+.nameRow input{flex:1;min-width:0;padding:7px 10px}
 .mini .big{margin-top:8px;font-size:22px;padding:6px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mgrid button{padding:6px 8px;font-size:15px;min-height:40px}
-.mini .foot{margin:8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mini claude-share{margin:0}
-@media (min-aspect-ratio:1/1){.titleFloat{text-align:left;right:auto;max-width:calc(100% - 370px);left:max(18px,env(safe-area-inset-left))}}
-@media (max-aspect-ratio:1/1){.mini{left:0;right:0;margin:0 auto}}
-@media (max-height:420px){.titleFloat h1{font-size:44px}.titleFloat .tag{font-size:15px}.mini{padding:8px 12px}.mini .big{font-size:19px;padding:4px;margin-top:6px}.mgrid button{min-height:34px;padding:4px 6px;font-size:14px}.mgrid{gap:6px}.mini .foot{margin-top:4px}}
+.mini.narrow{padding:10px}.mini.narrow .mgrid{gap:6px}.mini.narrow .mgrid button{font-size:13px;padding:4px 2px;white-space:nowrap}.mini.narrow .nameRow label{font-size:14px}
+.mini claude-share{display:block;margin:8px 0 0;text-align:center}
+.mini claude-share:not(:defined),.mini claude-share:empty{display:none}
+.menuFoot{position:absolute;margin:0;right:16px;bottom:8px;pointer-events:none;color:#fff;font-size:12px;font-weight:800;opacity:.85;text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink)}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#c{transition:transform .28s ease}
+@media (max-height:420px){.mini{padding:8px 12px}.nameRow input{padding:5px 10px}.mini .big{font-size:19px;padding:4px;margin-top:6px}.mgrid button{min-height:34px;padding:4px 6px;font-size:14px}.mgrid{gap:6px}}
+@media (min-width:700px) and (min-height:700px){.mini{width:390px;padding:16px 18px}.nameRow label{font-size:17px}.nameRow input{font-size:19px;padding:9px 12px}.mini .big{font-size:27px;padding:9px;margin-top:10px}.mgrid{gap:10px}.mgrid button{font-size:17px;min-height:48px}.menuFoot{font-size:14px}}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
 .quad{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -152,14 +160,15 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
   </div>
   <div class="card mini">
-    <label for="nick">Your name</label>
-    <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
+    <div class="nameRow"><label for="nick">Your name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian"></div>
     <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
     <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
-    <p class="small foot"><claude-share></claude-share><span>Version <span class="ver"></span></span></p>
+    <claude-share></claude-share>
   </div>
+  <p class="menuFoot">Version <span class="ver"></span></p>
 </div>
+<div id="safe"></div>
 
 <div id="boardOv" class="ov" hidden>
   <div class="card">
@@ -1766,7 +1775,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.8';
+const VERSION = '1.5.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1992,21 +2001,70 @@ addEventListener('freeze', hushAll);
 addEventListener('pageshow', wakeAudio);
 
 /* ---------- no-scroll fit (Thomas: no screen should scroll) ---------- */
-function fitAll() {
-  document.querySelectorAll('.ov:not([hidden]) .card').forEach(card => {
-    const kids = [...card.children]; kids.forEach(k => k.style.zoom = '');
-    card.querySelectorAll('.board li').forEach(li => li.hidden = false);
-    const over = () => card.scrollHeight > card.clientHeight + 1;
-    const rows = [...card.querySelectorAll('.board li:not(.note)')];
-    while (over() && rows.length > 3) {
-      const keep = rows.filter(li => !li.hidden);
-      if (keep.length <= 3) break;
-      const me = keep.findIndex(li => li.classList.contains('me'));
-      (me === keep.length - 1 ? keep[keep.length - 2] : keep[keep.length - 1]).hidden = true;
-    }
-    for (let z = 1, i = 0; over() && i < 14; i++) { z *= .94; kids.forEach(k => k.style.zoom = z); }
-  });
+function fitCard(card) {
+  const kids = [...card.children]; kids.forEach(k => k.style.zoom = '');
+  card.querySelectorAll('.board li').forEach(li => li.hidden = false);
+  const over = () => card.scrollHeight > card.clientHeight + 1;
+  const rows = [...card.querySelectorAll('.board li:not(.note)')];
+  while (over() && rows.length > 3) {
+    const keep = rows.filter(li => !li.hidden);
+    if (keep.length <= 3) break;
+    const me = keep.findIndex(li => li.classList.contains('me'));
+    (me === keep.length - 1 ? keep[keep.length - 2] : keep[keep.length - 1]).hidden = true;
+  }
+  for (let z = 1, i = 0; over() && i < 14; i++) { z *= .94; kids.forEach(k => k.style.zoom = z); }
 }
+/* Title screen layout. Landscape: logo centred in the sky, card centred in the free space to the right of
+   Tug. Portrait: the scene slides so the logo sits above it and the card below, each centred in its band. */
+let MZ = null;
+function menuZone() {
+  const menu = $('menu');
+  if (menu.hidden) { MZ = null; cv.style.transform = ''; return; }
+  const vw = innerWidth, vh = innerHeight, ch = H * S, cw = W * S, cl = (vw - cw) / 2;
+  const sf = getComputedStyle($('safe')), st = parseFloat(sf.paddingTop) || 0, sr = parseFloat(sf.paddingRight) || 0, sb = parseFloat(sf.paddingBottom) || 0, sl = parseFloat(sf.paddingLeft) || 0;
+  const tf = menu.querySelector('.titleFloat'), card = menu.querySelector('.mini'), foot = menu.querySelector('.menuFoot');
+  tf.style.zoom = ''; card.style.width = ''; card.style.maxHeight = 'none'; [...card.children].forEach(k => k.style.zoom = '');
+  let th = tf.offsetHeight; const kh = card.offsetHeight, kw = card.offsetWidth, fh = foot.offsetHeight + 6;
+  if (vw >= vh) {
+    const top = Math.max(st + 8, Math.min(44, vh * .05));
+    tf.style.top = top + 'px'; cv.style.transform = '';
+    const edge = Math.max(16, Math.min(48, vw * .035));
+    const x0 = Math.max(cl + 404 * S, sl + edge), x1 = vw - Math.max(sr, 0) - edge;
+    const w = Math.max(Math.min(kw, x1 - x0), Math.min(kw, 260));
+    const y0 = top + th + 10, y1 = vh - sb - fh - 6;
+    MZ = { x0: x1 - Math.max(w, x1 - x0), x1, y0, y1, w };
+    foot.style.right = Math.max(sr + 8, edge) + 'px'; foot.style.left = 'auto'; foot.style.textAlign = 'right';
+  } else {
+    const g0 = 14, U = vh - st - sb - fh;
+    let gap = (U - th - ch - kh) / 4, maxK = kh, tTop, cTop, kTop;
+    if (gap >= g0) { tTop = st + gap; cTop = tTop + th + gap; kTop = cTop + ch + gap; }
+    else {
+      // not enough room to stack: the logo sits in the scene's sky instead, the card stays below the scene
+      if (th > ch * .36) { tf.style.zoom = Math.max(.55, ch * .36 / th); th = tf.offsetHeight; }
+      gap = Math.max(g0, (U - ch - kh) / 3); cTop = st + gap; tTop = cTop + Math.max(8, ch * .03); kTop = cTop + ch + gap;
+      maxK = Math.min(kh, vh - sb - fh - g0 - kTop);
+    }
+    tf.style.top = tTop + 'px';
+    cv.style.transform = 'translateY(' + Math.round(cTop - (vh - ch) / 2) + 'px)';
+    MZ = { x0: 12, x1: vw - 12, y0: kTop, y1: kTop + maxK, w: Math.min(kw, vw - 24) };
+    foot.style.left = '0'; foot.style.right = '0'; foot.style.textAlign = 'center';
+  }
+  foot.style.bottom = Math.max(6, sb + 2) + 'px';
+  card.classList.toggle('narrow', MZ.w < 300);
+  card.style.width = MZ.w + 'px'; card.style.maxHeight = Math.max(120, MZ.y1 - MZ.y0) + 'px';
+}
+function menuPlace() {
+  if (!MZ) return;
+  const card = $('menu').querySelector('.mini'), kh = card.offsetHeight, kw = card.offsetWidth;
+  card.style.left = Math.round(MZ.x0 + Math.max(0, (MZ.x1 - MZ.x0 - kw) / 2)) + 'px';
+  card.style.top = Math.round(MZ.y0 + Math.max(0, (MZ.y1 - MZ.y0 - kh) / 2)) + 'px';
+}
+function fitAll() {
+  menuZone();
+  document.querySelectorAll('.ov:not([hidden]) .card').forEach(fitCard);
+  menuPlace();
+}
+cv.addEventListener('transitionend', () => hudLayout());
 addEventListener('resize', () => requestAnimationFrame(fitAll));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => requestAnimationFrame(fitAll));
 if (document.fonts) document.fonts.ready.then(fitAll);
