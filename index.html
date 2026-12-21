@@ -358,12 +358,12 @@ const HDAY = (() => {
 const XMAS = !!HDAY;
 /* ---------- Tugg's closet: collars and hats bought with banked treats ---------- */
 const COLLARS = [
-  { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 40, c: '#3a7bff' },
-  { id: 'green', name: 'Green', cost: 60, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 120, c: '#2a2a33' },
-  { id: 'gold', name: 'Gold', cost: 250, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 500, c: 'rainbow' }];
+  { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 50, c: '#3a7bff' },
+  { id: 'green', name: 'Green', cost: 120, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 300, c: '#2a2a33' },
+  { id: 'gold', name: 'Gold', cost: 750, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow' }];
 const HATS = [
-  { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 80 }, { id: 'bandana', name: 'Bandana', cost: 150 },
-  { id: 'party', name: 'Party hat', cost: 200 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 300 }, { id: 'crown', name: 'Crown', cost: 400 }];
+  { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 100 }, { id: 'bandana', name: 'Bandana', cost: 250 },
+  { id: 'party', name: 'Party hat', cost: 500 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 1000 }, { id: 'crown', name: 'Crown', cost: 2500 }];
 const RAIN = '#ffd21f', RAIND = '#d9a400';
 // Thomas: the Lost Yellow Raincoat, hood + coat (worn in the hat slot)
 function tugCoat(up) {
@@ -1853,7 +1853,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.7.4';
+const VERSION = '1.7.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
