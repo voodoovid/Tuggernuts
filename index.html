@@ -117,18 +117,17 @@ claude-share{display:inline-block;margin-top:10px}
 .shop button.on{background:#ffd23f}
 .shop button.locked{background:#fff;color:#777}
 .shop button.own{background:#cfe3ff}
-/* raincoat tile (Thomas): white until bought, ringed by blinking marquee bulbs with stars popping out; yellow once owned */
+/* raincoat tile (Thomas): white until bought, bright sparkly stars bursting out of it (no marquee); yellow once owned */
 .shop button.rain{position:relative;z-index:1;font-size:15px;overflow:visible}
 .shop button.rain.locked,.shop button.rain.buy{background:#fff;color:var(--ink)}
 .shop button.rain.own{background:#ffd21f}
 .shop button.rain.on{background:linear-gradient(#ffe45c,#ffc21f)}
 .shop button.rain small{opacity:1;font-weight:800}
-.shop button.rain:before,.shop button.rain:after{content:"";position:absolute;inset:-11px;border-radius:22px;border:8px dotted #ffd21f;pointer-events:none;animation:marq .7s steps(1) infinite}
-.shop button.rain:after{border-color:#ff5c8a;transform:rotate(.001deg);animation-delay:-.35s}
-@keyframes marq{0%{opacity:1;filter:drop-shadow(0 0 4px #ffe45c)}50%{opacity:0;filter:none}}
-.rstar{position:absolute;font-size:22px;line-height:1;color:#ffd21f;-webkit-text-stroke:1px var(--ink);pointer-events:none;animation:rstar 1.8s ease-out infinite;opacity:0}
-@keyframes rstar{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(140deg)}}
-@media (prefers-reduced-motion:reduce){.shop button.rain:before,.shop button.rain:after,.rstar{animation:none}.shop button.rain:after{display:none}.rstar{opacity:1}}
+.rstar{position:absolute;font-size:24px;line-height:1;color:#fff34d;-webkit-text-stroke:1px #c47a00;text-shadow:0 0 6px #fff,0 0 12px #ffe45c,0 0 20px #ffb300;pointer-events:none;animation:rstar 1.5s ease-out infinite;opacity:0;z-index:2}
+.rstar.sp{font-size:15px;color:#fff;-webkit-text-stroke:0;text-shadow:0 0 5px #fff,0 0 10px #fff34d,0 0 16px #ffd21f;animation-name:rspark;animation-duration:.9s;animation-timing-function:ease-in-out}
+@keyframes rstar{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}12%{opacity:1}45%{opacity:1;filter:brightness(1.6)}60%{filter:brightness(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.35) rotate(160deg)}}
+@keyframes rspark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.rstar{animation:none;opacity:1}}
 .rainIc{display:block;width:76px;height:54px;box-shadow:none;border-radius:0;margin:0 auto}
 .shop button.on small{opacity:1}
 .sw{display:inline-block;width:26px;height:10px;border:2px solid var(--ink);border-radius:5px}
@@ -440,6 +439,14 @@ const P1 = 2700, P2 = 2100, P3 = 3200;
   x = 40; while (x < P2 - 140) { trees.push({ x, s: .8 + r() * .5 }); x += 200 + r() * 280; }
   x = 0; while (x < P3 - 200) { clouds.push({ x, y: 40 + r() * 90, s: .7 + r() * .7 }); x += 300 + r() * 380; }
 }
+
+/* ---------- cross-streets (Thomas): names go in order, then back, then in order again ---------- */
+const STREETS = ['Wallace St.', 'Crown St.', 'Camosun St.', 'Courtney St.', 'Discovery St.'], XS = 3600, XS0 = 2100, XW = 190;
+function xsName(k) { const n = STREETS.length, i = k % (2 * n - 2); return STREETS[i < n ? i : 2 * n - 2 - i]; }
+// the crossing nearest the screen: k = which one, x = screen x of its centre at sidewalk level
+function xStreet(d) { const k = Math.max(0, Math.round((d + W / 2 - XS0) / XS)); return { k, x: k * XS + XS0 - d }; }
+// true when a stretch of the walk (world x) would sit in a crossing
+function xsBlocked(a, b) { for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - XW / 2 - 30 < b; k++) if (k * XS + XS0 + XW / 2 + 30 > a) return true; return false; }
 
 /* ---------- drawing helpers ---------- */
 function E(x, y, rx, ry, rot) { ctx.moveTo(x + rx * Math.cos(rot || 0), y + rx * Math.sin(rot || 0)); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
@@ -924,11 +931,20 @@ function drawWorld(g) {
   }
   ctx.fillStyle = '#5cc93a'; ctx.fillRect(-60, HZ, W + 120, GY - 34 - HZ);
   ctx.beginPath(); ctx.moveTo(-60, HZ); ctx.lineTo(W + 60, HZ); ctx.stroke();
+  // cross-street running away between the houses
+  const xs = xStreet(d), xb = xs.x, xon = xb > -XW - 160 && xb < W + XW + 160, xt = W / 2 + (xb - W / 2) * .8, xy1 = GY - 34;
+  const xsFade = x => { if (!xon) return 1; const c = xt + (xb - xt) * .65, hw = XW * .45; return Math.max(0, Math.min(1, (Math.abs(x - c) - hw - 8) / 36)); };
+  if (xon) {
+    P('#6f727d', () => { ctx.moveTo(xt - XW * .36, HZ); ctx.lineTo(xt + XW * .36, HZ); ctx.lineTo(xb + XW / 2, xy1); ctx.lineTo(xb - XW / 2, xy1); ctx.closePath(); });
+    ctx.save(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(xt, HZ + 3); ctx.lineTo(xb, xy1); ctx.stroke(); ctx.restore();
+  }
   for (const tr of trees) {
     const x = ((tr.x - d * .55) % P2 + P2) % P2 - 160; if (x > W + 80) continue;
-    const s = tr.s, by = HZ + 26;
+    const s = tr.s, by = HZ + 26, fa = xsFade(x); if (fa <= 0) continue;
+    ctx.globalAlpha = fa;
     P('#8a5a30', () => RR(x - 8 * s, by - 70 * s, 16 * s, 70 * s, 4));
     blob('#3fae45', () => { E(x, by - 92 * s, 44 * s, 36 * s); E(x - 30 * s, by - 72 * s, 26 * s, 22 * s); E(x + 30 * s, by - 74 * s, 28 * s, 22 * s); }, 6);
+    ctx.globalAlpha = 1;
   }
   // power poles and sagging wires
   { const PP = 460, off = (d * .7) % PP;
@@ -936,12 +952,13 @@ function drawWorld(g) {
     for (let x = -off - PP; x < W + PP; x += PP) for (const dy of [0, 12]) { ctx.moveTo(x + 22, HZ - 150 + dy); ctx.quadraticCurveTo(x + PP / 2, HZ - 110 + dy, x + PP + 22, HZ - 150 + dy); }
     ctx.stroke(); ctx.restore();
     ctx.lineWidth = 3.5;
-    for (let x = -off - PP; x < W + PP; x += PP) { P('#8a5a30', () => RR(x + 16, HZ - 160, 12, 160 + 26, 3)); P('#8a5a30', () => RR(x - 4, HZ - 152, 52, 8, 2)); }
+    for (let x = -off - PP; x < W + PP; x += PP) { const fa = xsFade(x + 22); if (fa <= 0) continue; ctx.globalAlpha = fa; P('#8a5a30', () => RR(x + 16, HZ - 160, 12, 160 + 26, 3)); P('#8a5a30', () => RR(x - 4, HZ - 152, 52, 8, 2)); ctx.globalAlpha = 1; }
   }
   // white picket fence in sections
   { ctx.lineWidth = 2.5; const fo = d * .85, fy = GY - 36;
     for (let x = -(fo % 18) - 18; x < W + 18; x += 18) {
       const seg = Math.floor((x + fo) / 540) % 3; if (seg === 2) continue;
+      if (xon && Math.abs(x + 5 - xb) < XW / 2 + 12) continue;
       P('#ffffff', () => { ctx.moveTo(x, fy); ctx.lineTo(x, fy - 26); ctx.lineTo(x + 5, fy - 33); ctx.lineTo(x + 10, fy - 26); ctx.lineTo(x + 10, fy); ctx.closePath(); });
     }
   }
@@ -955,6 +972,22 @@ function drawWorld(g) {
   ctx.fillStyle = '#6f727d'; ctx.fillRect(-60, GY + 22, W + 120, H - GY + 60);
   ctx.beginPath(); ctx.moveTo(-60, GY + 14); ctx.lineTo(W + 60, GY + 14); ctx.stroke();
   ctx.fillStyle = '#ffd23f'; for (let x = -(d % 120) - 60; x < W + 60; x += 120) ctx.fillRect(x, GY + 40, 56, 6);
+  if (xon) {
+    // the crossing: asphalt through the sidewalk, zebra bars Brian walks over, and the street sign on the corner
+    const sl = y => -(y - xy1) * 14 / 48, hw = XW / 2, yb = GY + 23;
+    ctx.fillStyle = '#6f727d'; ctx.beginPath(); ctx.moveTo(xb - hw, xy1 - 1); ctx.lineTo(xb + hw, xy1 - 1); ctx.lineTo(xb + hw + sl(yb), yb); ctx.lineTo(xb - hw + sl(yb), yb); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); for (const e of [-hw, hw]) { ctx.moveTo(xb + e, xy1); ctx.lineTo(xb + e + sl(GY + 14), GY + 14); } ctx.stroke();
+    ctx.fillStyle = '#b9b2a6'; for (const e of [-hw, hw]) { ctx.beginPath(); ctx.moveTo(xb + e + sl(GY + 14), GY + 14); ctx.lineTo(xb + e + sl(GY + 22), GY + 22); ctx.lineTo(xb + e + sl(GY + 22) + (e < 0 ? -5 : 5), GY + 22); ctx.lineTo(xb + e + sl(GY + 14) + (e < 0 ? -5 : 5), GY + 14); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = '#f4f4f0'; const y0 = xy1 + 5, y2 = GY + 11;
+    for (let i = 0; i < 6; i++) { const bx = xb - hw + 13 + i * 29.6; ctx.beginPath(); ctx.moveTo(bx + sl(y0), y0); ctx.lineTo(bx + 17 + sl(y0), y0); ctx.lineTo(bx + 17 + sl(y2), y2); ctx.lineTo(bx + sl(y2), y2); ctx.closePath(); ctx.fill(); }
+    const px = xb - hw - 22, pt = xy1 - 152, nm = xsName(xs.k);
+    P('#9aa0ab', () => RR(px - 3, pt, 6, 152, 2));
+    P('#9aa0ab', () => E(px, pt - 1, 5, 5));
+    P('#1f8a4c', () => RR(px - 72, pt + 8, 144, 30, 5));
+    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(px - 68, pt + 12, 136, 22, 3); ctx.stroke();
+    ctx.translate(px, pt + 24); if (MIR) ctx.scale(-1, 1);
+    ctx.font = '17px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(nm, 0, 0, 128); ctx.restore();
+  }
 
   if (g.ev && g.ev.k === 'sprinkler') { ctx.fillStyle = 'rgba(89,180,240,.35)'; ctx.fillRect(g.ev.x, GY - 34, g.ev.w, 48); }
   for (const w of g.walls) drawWall(w);
@@ -1185,6 +1218,7 @@ function spawnObs() {
   if (g.ev && (g.ev.k === 'mail' || g.ev.k === 'sprinkler' || g.ev.k === 'fetch')) { g.spawnT = .5; return; }
   // Thomas: squirrels only show up for a chase, never as plain obstacles
   const k = pick(who === 'tug' ? ['cat', 'dog', 'cat', 'hydrant', 'dog', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
+  if ((k === 'hydrant' || k === 'mud') && xsBlocked(g.dist + W - 20, g.dist + W + 160)) { g.spawnT = .3; return; } // nothing parked in the crosswalk
   const o = { k, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[k] };
   if (k === 'squirrel') o.vx = -90;
   if (k === 'trash') o.vx = -70;
@@ -1204,6 +1238,7 @@ function addWall(x, h, w) {
 }
 function spawnWall() {
   const g = G, r = Math.random(), x0 = W + 60; let x = x0;
+  if (xsBlocked(g.dist + x0 - 40, g.dist + x0 + 700)) { g.wallT = .35; return; } // no walls across a cross-street
   if (r < .3) { const h = pick([42, 65, 90, 115, 140]) + R(-6, 6); const w = R(110, 230); addWall(x, h, w); x += w; }
   else if (r < .62) { const n = 3 + (Math.random() < .45 ? 1 : 0); let h = R(38, 55); for (let i = 0; i < n; i++) { const w = R(90, 130); addWall(x, h, w); x += w + R(55, 95); h += R(24, 34); } }
   else if (r < .85) { for (const h of pick([[50, 105, 60, 125], [95, 45, 120], [60, 140, 70]])) { const w = R(90, 140); addWall(x, h + R(-5, 5), w); x += w + R(55, 100); } }
@@ -1351,7 +1386,9 @@ function kidSpot(g) {
   let x = W - 280;
   const btn = $('bJump'), cr = cv.getBoundingClientRect();
   if (btn && btn.offsetParent && !jumpLeft) { const br = btn.getBoundingClientRect(); if (br.top < cr.bottom && br.left < cr.right) x = Math.min(x, (br.left - cr.left) / S - 50); }
-  return Math.max(posT(g) + 330, x);
+  // Thomas: when Tugg walks Brian, Brian the dog is out in front, so the kid stays clear of him too, near the front of the screen
+  x += Math.max(0, W - 110 - x) * g.sw;
+  return Math.min(W - 45, Math.max(Math.max(posT(g), posB(g)) + 330, x));
 }
 function fetchUpdate(g, ev, dt, rdt) {
   const done = ev.thrown >= 3 && !ev.balls.length, spot = kidSpot(g);
@@ -1903,7 +1940,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.7.8';
+const VERSION = '1.7.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1984,7 +2021,8 @@ function renderCloset(note) {
       if (slot === 'collar') { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
       else if (it.id === 'raincoat') { // Thomas: the raincoat box shows Tugg in the coat, on a yellow stand-out tile
         b.classList.add('rain');
-        for (const [l, t2, dx, dy, dl] of [[8, 10, -22, -24, 0], [88, 6, 24, -26, .45], [92, 70, 26, 20, .9], [4, 74, -24, 22, 1.35], [50, -4, 0, -30, .2]]) { const st = document.createElement('i'); st.className = 'rstar'; st.textContent = '★'; st.style.cssText = `left:${l}%;top:${t2}%;--dx:${dx}px;--dy:${dy}px;animation-delay:${dl}s`; b.append(st); }
+        for (const [l, t2, dx, dy, dl] of [[6, 8, -24, -26, 0], [86, 4, 26, -28, .4], [92, 68, 28, 22, .8], [2, 72, -26, 24, 1.2], [46, -8, 0, -32, .2], [26, -6, -12, -30, .95], [68, -6, 14, -30, .6], [48, 86, 0, 26, 1.05], [-4, 40, -30, 0, .7], [96, 36, 30, 0, .3]]) { const st = document.createElement('i'); st.className = 'rstar'; st.textContent = '★'; st.style.cssText = `left:${l}%;top:${t2}%;--dx:${dx}px;--dy:${dy}px;animation-delay:${dl}s`; b.append(st); }
+        for (const [l, t2, dl] of [[16, -10, 0], [58, -12, .35], [100, 16, .6], [102, 56, .15], [76, 92, .5], [22, 94, .75], [-8, 20, .25], [-9, 62, .55], [36, 2, .45], [80, 30, .7]]) { const st = document.createElement('i'); st.className = 'rstar sp'; st.textContent = '✦'; st.style.cssText = `left:${l}%;top:${t2}%;animation-delay:${dl}s`; b.append(st); }
         const c = document.createElement('canvas'); c.width = 168; c.height = 120; c.className = 'rainIc'; top.append(c);
         const main = ctx, was = LOOK.hat; ctx = c.getContext('2d'); LOOK.hat = 'raincoat';
         try { ctx.setTransform(.92, 0, 0, .92, 0, 0); drawTug(22, 124, { ph: .6, air: false, t: 0 }); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; LOOK.hat = was; }
