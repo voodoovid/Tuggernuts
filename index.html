@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#ff7a3d">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. One button: tap to jump and double-jump Tug over cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
+<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tugg through a sunny suburb. One button: tap to jump and double-jump Tugg over cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -71,6 +71,18 @@ body.touch.playing #tbtns{display:flex}
 #bMute.off{background:#ffd9e2}
 @media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
 body:not(.playing) #corner{display:none}
+/* "Don't Open Until Christmas" (Thomas): one-time waiting screen until 12:00:01 AM on Dec 25, 2026 */
+#lockOv{position:fixed;inset:0;z-index:40;overflow:hidden;display:grid;place-items:center;text-align:center;background:linear-gradient(#14224f,#3b2a6b 70%,#5a3a7a);padding:0 max(22px,9vw);touch-action:none}
+#lockOv[hidden]{display:none}
+#lockCv{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.lockTxt{position:relative;font-size:clamp(30px,min(11.5vw,13.5vh),90px)}
+.lockTxt>*{width:fit-content;margin-left:auto;margin-right:auto}
+.lkHey{font:400 .4em "Luckiest Guy","Arial Black",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;letter-spacing:1px;margin-bottom:.3em}
+.lockTxt h1{font-size:1em;line-height:1;color:#ff3b3b;transform:rotate(-2deg);-webkit-text-stroke:.05em var(--ink);text-shadow:.045em .08em 0 var(--ink);margin:0 0 .08em}
+.lockTxt h1 span{color:#39d353}
+.lkEmb{font:400 .33em "Luckiest Guy","Arial Black",sans-serif;color:#ffd23f;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;letter-spacing:1px;margin-bottom:.4em}
+.lkBub{display:block;background:#fff;border:3.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:.28em .75em .12em;font:400 .38em "Luckiest Guy","Arial Black",sans-serif;color:var(--ink)}
+.lkCount{margin-top:.5em;font:800 max(14px,.28em) Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums}
 /* landscape only (Thomas): in portrait everything freezes behind this screen until the phone is turned */
 .resetRow{align-items:center;justify-content:center;gap:10px}
 .resetRow .small{margin:0;text-align:left;flex:1 1 180px}
@@ -90,8 +102,14 @@ body:not(.playing) #corner{display:none}
 @media (min-width:700px) and (min-height:700px){#rot{top:calc(max(28px,env(safe-area-inset-top) + 20px) + 74px)}}
 claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
-.xmasEd{margin:2px 0 0;font-family:"Luckiest Guy","Arial Black",sans-serif;font-size:24px;letter-spacing:.5px;color:#e0262b;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
-@media (max-height:620px){.xmasEd{font-size:19px}}
+/* holiday greeting ribbon: sits midway between the logo and the tagline */
+.ribWrap{margin:clamp(10px,2.6vh,22px) 0 clamp(16px,4vh,30px)}
+.ribWrap[hidden]{display:none}
+.rib{display:inline-block;position:relative;padding:.22em 1.1em .1em;background:#e0262b;border:3.5px solid var(--ink);border-radius:6px;color:#fff;font-family:"Luckiest Guy","Arial Black",sans-serif;font-size:clamp(15px,min(2.9vw,6vh),32px);letter-spacing:1px;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1.5deg);white-space:nowrap}
+.rib:before,.rib:after{content:"";position:absolute;top:.35em;width:.9em;height:100%;background:#a3161b;border:3.5px solid var(--ink);z-index:-1}
+.rib:before{left:-.68em;transform:skewY(12deg)}.rib:after{right:-.68em;transform:skewY(-12deg)}
+@media (max-height:480px){.titleFloat.hol{padding-top:2px}.titleFloat.hol h1{font-size:clamp(34px,11vh,48px)}.titleFloat.hol .ribWrap{margin:5px 0 11px}.titleFloat.hol .rib{font-size:clamp(14px,4.6vh,20px)}.titleFloat.hol .tag{font-size:14px}}
+.box .rib{background:#1f6fd1}.box .rib:before,.box .rib:after{background:#154d94}
 #closetOv .card{width:min(760px,100%)}
 .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -104,7 +122,7 @@ claude-share{display:inline-block;margin-top:10px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
 .stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
 .stats .tot{background:#ffd23f}
-/* title screen (Thomas): logo floats centred over the walk; a small card sits clear of Brian and Tug.
+/* title screen (Thomas): logo floats centred over the walk; a small card sits clear of Brian and Tugg.
    Positions are set by menuZone()/menuPlace() so everything stays inset and balanced on every screen. */
 .menuOv{display:block;background:none;padding:0;pointer-events:none}
 .titleFloat{position:absolute;left:0;right:0;top:20px;text-align:center;pointer-events:none;padding:8px 16px 0}
@@ -112,7 +130,6 @@ claude-share{display:inline-block;margin-top:10px}
 @keyframes logoBob{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(-1.5deg) translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){.titleFloat h1{animation:none}}
 .titleFloat .tag{color:#fff;font-size:clamp(15px,min(3.6vw,3.4vh),26px);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);margin:.35em 0 0}
-.titleFloat .xmasEd{margin-top:.3em}
 .mini{position:absolute;left:0;top:0;width:330px;max-width:calc(100% - 24px);padding:12px 14px;pointer-events:auto}
 .nameRow{display:flex;align-items:center;gap:8px}
 .nameRow label{margin:0;font-size:15px;white-space:nowrap}
@@ -158,18 +175,28 @@ claude-share{display:inline-block;margin-top:10px}
 <body>
 <div id="wrap"><canvas id="c" aria-label="Tuggernuts game"></canvas></div>
 
+<div id="lockOv" hidden>
+  <canvas id="lockCv" aria-hidden="true"></canvas>
+  <div class="lockTxt" id="lockTxt">
+    <div class="lkHey">Hey Brian,</div>
+    <h1>Don’t Open Until <span>Christmas</span></h1>
+    <div class="lkEmb">(We’re under Embargo)</div>
+    <div class="lkBub">Tugg says “See you then!”</div>
+    <div class="lkCount" id="lockCount"></div>
+  </div>
+</div>
 <div id="rotOv" hidden>
   <div class="rotIn">
     <canvas id="rotTug" width="600" height="480" aria-hidden="true"></canvas>
     <div class="rotPhone" aria-hidden="true"><i></i></div>
-    <h1 id="rotH">Tug says turn your phone sideways</h1>
-    <p id="rotP">Tuggernuts plays in landscape. Tug is waiting.</p>
+    <h1 id="rotH">Tugg says turn your phone sideways</h1>
+    <p id="rotP">Tuggernuts plays in landscape. Tugg is waiting.</p>
   </div>
 </div>
 <div id="corner">
   <button id="bMute" aria-label="Sound on or off" title="Sound (M)"></button>
   <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic">❚❚</span>Pause</button>
-  <button id="bCloset" aria-label="Tug's closet"><span class="ic">🦴</span>Closet</button>
+  <button id="bCloset" aria-label="Tugg's closet"><span class="ic">🦴</span>Closet</button>
 </div>
 
 <div id="tbtns">
@@ -179,8 +206,8 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="menu" class="ov menuOv">
   <div class="titleFloat">
     <h1 id="title">Tuggernuts</h1>
-    <p id="xmasEd" class="xmasEd" hidden>🎄 Christmas Edition 🎄</p>
-    <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
+    <div id="xmasEd" class="ribWrap" hidden><span class="rib" id="ribTxt"></span></div>
+    <p class="tag">Brian takes Tugg for a walk. Tugg has other plans.</p>
   </div>
   <div class="card mini">
     <div class="nameRow"><label for="nick">Your name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian"></div>
@@ -203,7 +230,7 @@ claude-share{display:inline-block;margin-top:10px}
 
 <div id="closetOv" class="ov" hidden>
   <div class="card">
-    <h1>Tug's closet</h1>
+    <h1>Tugg's closet</h1>
     <p class="tag">You have <b id="bank">0</b> treats. Earn more on walks: bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
     <h2>Collars</h2>
     <div id="collarRow" class="shop"></div>
@@ -221,10 +248,10 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>How to play</h1>
     <div class="how">
       <div><b>Jump</b>Tap almost anywhere on the screen (or the Jump button), Space or ↑. Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
-      <div><b>Tennis ball</b>Grab it for zoomies: Tug jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
+      <div><b>Tennis ball</b>Grab it for zoomies: Tugg jumps super high, scores double, and steaks and golden bones appear up in the sky for 8 seconds.</div>
       <div><b>Watch for</b>Squirrel chases, a kid playing fetch, mud puddles, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying.</div>
-      <div><b>Dog park</b>Sometimes Tug takes a shortcut through the dog park. The view flips to overhead: tap to switch sides, dodge the Dogparkers and grab the bones.</div>
-      <div><b>Closet</b>Every treat is saved for the Closet: bone 1, bacon 2, steak 3, golden bone 10. Spend them on collars and hats for Tug.</div>
+      <div><b>Dog park</b>Sometimes Tugg takes a shortcut through the dog park. The view flips to overhead: tap to switch sides, dodge the Dogparkers and grab the bones.</div>
+      <div><b>Closet</b>Every treat is saved for the Closet: bone 1, bacon 2, steak 3, golden bone 10. Spend them on collars and hats for Tugg.</div>
       <div><b>The plant</b>A smoke break. Then things get weird for a while, and points double.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -267,7 +294,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="pauseOv" class="ov" hidden>
   <div class="card" style="text-align:center">
     <h1>Paused</h1>
-    <p class="tag">Tug is sniffing a lamp post.</p>
+    <p class="tag">Tugg is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
     <button id="resume" class="big">Keep walking</button>
     <div class="row quad" style="margin-top:12px"><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
@@ -317,15 +344,19 @@ addEventListener('resize', hudLayout);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
-/* ---------- Christmas Edition: Dec 24-26 (player's local date) ----------
-   Hidden preview: add ?xmas to the URL (or #xmas), or tap the title 5 times. ?xmas=0 forces it off. */
-const XMAS = (() => {
-  const q = (location.search + location.hash).match(/xmas(=0)?/);
-  if (q) return !q[1];
-  try { const v = sessionStorage.getItem('tug.xmas'); if (v) return v === '1'; } catch (e) {}
-  const n = new Date(); return n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26;
+/* ---------- Holiday edition (Thomas): Santa hats, snow and a greeting ribbon on Dec 25 and 26 only (player's local date).
+   HDAY is 'xmas' on Christmas Day, 'box' on Boxing Day, else null.
+   Hidden preview: add ?xmas or ?box to the URL (or #xmas), or tap the title 5 times. ?xmas=0 forces it off. */
+const HDAY = (() => {
+  const u = location.search + location.hash;
+  if (/xmas=0/.test(u)) return null;
+  if (/[?&#]box\b/.test(u)) return 'box';
+  if (/xmas/.test(u)) return 'xmas';
+  try { const v = sessionStorage.getItem('tug.xmas'); if (v) return v === '1' ? 'xmas' : null; } catch (e) {}
+  const n = new Date(); return n.getMonth() === 11 ? (n.getDate() === 25 ? 'xmas' : n.getDate() === 26 ? 'box' : null) : null;
 })();
-/* ---------- Tug's closet: collars and hats bought with banked treats ---------- */
+const XMAS = !!HDAY;
+/* ---------- Tugg's closet: collars and hats bought with banked treats ---------- */
 const COLLARS = [
   { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 40, c: '#3a7bff' },
   { id: 'green', name: 'Green', cost: 60, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 120, c: '#2a2a33' },
@@ -447,11 +478,11 @@ function brianHead(o) {
 function drawBrian(cx, y, o) {
   ctx.save(); ctx.translate(cx, y);
   const lean = o.lean || 0, kx = o.duck ? 1.12 : 1, ky = o.duck ? .55 : 1;
-  ctx.rotate(lean); ctx.scale(kx, ky);
+  ctx.rotate(lean); const spin = o.spin || 0; if (spin) { ctx.translate(0, -72); ctx.rotate(spin); ctx.translate(0, 72); } ctx.scale(kx, ky);
   ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  // rk (0..1) eases Brian into the "along for the ride" pose: flat out behind Tug, both arms stretched
+  // rk (0..1) eases Brian into the "along for the ride" pose: flat out behind Tugg, both arms stretched
   // to the leash, legs trailing and kicking gently, mouth wide open
-  const rk = o.rk || 0, mix = (a, b2) => a + (b2 - a) * rk, kick = Math.sin(o.t * 11) * .28;
+  const rk = o.rk || 0, mix = (a, b2) => a + (b2 - a) * rk, kick = Math.sin(o.t * 11) * (.28 + .3 * Math.abs(Math.sin(spin / 2)));
   const sw = o.air && !rk ? .55 : Math.sin(o.ph) * .6, AL = 1 + .45 * rk;
   const leg = (x, r) => { ctx.save(); ctx.translate(x, -44); ctx.rotate(r); P(PANTS, () => RR(-7.5, 0, 15, 40, 5)); P('#2a2a2a', () => E(5, 42, 12, 6.5)); ctx.restore(); };
   const arm = (x, r) => { ctx.save(); ctx.translate(x, -78); ctx.rotate(r); ctx.scale(1, AL); P(SHIRT, () => RR(-7, -2, 14, 15, 6)); P(SKIN, () => RR(-4.5, 10, 9, 17, 4.5)); ctx.scale(1, 1 / AL); P(SKIN, () => E(0, 29 * AL, 6, 6)); ctx.restore(); };
@@ -466,13 +497,14 @@ function drawBrian(cx, y, o) {
   ctx.beginPath(); ctx.moveTo(-6, -86); ctx.lineTo(0, -78); ctx.lineTo(6, -86); ctx.stroke();
   P(PANTS, () => RR(-17, -48, 34, 9, 3));
   leg(4, mix(o.air ? .7 : sw, .16 - kick));
-  // head tips back so he looks ahead at Tug instead of at the sidewalk
+  // head tips back so he looks ahead at Tugg instead of at the sidewalk
   ctx.save(); ctx.translate(2, -94); ctx.rotate(-.95 * rk); ctx.translate(-2 - 5 * rk, 94 + 3 * rk); brianHead(rk > .4 ? { ...o, scream: true } : o); ctx.restore();
   const ar = mix(-.9, -2.62);
   arm(5, ar);
   ctx.restore();
   // hand position in world space (arm pivot (5,-78), length 29, longer while riding)
-  const hx = (5 - 29 * AL * Math.sin(ar)) * kx, hy = (-78 + 29 * AL * Math.cos(ar)) * ky;
+  let hx = (5 - 29 * AL * Math.sin(ar)) * kx, hy = (-78 + 29 * AL * Math.cos(ar)) * ky;
+  if (spin) { const dx = hx, dy = hy + 72; hx = dx * Math.cos(spin) - dy * Math.sin(spin); hy = dx * Math.sin(spin) + dy * Math.cos(spin) - 72; }
   return [cx + hx * Math.cos(lean) - hy * Math.sin(lean), y + hx * Math.sin(lean) + hy * Math.cos(lean)];
 }
 
@@ -756,7 +788,7 @@ function drawCarrier(x, y, t) {
   P(SKIN, () => { ctx.moveTo(-6, -112); ctx.quadraticCurveTo(30, -116, 29, -102); ctx.quadraticCurveTo(26, -90, 4, -92); ctx.quadraticCurveTo(-10, -96, -6, -112); });
   P('#5a1f1f', () => E(19, -97, 4.5, 4));
   ctx.beginPath(); ctx.moveTo(8, -103); ctx.quadraticCurveTo(13, -100, 15, -99); ctx.stroke();
-  // bulb nose and big joined eyes glancing back at Tug
+  // bulb nose and big joined eyes glancing back at Tugg
   P(SKIN, () => RR(16, -124, 16, 10, 5));
   P('#fff', () => E(9, -127, 9, 9)); P('#fff', () => E(24, -127, 9, 9));
   ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(5.5, -126, 2, 0, 7); ctx.arc(20.5, -126, 2, 0, 7); ctx.fill();
@@ -940,7 +972,9 @@ function drawWorld(g) {
   } else {
     ctx.globalAlpha = 1;
     const rk = g.rideK || 0, rks = rk * rk * (3 - 2 * rk);
-    hand = drawBrian(bx, b.y + Math.sin(g.t * 6.5) * 5 * rks, { t: g.t, rk: rks, ph: g.ph, air: !b.ground, duck: isDucking(g), lean: rks * (1.28 + Math.sin(g.t * 6.5 + 1) * .06) + (g.ride > 0 ? 0 : g.lunge > 0 ? .25 : b.slip > 0 ? -.3 : 0), smoking: g.smoke > 0, stoned, hurt: b.hurt > 0 });
+    // slow walks: Brian somersaults as he's yanked along (one flip, two when really slow), always ending upright
+    const tp = g.ride > 0 ? Math.min(1, (1.5 - g.ride) / 1.25) : 1, tum = g.rideTum || 0, flips = tum >= .7 ? 2 : tum > .15 ? 1 : 0, spin = g.ride > 0 ? Math.PI * 2 * flips * (tp * tp * (3 - 2 * tp)) : 0;
+    hand = drawBrian(bx, b.y + Math.sin(g.t * 6.5) * 5 * rks, { t: g.t, rk: rks, spin, ph: g.ph, air: !b.ground, duck: isDucking(g), lean: rks * (1.28 + Math.sin(g.t * 6.5 + 1) * .06) + (g.ride > 0 ? 0 : g.lunge > 0 ? .25 : b.slip > 0 ? -.3 : 0), smoking: g.smoke > 0, stoned, hurt: b.hurt > 0 });
     col = [tx + 107, dg.y - 62];
   }
   const dist = Math.hypot(col[0] - hand[0], col[1] - hand[1]);
@@ -1042,11 +1076,11 @@ function drawHUD(g) {
 }
 
 /* ---------- game state ---------- */
-const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
+const FXN = { swap: 'Tugg walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
 // Thomas: treats go into the closet the moment they're grabbed
-// Thomas: when Tug is high, the Jump button sometimes wanders off (tapping almost anywhere still jumps)
+// Thomas: when Tugg is high, the Jump button sometimes wanders off (tapping almost anywhere still jumps)
 function jumpWander(g, rdt) {
   const el = document.getElementById('bJump'), on = g.wacky > 0 && !g.demo && !g.over && !g.paused;
   if (!on) { if (g.jmOff) { g.jmOff = false; el.style.transform = ''; } return; }
@@ -1058,12 +1092,12 @@ function jumpWander(g, rdt) {
   g.jmOff = true; el.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.round(R(-25, 25))}deg)`;
 }
 function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); shopAlert(g); } }
-// Thomas: Paw cleaner. Brian always cleans Tug's paws after a walk; each one bought gives the next walk 30 sec of clean paws
+// Thomas: Paw cleaner. Brian always cleans Tugg's paws after a walk; each one bought gives the next walk 30 sec of clean paws
 const PAWCOST = 25, PAWSECS = 30;
 function usePaws(g) {
   const n = +store.get('paws', 0) || 0; if (!n || g.demo) return false;
   store.set('paws', n - 1); g.paws = PAWSECS;
-  banner('Fresh paws!', 'Brian cleaned Tug\'s paws · higher jumps and no slipping for ' + PAWSECS + ' sec', '#8fd0ff', 2.8);
+  banner('Fresh paws!', 'Brian cleaned Tugg\'s paws · higher jumps and no slipping for ' + PAWSECS + ' sec', '#8fd0ff', 2.8);
   return true;
 }
 // Thomas: when you can afford something new, the Closet buttons pulse (and the walk says so once)
@@ -1096,7 +1130,7 @@ function drawGhost(g) {
   const tx = px + Math.max(-px + 10, Math.min(W - px - 200, diff * .45));
   g.ghx = g.ghx == null ? tx : g.ghx + (tx - g.ghx) * Math.min(1, 6 * (1 / 60));
   const x = g.ghx;
-  // Tug is drawn into a small buffer and washed pale there, so the ghost looks the same in every browser
+  // Tugg is drawn into a small buffer and washed pale there, so the ghost looks the same in every browser
   const k = S * DPR, gw = Math.ceil(240 * k), gh = Math.ceil(200 * k), main = ctx;
   if (!ghostCv) ghostCv = document.createElement('canvas');
   if (ghostCv.width !== gw || ghostCv.height !== gh) { ghostCv.width = gw; ghostCv.height = gh; }
@@ -1179,10 +1213,10 @@ function spawnItem() {
 /* ---------- input ---------- */
 let duckHeld = false;
 function act(a) {
-  const g = G; if (ROT || !g || g.demo || g.paused || g.over || g.smoke > 0) return;
+  const g = G; if (ROT || LOCKED || !g || g.demo || g.paused || g.over || g.smoke > 0) return;
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
   if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
-  if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tug
+  if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tugg
   if (a === 'jump') { const was = g.d.ground; doJump(g, g.who, false); if (g.tut) g.tut.did = was ? 'jump' : 'double'; }
   else if (g.who === 'brian') g.b.duckT = .5;
   else if (!g.d.ground) { g.d.vy = Math.max(g.d.vy, 950); if (g.tut) g.tut.did = 'drop'; }
@@ -1192,7 +1226,7 @@ function doJump(g, who, ai) {
   else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? .88 : 1) * (g.paws > 0 ? 1.1 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
-  if (ROT) return;
+  if (ROT || LOCKED) return;
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') startGame(); return; }
   unlock();
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); if (!e.repeat) act('jump'); }
@@ -1201,7 +1235,7 @@ addEventListener('keydown', e => {
 });
 let tStart = null;
 // tap (almost) anywhere to jump: whole screen except buttons, fields and menus
-document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, #rotOv, claude-share, #corner, #tbtns')) return; unlock(); act('jump'); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, #rotOv, #lockOv, claude-share, #corner, #tbtns')) return; unlock(); act('jump'); });
 const hold = (el, down, up) => { el.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); down(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => up && up()); };
 hold($('bJump'), () => act('jump'));
 
@@ -1249,14 +1283,14 @@ function gameOver(g) {
 }
 function doSwitch(g) {
   g.chase = 0; g.ride = 0; g.who = g.who === 'tug' ? 'brian' : 'tug'; g.switchT = g.switchMax = g.who === 'tug' ? 25 : 14; g.spawnT = Math.max(g.spawnT, 1.6);
-  if (g.who === 'tug') banner('Switch! You\'re Tug', 'Find walls · double-jump the tall ones · chain combos', '#ffd23f', 2.2);
+  if (g.who === 'tug') banner('Switch! You\'re Tugg', 'Find walls · double-jump the tall ones · chain combos', '#ffd23f', 2.2);
   else banner('Switch! You\'re Brian', 'Jump puddles and cats · duck branches and pigeons', '#7dff8a', 2.2);
   sfx('switch'); bark(1);
 }
 function startEvent(g) {
   const k = pick(['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park'))); g.lastEv = k;
   const ev = { k, t: 0, hit: false };
-  if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
+  if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tugg gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
     ev.x = W + 60; ev.w = Math.max(760, g.speed * 3.4); ev.dur = 99;
     const n = Math.max(2, Math.floor(ev.w / 300));
@@ -1265,7 +1299,7 @@ function startEvent(g) {
   }
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
   if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
-  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park ahead!', 'Tug spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
+  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park ahead!', 'Tugg spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
 }
@@ -1298,8 +1332,8 @@ function evUpdate(g, dt, dx, rdt) {
   else if (ev.k === 'fetch') fetchUpdate(g, ev, dt, rdt);
   else if (ev.k === 'park') parkUpdate(g, ev, dt, rdt);
 }
-// fetch: the kid throws 3 balls that arc over Tug's head; catch them in the air
-// where the kid stands: well clear of Tug, and left of the Jump button when it overlaps the street
+// fetch: the kid throws 3 balls that arc over Tugg's head; catch them in the air
+// where the kid stands: well clear of Tugg, and left of the Jump button when it overlaps the street
 function kidSpot(g) {
   let x = W - 280;
   const btn = $('bJump'), cr = cv.getBoundingClientRect();
@@ -1397,7 +1431,7 @@ function drawParkTopDown(g, ev) {
     if (XMAS) { P('#e0262b', () => E(9, 0, 9, 10)); P('#fff', () => E(18, 0, 3.5, 3.5)); }
     ctx.restore();
   }
-  // Brian and Tug from above
+  // Brian and Tugg from above
   const ty = PK.lane[0] + (PK.lane[1] - PK.lane[0]) * ev.ly, by = PK.lane[0] + (PK.lane[1] - PK.lane[0]) * ev.by, wag = Math.sin(g.t * 16) * .5;
   ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(PK.bx + 18, by + 10); ctx.quadraticCurveTo((PK.bx + PK.tx) / 2, (by + ty) / 2 + 22, PK.tx - 30, ty); ctx.stroke();
   ctx.strokeStyle = OL; ctx.lineWidth = 3;
@@ -1424,8 +1458,8 @@ function drawParkTopDown(g, ev) {
   if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + ' sec', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
 }
 function drawParkGate(g, ev) {
-  // side view: the gate rolls in, Tug lunges for it
-  // sign enters from the right and reaches Tug just as the view flips (3.8s)
+  // side view: the gate rolls in, Tugg lunges for it
+  // sign enters from the right and reaches Tugg just as the view flips (3.8s)
   const x = W + 40 - Math.min(1, ev.pt / 3.8) * (W + 40 - (posT(g) + 120));
   ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = OL;
   P('#7a4a2a', () => RR(x - 8, GY - 150, 16, 150, 3)); P('#7a4a2a', () => RR(x + 112, GY - 150, 16, 150, 3));
@@ -1463,7 +1497,7 @@ function drawFetchBall(b) {
 }
 function startChase(g) {
   g.chase = 7; g.chaseT = R(20, 32); g.wallT = Math.min(g.wallT, .4); g.spawnT = Math.max(g.spawnT, 1.2);
-  banner('SQUIRREL!!', 'Tug gives chase · double points · walls everywhere', '#ff9a1f', 2); bark(3);
+  banner('SQUIRREL!!', 'Tugg gives chase · double points · walls everywhere', '#ff9a1f', 2); bark(3);
 }
 function endChase(g) {
   g.chase = 0;
@@ -1587,7 +1621,7 @@ function update(dt) {
             sparks(tx + 90, top, big ? 22 : 14); sfx('wall'); if (Math.random() < .5) bark(1);
           }
           if ((big || g.combo >= 3) && !swp(g) && g.ride <= 0 && g.rideCool <= 0 && g.smoke <= 0 && !g.over) {
-            g.ride = 1.5;
+            g.ride = 1.5; g.rideTum = (g.wacky > 0 && g.fx.includes('slow')) ? 1 : Math.max(0, Math.min(1, (400 - g.speed) / 110)); // Thomas: at slow speeds Brian tumbles
             pop(BX + 30, b.y - 170, 'Whoaaa!', '#fff', 24);
             if (!g.demo) { const rp = 75 * mult(g); g.score += rp; pop(W / 2, H * .22, 'Brian\'s along for the ride! +' + rp, '#ff9ec4', 22); }
           }
@@ -1812,7 +1846,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.6.3';
+const VERSION = '1.7.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1863,11 +1897,12 @@ $('sBack').addEventListener('click', () => show('menu'));
   b.addEventListener('click', () => {
     if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to erase'; note.textContent = 'Are you sure? This cannot be undone.'; tm = setTimeout(disarm, 5000); return; }
     clearTimeout(tm); store.off = true; SAVED = null;
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith('tug.') && k !== 'tug.name') localStorage.removeItem(k); } catch (e) {}
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('tug.') && k !== 'tug.name' && k !== 'tug.early') localStorage.removeItem(k); } catch (e) {}
     location.reload();
   });
   $('sBack').addEventListener('click', disarm); }
 $('xmasEd').hidden = !XMAS;
+if (HDAY) { $('xmasEd').classList.add(HDAY); $('xmasEd').parentNode.classList.add('hol'); $('ribTxt').textContent = HDAY === 'box' ? '🎁 Oh, and Happy Boxing Day too!! 🎁' : '🎄 Merry Christmas Brian and Tugg! 🎄'; }
 { let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
   if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
 let jumpLeft = store.get('jumpSide', 'right') === 'left';
@@ -1901,7 +1936,7 @@ function renderCloset(note) {
           sfx('life'); bark(1);
         }
         LOOK[slot] = it.id; store.set(slot, it.id);
-        renderCloset(have ? 'Tug is wearing the ' + it.name.toLowerCase() + '.' : 'Bought! Tug is wearing the ' + it.name.toLowerCase() + '.');
+        renderCloset(have ? 'Tugg is wearing the ' + it.name.toLowerCase() + '.' : 'Bought! Tugg is wearing the ' + it.name.toLowerCase() + '.');
       });
       box.append(b);
     }
@@ -1917,10 +1952,10 @@ function renderCloset(note) {
       const bk = +store.get('bank', 0) || 0;
       if (bk < PAWCOST) { renderCloset('You need ' + (PAWCOST - bk) + ' more treats for a paw cleaner.'); return; }
       store.set('bank', bk - PAWCOST); store.set('paws', (+store.get('paws', 0) || 0) + 1); sfx('life');
-      renderCloset('Bought! Brian cleans Tug\'s paws at the start of the next walk: higher jumps and no slipping for ' + PAWSECS + ' sec.');
+      renderCloset('Bought! Brian cleans Tugg\'s paws at the start of the next walk: higher jumps and no slipping for ' + PAWSECS + ' sec.');
     });
     const info = document.createElement('p'); info.className = 'small'; info.style.margin = '0'; info.style.alignSelf = 'center'; info.style.gridColumn = '2 / -1'; info.style.textAlign = 'left';
-    info.textContent = 'Used up at the start of your next walk. Clean paws give 30 sec of higher jumps, and mud and sprinklers don\'t slow Tug.';
+    info.textContent = 'Used up at the start of your next walk. Clean paws give 30 sec of higher jumps, and mud and sprinklers don\'t slow Tugg.';
     box.append(b, info); }
   $('shopNote').textContent = note || (canBuy() ? 'Gold = wearing · blue = yours · green = you can buy it · white = not yet. Tap to buy or wear.' : 'Gold = wearing · blue = yours · white = not yet. Keep walking to earn treats.');
   shopAlert(null);
@@ -1966,7 +2001,7 @@ function tutUpdate(g, dt) {
     if (tu.step >= TUT.length) {
       g.tut = null; $('bJump').classList.remove('off'); store.set('tut', '1'); g.spawnT = 1.5; g.wallT = .6;
       if (usePaws(g)) bark(2); else {
-      banner('Let\'s go, Tug!', document.body.classList.contains('touch') ? 'Tap almost anywhere to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
+      banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap almost anywhere to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
       }
     }
   }
@@ -1979,7 +2014,7 @@ function drawTut(g) {
   T('Move ' + (tu.step + 1) + ' of ' + TUT.length, cx, 20 + ty, 15, '#fff', 'center');
   ctx.save(); ctx.translate(cx, 60 + ty); ctx.scale(pulse, pulse);
   T(st.name, 0, 0, 46, '#ffd23f', 'center', HUDW - 20); ctx.restore();
-  const line = tu.phase === 'demo' ? 'Watch Tug…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
+  const line = tu.phase === 'demo' ? 'Watch Tugg…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
   const ly = Math.max(98, 60 + ty + 40);
   if (line) T(line, cx, ly, 22, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center', W - 40);
   T('One button. Games don\'t get easier than this!', cx, ly + 30, 18, '#ffd23f', 'center', W - 40);
@@ -2063,7 +2098,7 @@ function fitCard(card) {
   for (let z = 1, i = 0; over() && i < 14; i++) { z *= .94; kids.forEach(k => k.style.zoom = z); }
 }
 /* Title screen layout. Landscape: logo centred in the sky, card centred in the free space to the right of
-   Tug. Portrait: the scene slides so the logo sits above it and the card below, each centred in its band. */
+   Tugg. Portrait: the scene slides so the logo sits above it and the card below, each centred in its band. */
 let MZ = null;
 function menuZone() {
   const menu = $('menu');
@@ -2192,14 +2227,14 @@ function checkRot() {
   if (p) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const walk = G && !G.demo && !G.over;
-    $('rotH').textContent = document.body.classList.contains('touch') ? 'Tug says turn your phone sideways' : 'Tug says make the window wider';
-    $('rotP').textContent = 'Tuggernuts plays in landscape. ' + (walk ? 'Your walk is paused until you turn.' : 'Tug is waiting.');
+    $('rotH').textContent = document.body.classList.contains('touch') ? 'Tugg says turn your phone sideways' : 'Tugg says make the window wider';
+    $('rotP').textContent = 'Tuggernuts plays in landscape. ' + (walk ? 'Your walk is paused until you turn.' : 'Tugg is waiting.');
   } else { last = performance.now(); relayout(); fitAll(); }
 }
 function drawRotTug(now) {
   const c = $('rotTug'), main = ctx; ctx = c.getContext('2d');
   try {
-    // Tug trots on the spot in whatever he has on (LOOK), and hops every couple of seconds
+    // Tugg trots on the spot in whatever he has on (LOOK), and hops every couple of seconds
     const t = now / 1000, c2 = t % 2.6, j = c2 < .62 ? Math.sin(c2 / .62 * Math.PI) * 62 : 0;
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 300, 240);
     ctx.fillStyle = '#5cc93a'; ctx.fillRect(0, 196, 300, 44); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(0, 204, 300, 36);
@@ -2212,11 +2247,88 @@ addEventListener('resize', checkRot);
 addEventListener('orientationchange', () => setTimeout(checkRot, 250));
 if (window.visualViewport) visualViewport.addEventListener('resize', checkRot);
 
+/* ---------- "Don't Open Until Christmas" (Thomas) ----------
+   One time only: the game stays behind this screen until 12:00:01 AM on Dec 25, 2026 (device clock), then never
+   again. Secret early unlock: 4 quick taps, a pause, then 2 quick taps (remembered on this device).
+   ?lock previews the screen. The street animals drift around and are kept off the text. */
+const LOCK_UNTIL = new Date(2026, 11, 25, 0, 0, 1).getTime();
+const LOCK_PREVIEW = /[?&#]lock\b/.test(location.search + location.hash);
+let LOCKED = LOCK_PREVIEW || (Date.now() < LOCK_UNTIL && store.get('early', '0') !== '1');
+let lockF = null, lockSec = -1, lockTaps = [];
+function lockOpen(early) {
+  if (early) store.set('early', '1');
+  if (!early && !LOCK_PREVIEW) { location.reload(); return; } // Christmas has arrived: reload so the holiday edition starts
+  LOCKED = false; $('lockOv').hidden = true; $('lockOv').style.filter = ''; last = performance.now(); checkRot(); relayout(); fitAll();
+}
+$('lockOv').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const t = performance.now(); lockTaps.push(t); if (lockTaps.length > 6) lockTaps.shift();
+  if (lockTaps.length < 6) return;
+  const d = lockTaps.slice(1).map((v, i) => v - lockTaps[i]);
+  if (d[0] < 550 && d[1] < 550 && d[2] < 550 && d[3] >= 650 && d[3] <= 3500 && d[4] < 550) { lockTaps = []; lockOpen(true); }
+});
+function drawLock(now, dt) {
+  const ov = $('lockOv'), c = $('lockCv'), vw = innerWidth, vh = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (ov.hidden) ov.hidden = false;
+  const left = LOCK_UNTIL - Date.now();
+  if (left <= 0 && !LOCK_PREVIEW) { lockOpen(false); return; }
+  const sec = Math.max(0, Math.ceil(left / 1000));
+  if (sec !== lockSec) { lockSec = sec; const d = Math.floor(sec / 86400), p2 = n => String(n).padStart(2, '0');
+    $('lockCount').textContent = 'Opens in ' + (d ? d + (d === 1 ? ' day ' : ' days ') : '') + p2(Math.floor(sec % 86400 / 3600)) + ':' + p2(Math.floor(sec % 3600 / 60)) + ':' + p2(sec % 60); }
+  if (c.width !== Math.round(vw * dpr) || c.height !== Math.round(vh * dpr)) { c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr); lockF = null; }
+  // keep-out boxes: one per line of text, so the animals can use the space beside the short lines
+  const boxes = [...$('lockTxt').children].map(e => e.getBoundingClientRect()), pad = 8;
+  const hit = (x, y, r) => boxes.find(q => x > q.left - pad - r && x < q.right + pad + r && y > q.top - pad - r && y < q.bottom + pad + r);
+  const inText = (x, y, r) => !!hit(x, y, r);
+  if (!lockF) {
+    const kinds = ['squirrel', 'cat', 'dog', 'bird', 'cat', 'squirrel', 'bird', 'dog', 'carrier', 'kid', 'squirrel', 'cat', 'bird', 'dog'];
+    const n = Math.max(6, Math.min(14, Math.round(vw * vh / 38000))), k0 = Math.max(.7, Math.min(1.5, Math.min(vw, vh) / 480));
+    lockF = { fl: [], st: [] };
+    for (let i = 0; i < n; i++) {
+      const k = kinds[i % kinds.length], sc = k0 * R(1.05, 1.5), r = 36 * sc; let x = 0, y = 0;
+      for (let tr2 = 0; tr2 < 60; tr2++) { x = R(r, vw - r); y = R(r, vh - r); if (!inText(x, y, r) && !lockF.fl.some(f => Math.hypot(f.x - x, f.y - y) < (f.r + r) * 1.1)) break; }
+      const a = R(0, 6.28), v = R(14, 30);
+      lockF.fl.push({ k, x, y, r, sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: R(-.6, .6), vr: R(-.35, .35) });
+    }
+    for (let i = 0; i < 80; i++) lockF.st.push([Math.random(), Math.random(), R(1, 3), R(0, 6.28)]);
+  }
+  const t = now / 1000, main = ctx; ctx = c.getContext('2d');
+  try {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh); ctx.globalAlpha = 1;
+    for (const [sx, sy, sr, ph] of lockF.st) { ctx.fillStyle = 'rgba(255,255,255,' + (.45 + .4 * Math.sin(t * 1.3 + ph)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(sx * vw, (sy * vh + t * 9 * sr) % vh, sr, 0, 7); ctx.fill(); }
+    for (const f of lockF.fl) {
+      f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+      if (f.x < f.r) { f.x = f.r; f.vx = Math.abs(f.vx); } if (f.x > vw - f.r) { f.x = vw - f.r; f.vx = -Math.abs(f.vx); }
+      if (f.y < f.r) { f.y = f.r; f.vy = Math.abs(f.vy); } if (f.y > vh - f.r) { f.y = vh - f.r; f.vy = -Math.abs(f.vy); }
+      if (inText(f.x, f.y, f.r)) { // never drift behind the words: leave by the nearest clear, on-screen spot and bounce away
+        let best = null, bd = 1e9;
+        for (const q of boxes) for (const e of [[q.left - pad - f.r - 1, f.y, -1, 0], [q.right + pad + f.r + 1, f.y, 1, 0], [f.x, q.top - pad - f.r - 1, 0, -1], [f.x, q.bottom + pad + f.r + 1, 0, 1]]) {
+          if (e[0] < f.r || e[0] > vw - f.r || e[1] < f.r || e[1] > vh - f.r || inText(e[0], e[1], f.r)) continue;
+          const d = Math.hypot(e[0] - f.x, e[1] - f.y); if (d < bd) { bd = d; best = e; }
+        }
+        if (best) { f.x = best[0]; f.y = best[1]; if (best[2]) f.vx = best[2] * Math.abs(f.vx); if (best[3]) f.vy = best[3] * Math.abs(f.vy); }
+      }
+      for (const o2 of lockF.fl) { // drift apart instead of piling up
+        if (o2 === f) continue; const dx = f.x - o2.x, dy = f.y - o2.y, d = Math.hypot(dx, dy) || 1, min = (f.r + o2.r) * .85;
+        if (d < min) { const sp = Math.hypot(f.vx, f.vy); f.vx += dx / d * 40 * dt; f.vy += dy / d * 40 * dt; const s2 = Math.hypot(f.vx, f.vy) || 1; f.vx *= sp / s2; f.vy *= sp / s2; }
+      }
+      ctx.save(); ctx.translate(f.x, f.y + Math.sin(t * 1.7 + f.r) * 4); ctx.rotate(f.rot); ctx.scale(f.sc, f.sc);
+      if (f.k === 'carrier') { ctx.scale(.42, .42); drawCarrier(0, 70, t); }
+      else if (f.k === 'kid') { ctx.scale(.5, .5); drawKid(0, 55, t, {}); }
+      else { const z = SIZES[f.k]; drawObs({ k: f.k, x: -z.w / 2, y: z.h / 2, vx: 0, hit: false, ...z }, t + f.r); }
+      ctx.restore();
+    }
+  } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; }
+  // far out colours now and then: about 4 sec out of every 16
+  const cyc = t % 16, ps = cyc > 11 && cyc < 15 ? `hue-rotate(${(t * 150) % 360 | 0}deg) saturate(1.8)` : '';
+  if (ov.style.filter !== ps) ov.style.filter = ps;
+}
+
 /* ---------- loop + hot reload ---------- */
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (ROT) drawRotTug(now); else if (G) { update(dt); draw(); }
+  if (LOCKED) drawLock(now, dt); else if (ROT) drawRotTug(now); else if (G) { update(dt); draw(); }
   musicTick();
   requestAnimationFrame(frame);
 }
@@ -2225,6 +2337,7 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ G: G && !G.demo && !G.over ? G : 
 const boot = d => {
   if (d && d.G && d.G.b) { G = d.G; G.paused = true; show('pauseOv'); }
   else startDemo();
+  if (LOCKED) $('lockOv').hidden = false;
   checkRot(); lockLandscape();
   requestAnimationFrame(t => { last = t; frame(t); });
 };

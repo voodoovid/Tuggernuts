@@ -1,7 +1,7 @@
 {
   "name": "Tuggernuts",
   "short_name": "Tuggernuts",
-  "description": "Brian takes Tug for a walk. Tug has other plans.",
+  "description": "Brian takes Tugg for a walk. Tugg has other plans.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
