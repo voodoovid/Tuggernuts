@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tuggernuts</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=5">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
 <meta name="apple-mobile-web-app-title" content="Tuggernuts">
 <meta name="theme-color" content="#ff7a3d">
 <link rel="manifest" href="manifest.json">
@@ -461,6 +461,22 @@ function fir(x, base, h, w, col, trunk) {
   for (let t = 0; t < 3; t++) { const y0 = base - h * (.16 + t * .25), y1 = base - h * (.58 + t * .21), hw = w * (.5 - t * .12); P(col, () => { ctx.moveTo(x - hw, y0); ctx.lineTo(x, y1); ctx.lineTo(x + hw, y0); ctx.closePath(); }); }
 }
 
+// Thomas: a photo of the real Tugg, framed on a trail board at the turnaround in the middle of the woods
+const TUGG_PIC = new Image(); TUGG_PIC.src = 'tugg-photo.jpg';
+const photoX = X => { const w = woodsSpan(X); return (w[0] + w[1]) / 2; };
+function drawTuggPhoto(sx) {
+  const sy = GY - 36, pw = 150, ph = 112, top = sy - 214;
+  for (const px of [sx - 62, sx + 62]) P('#8a5a30', () => RR(px - 5, top + 20, 10, sy - top - 20, 2));
+  P('#a86f3a', () => RR(sx - pw / 2 - 12, top, pw + 24, ph + 58, 7));
+  ctx.save(); ctx.translate(sx, 0); if (MIR) ctx.scale(-1, 1);
+  P('#f6e7b8', () => RR(-pw / 2 - 4, top + 8, pw + 8, ph + 8, 3));
+  if (TUGG_PIC.complete && TUGG_PIC.naturalWidth) ctx.drawImage(TUGG_PIC, -pw / 2, top + 12, pw, ph);
+  else { ctx.fillStyle = '#333'; ctx.fillRect(-pw / 2, top + 12, pw, ph); }
+  ctx.strokeRect(-pw / 2, top + 12, pw, ph);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f6e7b8'; ctx.font = '17px ' + FONT; ctx.fillText('🐾 The real Tugg 🐾', 0, top + ph + 38, pw + 10);
+  ctx.restore();
+}
+
 /* ---------- drawing helpers ---------- */
 function E(x, y, rx, ry, rot) { ctx.moveTo(x + rx * Math.cos(rot || 0), y + rx * Math.sin(rot || 0)); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
 function P(fill, f) { ctx.beginPath(); f(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); }
@@ -541,7 +557,35 @@ function drawBrian(cx, y, o) {
   return [cx + hx * Math.cos(lean) - hy * Math.sin(lean), y + hx * Math.sin(lean) + hy * Math.cos(lean)];
 }
 
+// Thomas: Tugg's navy padded harness, like the real one (saddle on the back, girth and chest straps, black buckles)
+const HAR = '#2c4580', HARD = '#1b2b55';
+function tugHarness(up) {
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL;
+  if (up) {
+    P(HAR, () => RR(48, -114, 56, 13, 6));
+    P(HAR, () => { ctx.moveTo(50, -116); ctx.quadraticCurveTo(44, -92, 50, -66); ctx.lineTo(64, -66); ctx.quadraticCurveTo(60, -92, 64, -116); ctx.closePath(); });
+    P('#111', () => RR(51, -96, 11, 8, 2)); P('#111', () => RR(88, -112, 9, 9, 2));
+  } else {
+    // girth strap round the belly, behind the front legs
+    P(HAR, () => RR(81, -60, 10, 37, 4));
+    // padded saddle on the back
+    P(HAR, () => { ctx.moveTo(58, -84); ctx.quadraticCurveTo(84, -92, 108, -84); ctx.quadraticCurveTo(116, -68, 108, -52); ctx.quadraticCurveTo(84, -46, 62, -54); ctx.quadraticCurveTo(54, -70, 58, -84); ctx.closePath(); });
+    ctx.save(); ctx.strokeStyle = '#6f8bc9'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(63, -79); ctx.quadraticCurveTo(84, -86, 104, -79); ctx.quadraticCurveTo(110, -67, 104, -57); ctx.quadraticCurveTo(84, -52, 66, -58); ctx.quadraticCurveTo(60, -69, 63, -79); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(66, -82); ctx.quadraticCurveTo(84, -88, 100, -84); ctx.stroke(); ctx.restore();
+    P('#e23b3b', () => RR(92, -93, 9, 7, 2)); // little red grab loop
+    P('#111', () => RR(79, -60, 14, 10, 2)); P('#111', () => RR(80, -36, 12, 9, 2));
+  }
+  ctx.restore();
+}
 // a real-looking collar: a curved band wrapping the neck from nape to throat, with a buckle and a hanging tag
+// the chest strap over the throat, drawn after the head like the real one
+function tugHarnessFront() {
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL;
+  P(HAR, () => { ctx.moveTo(104, -76); ctx.lineTo(115, -76); ctx.quadraticCurveTo(128, -60, 134, -42); ctx.lineTo(123, -36); ctx.quadraticCurveTo(116, -58, 104, -76); ctx.closePath(); });
+  P('#111', () => RR(117, -62, 11, 9, 2));
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#c9ccd6'; ctx.beginPath(); ctx.arc(129, -36, 4.5, 0, 7); ctx.stroke();
+  ctx.restore();
+}
 function drawCollar(t) {
   const c = collarFill(t);
   const band = () => { ctx.beginPath(); ctx.moveTo(101, -80); ctx.quadraticCurveTo(102, -56, 124, -46); };
@@ -596,6 +640,7 @@ function drawTugUp(x, y, o) {
   P(BLK, () => E(76, -84, 31, 46));
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(72, -90, 18, 32, 0, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke(); ctx.restore();
   leg(84, o.air ? .6 : a * .5, BLK);
+  tugHarness(true);
   if (LOOK.hat === 'raincoat') tugCoat(true);
   P(collarFill(o.t), () => RR(62, -128, 34, 10, 4)); P('#ffd23f', () => E(80, -115, 5, 5));
   ctx.save(); ctx.translate(-40, -62); tugHead(o); ctx.restore();
@@ -631,9 +676,11 @@ function drawTug(x, y, o) {
   P(BLK, () => E(70, -54, 60, 31));
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(66, -60, 42, 17, 0, Math.PI * 1.12, Math.PI * 1.7); ctx.stroke(); ctx.restore();
   legT(28, -36, o.air ? .9 : -a * .6, BLK); legT(110, -36, o.air ? -.9 : a * .6, BLK);
+  tugHarness(false);
   if (LOOK.hat === 'raincoat') tugCoat(false);
   // collar
   tugHead(o);
+  if (LOOK.hat !== 'raincoat') tugHarnessFront();
   drawCollar(o.t);
   ctx.restore();
   return [x + 124, y - 40]; // leash clips to the D-ring
@@ -1015,6 +1062,7 @@ function drawWorld(g) {
       ctx.save(); ctx.strokeStyle = '#f6e7b8'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(sx - 90, sy - 106, 180, 48, 4); ctx.stroke();
       ctx.translate(sx, sy - 82); if (MIR) ctx.scale(-1, 1);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f6e7b8'; ctx.font = '19px ' + FONT; ctx.fillText('Pacific Spirit', 0, -9, 168); ctx.font = '15px ' + FONT; ctx.fillText('🌲 Park 🌲', 0, 12, 168); ctx.restore(); }
+    const tp = photoX(d + W / 2) - d; if (tp > -120 && tp < W + 120) drawTuggPhoto(tp);
   }
   ctx.fillStyle = '#b9b2a6'; ctx.fillRect(-60, GY + 14, W + 120, 8);
   ctx.fillStyle = '#6f727d'; ctx.fillRect(-60, GY + 22, W + 120, H - GY + 60);
@@ -1691,6 +1739,8 @@ function update(dt) {
   if (playing) {
     g.speed = Math.min(640, g.speed + 4.5 * dt);
     g.score += dx * .04 * mult(g);
+    // saying hi to the real Tugg at the turnaround
+    const tp = photoX(g.dist + W / 2); if (g.photoAt !== tp && tp - g.dist < W * .32 && tp - g.dist > -200) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .25, 'Hi, real Tugg! +' + p, '#ffd23f', 24); bark(1); }
   }
   if (spd > 0 && !g.over && !g.tut && !g.park) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
@@ -1996,7 +2046,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.8.4';
+const VERSION = '1.8.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
