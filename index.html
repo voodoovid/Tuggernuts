@@ -1509,16 +1509,23 @@ function startSmoke(g) {
 }
 function startWacky(g) {
   const all = ['wobble', 'slow', 'psych', 'flip'];
-  for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
-  g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0)); g.wacky = g.wackyMax = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
-  if ((!g.firstSwap || Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
+  // Thomas: never the same plant change twice in a row. A role swap is never followed by another swap,
+  // and a mix of effects is never the same mix as the plant before (g.lastFx remembers it).
+  const key = fx => fx.slice().sort().join(), wasSwap = (g.lastFx || '').includes('swap');
+  for (let tries = 0; tries < 30; tries++) {
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
+    g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0));
+    if (key(g.fx) !== g.lastFx) break;
+  }
+  g.wacky = g.wackyMax = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
+  if (!wasSwap && (!g.firstSwap || Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
     g.noSwap = 0; g.firstSwap = true;
-    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0;
+    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0; g.lastFx = key(g.fx);
     banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
     setTimeout(() => G && G.fx.includes('swap') && pop(posB(G) + 40, G.b.y - 120, pick(['Woof?', 'Arf arf!', 'Who\'s a good boy?']), '#fff', 20), 1200);
     return;
   }
-  g.noSwap = (g.noSwap || 0) + 1;
+  g.noSwap = (g.noSwap || 0) + 1; g.lastFx = key(g.fx);
   banner('Whoa, dude...', g.fx.map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
 }
 function boxB(g) { const cx = posB(g); if (swp(g)) return [cx - 50, g.b.y - 75, cx + 60, g.b.y - 2]; const top = isDucking(g) ? 84 : 130; return [cx - 13, g.b.y - top, cx + 13, g.b.y - 2]; }
@@ -1846,7 +1853,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.7.3';
+const VERSION = '1.7.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
