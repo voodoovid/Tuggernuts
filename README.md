@@ -2,7 +2,7 @@
 
 An endless runner about Brian and his huge black dog Tug, who can't pass a wall without jumping on it. Built for phone and browser, in a classic TV cartoon style (original characters).
 
-**Version:** 1.5.7
+**Version:** 1.5.8
 
 **Play:** https://voodoovid.github.io/Tuggernuts/
 

@@ -51,10 +51,10 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .board li.me{background:#ffe0ea}
 .score{font-size:54px;line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);margin:8px 0}
 .small{font-size:14px;opacity:.85}
-#tbtns{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none;z-index:3}
+#tbtns{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-end;padding:0 max(30px,calc(env(safe-area-inset-right) + 22px)) max(30px,calc(env(safe-area-inset-bottom) + 22px)) max(30px,calc(env(safe-area-inset-left) + 22px));pointer-events:none;z-index:3}
 body.leftJump #tbtns{justify-content:flex-start}
 body.leftJump #tbtns #bJump{background:rgba(255,154,31,.5)}
-#tbtns button{pointer-events:auto;width:104px;height:104px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:22px;font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
+#tbtns button{pointer-events:auto;width:128px;height:128px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:26px;transition:transform .45s cubic-bezier(.3,1.6,.5,1);font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
 /* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
@@ -88,6 +88,22 @@ claude-share{display:inline-block;margin-top:10px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
 .stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
 .stats .tot{background:#ffd23f}
+/* title screen (Thomas): title floats over the walk, controls in a small corner card */
+.menuOv{display:block;background:none;padding:0;pointer-events:none}
+.menuOv>*{pointer-events:auto}
+.titleFloat{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 16px}
+.titleFloat h1{font-size:clamp(46px,11vw,84px)}
+.titleFloat .tag{color:#fff;font-size:clamp(16px,2.6vw,22px);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);margin-top:4px}
+.mini{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:min(330px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:12px 14px 10px}
+.mini label{margin:0 0 4px;font-size:14px}
+.mini .big{margin-top:8px;font-size:22px;padding:6px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mgrid button{padding:6px 8px;font-size:15px;min-height:40px}
+.mini .foot{margin:8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mini claude-share{margin:0}
+@media (min-aspect-ratio:1/1){.titleFloat{text-align:left;right:auto;max-width:calc(100% - 370px);left:max(18px,env(safe-area-inset-left))}}
+@media (max-aspect-ratio:1/1){.mini{left:0;right:0;margin:0 auto}}
+@media (max-height:420px){.titleFloat h1{font-size:44px}.titleFloat .tag{font-size:15px}.mini{padding:8px 12px}.mini .big{font-size:19px;padding:4px;margin-top:6px}.mgrid button{min-height:34px;padding:4px 6px;font-size:14px}.mgrid{gap:6px}.mini .foot{margin-top:4px}}
 #nick::placeholder { color: #999; opacity: 1; font-style: italic; }
 .mt{margin-top:10px}
 .quad{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -129,24 +145,27 @@ claude-share{display:inline-block;margin-top:10px}
   <button id="bJump" aria-label="Jump">Jump</button>
 </div>
 
-<div id="menu" class="ov">
-  <div class="card cols">
-    <div>
+<div id="menu" class="ov menuOv">
+  <div class="titleFloat">
     <h1 id="title">Tuggernuts</h1>
     <p id="xmasEd" class="xmasEd" hidden>🎄 Christmas Edition 🎄</p>
     <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
-    <label for="nick">Your name on the leaderboard</label>
+  </div>
+  <div class="card mini">
+    <label for="nick">Your name</label>
     <input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian">
     <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
-    <div class="row mt trio"><button id="toHow">How to play</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
-    <claude-share></claude-share>
-    <p class="small">Version <span class="ver"></span></p>
-    </div>
-    <div>
-    <h2>Top walkers</h2>
-    <ol id="board1" class="board"></ol>
-    </div>
+    <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
+    <p class="small foot"><claude-share></claude-share><span>Version <span class="ver"></span></span></p>
+  </div>
+</div>
+
+<div id="boardOv" class="ov" hidden>
+  <div class="card">
+    <h1>Top walkers</h1>
+    <ol id="board1" class="board mt"></ol>
+    <button id="bdBack" class="big">Back</button>
   </div>
 </div>
 
@@ -983,6 +1002,17 @@ const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble:
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
 // Thomas: treats go into the closet the moment they're grabbed
+// Thomas: when Tug is high, the Jump button sometimes wanders off (tapping almost anywhere still jumps)
+function jumpWander(g, rdt) {
+  const el = document.getElementById('bJump'), on = g.wacky > 0 && !g.demo && !g.over && !g.paused;
+  if (!on) { if (g.jmOff) { g.jmOff = false; el.style.transform = ''; } return; }
+  if ((g.jmT = (g.jmT == null ? 1.2 : g.jmT) - rdt) > 0) return;
+  g.jmT = R(1.8, 3.2);
+  if (g.jmOff && Math.random() < .35) { g.jmOff = false; el.style.transform = ''; return; }
+  const r = el.getBoundingClientRect(), maxX = Math.max(0, innerWidth - r.width - 60), maxY = Math.max(0, innerHeight - r.height - 200);
+  const dx = Math.round(R(.15, 1) * maxX) * (document.body.classList.contains('leftJump') ? 1 : -1), dy = -Math.round(R(0, 1) * maxY);
+  g.jmOff = true; el.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.round(R(-25, 25))}deg)`;
+}
 function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); shopAlert(g); } }
 // Thomas: Paw cleaner. Brian always cleans Tug's paws after a walk; each one bought gives the next walk 30 sec of clean paws
 const PAWCOST = 25, PAWSECS = 30;
@@ -1006,17 +1036,22 @@ loadGhost();
 function ghostTick(g, rdt) {
   if (g.demo || g.tut || g.over) return;
   g.pt += rdt;
-  if (g.rec.length < 9000 && g.pt >= g.rec.length * .1) g.rec.push([Math.round(g.dist), Math.round(g.d.y)]);
+  if (g.rec.length < 9000 && g.pt >= g.rec.length * .1) g.rec.push([Math.round(g.dist), Math.round(g.d.y), Math.round(g.score)]);
 }
 let ghostOn = store.get('ghostOn', '0') === '1', ghostCv = null;
 function drawGhost(g) {
   if (!ghostOn || !GHOST || g.demo || g.tut || g.park) return;
   const i = g.pt * 10, a = GHOST.d[Math.floor(i)], b = GHOST.d[Math.floor(i) + 1];
-  if (!a) return;
-  const f = b ? i % 1 : 0, gd = a[0] + ((b ? b[0] : a[0]) - a[0]) * f, gy = a[1] + ((b ? b[1] : a[1]) - a[1]) * f;
-  const startD = GHOST.d[0][0], myStart = g.rec.length ? g.rec[0][0] : g.dist;
-  const x = posT(g) + (gd - startD) - (g.dist - myStart);
-  if (x < -180 || x > W + 20) return;
+  // Thomas: the ghost is a race against your best run's score. It runs ahead when that run had more points
+  // at this moment, falls behind when you're beating it, and its walk ends where that run ended.
+  if (!a) { const best = GHOST.s || 0; if (g.score < best) T('👻 Beat your best: ' + Math.round(best - g.score).toLocaleString() + ' to go', 14, 122, 15, '#e8f4ff', 'left'); else T('👻 New best run!', 14, 122, 15, '#7dff8a', 'left'); return; }
+  const f = b ? i % 1 : 0, gy = a[1] + ((b ? b[1] : a[1]) - a[1]) * f;
+  let gs = a[2] == null ? null : a[2] + (((b && b[2] != null) ? b[2] : a[2]) - a[2]) * f;
+  if (gs == null) gs = (GHOST.s || 0) * i / GHOST.d.length; // best runs saved before 1.5.8 have no score track: assume a steady pace
+  const diff = gs - g.score, px = posT(g);
+  const tx = px + Math.max(-px + 10, Math.min(W - px - 200, diff * .45));
+  g.ghx = g.ghx == null ? tx : g.ghx + (tx - g.ghx) * Math.min(1, 6 * (1 / 60));
+  const x = g.ghx;
   // Tug is drawn into a small buffer and washed pale there, so the ghost looks the same in every browser
   const k = S * DPR, gw = Math.ceil(240 * k), gh = Math.ceil(200 * k), main = ctx;
   if (!ghostCv) ghostCv = document.createElement('canvas');
@@ -1028,7 +1063,8 @@ function drawGhost(g) {
     ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(226,238,255,.8)'; ctx.fillRect(0, 0, 240, 200);
   } finally { ctx = main; }
   ctx.save(); ctx.globalAlpha = .4; ctx.drawImage(ghostCv, x - 45, gy - 184, 240, 200); ctx.restore();
-  ctx.save(); ctx.globalAlpha = .7; T('Best run', x + 90, gy - 140, 14, '#e8f4ff', 'center'); ctx.restore();
+  const d = Math.round(Math.abs(diff)).toLocaleString();
+  ctx.save(); ctx.globalAlpha = .85; T(Math.abs(diff) < 5 ? '👻 Neck and neck!' : diff > 0 ? '👻 Best run · ' + d + ' ahead' : '👻 Best run · ' + d + ' behind', x + 90, gy - 140, 15, diff > 0 ? '#e8f4ff' : '#7dff8a', 'center'); ctx.restore();
 }
 function newGame(demo) {
   return {
@@ -1419,6 +1455,7 @@ function update(dt) {
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); }
   g.sw += ((g.wacky > 0 && g.fx.includes('swap') ? 1 : 0) - g.sw) * Math.min(1, rdt * 3);
   if (g.mud > 0) g.mud = Math.max(0, g.mud - rdt);
+  jumpWander(g, rdt);
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   const grip = g.paws > 0;
   let spd = g.speed * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? .7 : 1) * (g.mud > 1.8 && !grip ? .8 : 1);
@@ -1729,7 +1766,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.7';
+const VERSION = '1.5.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1837,13 +1874,15 @@ shopAlert(null);
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 $('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 $('toHow').addEventListener('click', () => show('howOv'));
+$('toBoard').addEventListener('click', () => show('boardOv'));
+$('bdBack').addEventListener('click', () => show('menu'));
 $('hBack').addEventListener('click', () => show('menu'));
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent = pk && (pk.phase === 'count' || pk.phase === 'run') ? '⇅' : 'Jump'; }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); }
-function startDemo() { $('bJump').classList.remove('off'); G = newGame(true); show('menu'); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); }
+function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
@@ -1895,7 +1934,7 @@ function startGame(practice) {
   unlock();
   if (SAVED) { bankTreats(SAVED); SAVED = null; menuState(); }
   const n = nick.value.trim().slice(0, 16); store.set('name', n);
-  G = newGame(false); show(null);
+  G = newGame(false); show(null); $('bJump').style.transform = '';
   { G.tut = { step: 0, phase: 'demo', t: 0, a: 0, did: null }; G.speed = 230; }
   bark(2);
 }
