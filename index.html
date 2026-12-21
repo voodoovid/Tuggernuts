@@ -1168,6 +1168,8 @@ function drawWorld(g) {
     ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(hand[0], hand[1]);
     ctx.quadraticCurveTo((hand[0] + col[0]) / 2, Math.max(hand[1], col[1]) + sag, col[0], col[1]); ctx.stroke();
   }
+  { const sl = stkLvl(g); if (sl && !g.demo) { const gx = tx + (up ? 78 : 85), gy = dg.y - (up ? 85 : 55), pr = 1 + Math.sin(g.t * 8) * .08, rg = ctx.createRadialGradient(gx, gy, 10, gx, gy, (up ? 95 : 115) * pr);
+    const c = sl > 1 ? '255,210,63' : '127,224,255'; rg.addColorStop(0, `rgba(${c},.75)`); rg.addColorStop(1, `rgba(${c},0)`); ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(gx, gy, (up ? 95 : 115) * pr, 0, 7); ctx.fill(); ctx.restore(); } }
   if (!up) { ctx.globalAlpha = flashT ? .4 : 1; drawTug(tx, dg.y, { ph: g.ph * 1.1, air: !dg.ground, t: g.t, stoned }); }
   ctx.globalAlpha = 1;
   if (g.chase > 0) {
@@ -1252,6 +1254,10 @@ function drawHUD(g) {
   for (let i = 0; i < Math.max(g.lives, 3); i++) heart(30 + i * 30, 66, 1.15, i < g.lives ? '#ff3b5c' : '#ffffff55');
   ctx.save(); ctx.translate(26, 96); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore();
   T('× ' + g.treats, 42, 97, 18, '#fff');
+  { const sk = g.streak || 0, sl = stkLvl(g), nx = STK[sl], c = sl > 1 ? '#ffd23f' : '#7fe0ff'; // combo meter
+    T((sl ? '×' + (1 + sl) + ' ' : '') + 'Streak ' + sk, 16, 124, 17, sl ? c : '#fff');
+    ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 138, 96, 9, 4.5));
+    const f = nx ? Math.min(1, (sk - (sl ? STK[sl - 1] : 0)) / (nx - (sl ? STK[sl - 1] : 0))) : 1; ctx.fillStyle = c; ctx.beginPath(); RR(18, 140, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
   if (g.paused) return; // Thomas: paused, so no banners, timers or street names behind the menu
   const cx = W / 2; let hy = 30 + HUDY;
   if (g.combo >= 2 && !g.park) { T('Wall combo ×' + g.combo, cx, hy, 26, '#7fe0ff', 'center', HUDW); hy += 32; }
@@ -1390,7 +1396,9 @@ function calmZone(g) { const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
-const mult = g => (g.wacky > 0 ? 2 : 1) * (g.chase > 0 ? 2 : 1) * (g.zoom > 0 ? 2 : 1);
+// Thomas (v2.0.3): combo meter. Every new wall Tugg lands on without getting hurt adds to his streak; 8 walls = x2 points, 16 = x3. A hit resets it
+const STK = [8, 16], stkLvl = g => (g.streak || 0) >= STK[1] ? 2 : (g.streak || 0) >= STK[0] ? 1 : 0;
+const mult = g => (g.wacky > 0 ? 2 : 1) * (g.chase > 0 ? 2 : 1) * (g.zoom > 0 ? 2 : 1) * (1 + stkLvl(g));
 function pop(x, y, text, c, size) { G.pops.push({ x, y, text, c, size, life: 1.2 }); }
 function banner(text, sub, c, t) { G.banner = { text, sub, c, t: t || 1.8, max: t || 1.8 }; }
 function sparks(x, y, n, c) { for (let i = 0; i < n; i++) G.parts.push({ k: 'spark', x, y, vx: R(-160, 160), vy: R(-260, -40), life: R(.4, .8), max: .8, r: R(2, 4.5), c: c || pick(['#ffd23f', '#ff5c8a', '#fff', '#7fe0ff']) }); }
@@ -1495,6 +1503,7 @@ function hurt(g, o) {
   if (g.ev) g.ev.hit = true;
   g.lives--; g.inv = 1.7; g.shake = .4;
   const tx = posT(g);
+  if ((g.streak || 0) >= 3) pop(tx + 90, g.d.y - 175, 'Streak lost!', '#7fe0ff', 20); g.streak = 0;
   const at = [tx + 110, g.d.y - (swp(g) ? 190 : 130)];
   const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', fox: 'FOX!!', coyote: 'Coyote stare-down!', log: 'Must... sniff... log...', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', mud: 'Splat!', branch: 'Bonk!', bird: 'Pigeon to the face!' }[o.k];
   pop(at[0], at[1], msg, '#ffd23f', 24);
@@ -1911,6 +1920,7 @@ function update(dt) {
         d.y = top; d.vy = 0; d.ground = true; d.jumps = 0;
         if (g.lastWall !== w.id) {
           g.lastWall = w.id; g.combo++;
+          if (!g.demo && !g.over) { const l0 = stkLvl(g); g.streak = (g.streak || 0) + 1; if (stkLvl(g) > l0) { banner('Streak ×' + (1 + stkLvl(g)) + '!', 'Tugg is glowing · all points ×' + (1 + stkLvl(g)) + ' until he gets hit', stkLvl(g) > 1 ? '#ffd23f' : '#7fe0ff', 2); sfx('life'); } }
           const big = w.h >= 112;
           if (!g.demo && !g.over) {
             const base = w.h < 60 ? 25 : w.h < 100 ? 50 : 100, pts = base * Math.min(g.combo, 6) * mult(g);
@@ -2205,7 +2215,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.0.2';
+const VERSION = '2.0.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
