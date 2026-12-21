@@ -2157,7 +2157,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.2';
+const VERSION = '1.9.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2609,7 +2609,7 @@ function drawLock(now, dt) {
     // sleeps = nights left before Dec 25 on this device's calendar
     const nd = new Date(), sl = Math.max(0, Math.round((new Date(2026, 11, 25).getTime() - new Date(nd.getFullYear(), nd.getMonth(), nd.getDate()).getTime()) / 864e5));
     // Thomas (v1.9.0): sleeps on one line, then (X hours, X minutes, X seconds) underneath
-    const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60, u = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60, u = (n, w) => p2(n) + ' ' + w + 's'; // Thomas: leading zeros (and always plural) so the line keeps the same width
     $('lockCount').innerHTML = 'Only ' + sl + ' More ' + (sl === 1 ? 'Sleep' : 'Sleeps') + '<br><span class="lkSub">(' + u(hh, 'hour') + ', ' + u(mm, 'minute') + ', ' + u(ss, 'second') + ')</span>'; }
   if (c.width !== Math.round(vw * dpr) || c.height !== Math.round(vh * dpr)) { c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr); lockF = null; }
   // keep-out boxes: one per line of text, so the animals can use the space beside the short lines
