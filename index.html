@@ -2100,7 +2100,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.8.7';
+const VERSION = '1.8.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2282,7 +2282,9 @@ function drawTut(g) {
   const line = tu.phase === 'demo' ? 'Watch Tugg…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
   const ly = Math.max(98, 60 + ty + 40);
   if (line) T(line, cx, ly, 22, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center', W - 40);
-  T('One button. Games don\'t get easier than this!', cx, ly + 30, 18, '#ffd23f', 'center', W - 40);
+  // Thomas: lower down, bigger and flashing (on the road, clear of Tugg and the Jump button)
+  { const fl = Math.floor(g.t * 3) % 2, k = 1 + Math.sin(g.t * 6) * .05; ctx.save(); ctx.translate(cx, GY + 36); ctx.scale(k, k);
+    T('One button. Games don\'t get easier than this!', 0, 0, 25, fl ? '#ffd23f' : '#ff5c8a', 'center', W - 330); ctx.restore(); }
 }
 // a walk left via Pause > Quit to menu is kept so it can be continued (Thomas)
 let SAVED = null;
