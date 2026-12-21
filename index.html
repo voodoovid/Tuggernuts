@@ -1798,11 +1798,11 @@ function update(dt) {
   g.t += rdt;
   { const on = g.wacky > 0 && g.fx.includes('flip') ? 1 : 0, fk = g.flipK || 0; if (on !== (fk >= .5 ? 1 : 0) || (fk > 0 && fk < 1)) { g.flipIn = !!on; g.flipK = Math.max(0, Math.min(1, fk + (on ? 1 : -1) * rdt / .9)); } }
   if (g.stop) { // stopped at a sign until a tap; at the park sign Tugg bounces in place, excited
-    const st = g.stop, b0 = Math.floor(st.t / 1.3); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0;
+    const st = g.stop, b0 = Math.floor(st.t / .45); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0;
     // Thomas: Tugg stands on the ground below the pop-up and hops, excited, at both stops
     if (st.y0 === undefined) { st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
-    if (st.k === 'park' && Math.floor(st.t / 1.3) > b0) bark(1);
+    if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); }
@@ -2196,7 +2196,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.9';
+const VERSION = '2.0.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
