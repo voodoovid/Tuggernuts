@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Tuggernuts">
 <meta name="theme-color" content="#ff7a3d">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. One button: tap to jump and double-jump Tug over cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,9 +71,19 @@ body.touch.playing #tbtns{display:flex}
 #bMute.off{background:#ffd9e2}
 @media (min-width:700px) and (min-height:700px){#corner{top:max(28px,calc(env(safe-area-inset-top) + 20px));right:max(28px,calc(env(safe-area-inset-right) + 20px));gap:14px}#corner button{height:64px;font-size:20px;padding:0 20px}}
 body:not(.playing) #corner{display:none}
+/* landscape only (Thomas): in portrait everything freezes behind this screen until the phone is turned */
+#rotOv{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#2a2340;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;touch-action:none}
+#rotOv[hidden]{display:none}
+.rotIn{max-width:100%}
+#rotTug{width:min(240px,60vw);height:auto;display:block;margin:0 auto;background:var(--sky);border-radius:18px}
+.rotPhone{height:96px;display:grid;place-items:center;margin:6px 0 10px}
+.rotPhone i{display:block;width:46px;height:82px;border:4px solid #fff;border-radius:10px;box-shadow:0 0 0 3px var(--ink);background:var(--sky);animation:rotTurn 2.2s ease-in-out infinite}
+@keyframes rotTurn{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.rotPhone i{animation:none;transform:rotate(-90deg)}}
+#rotOv h1{font-size:clamp(30px,9vw,54px)}
+#rotOv p{color:#fff;font-weight:800;font-size:clamp(15px,4.2vw,20px);margin:8px 0 0}
 #rot{display:none;position:fixed;top:calc(max(14px,env(safe-area-inset-top) + 10px) + 62px);left:12px;right:12px;text-align:center;color:#fff;font-weight:800;font-size:15px;z-index:3;pointer-events:none}
 @media (min-width:700px) and (min-height:700px){#rot{top:calc(max(28px,env(safe-area-inset-top) + 20px) + 74px)}}
-@media (orientation:portrait){body.touch.playing #rot{display:block}}
 claude-share{display:inline-block;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 .xmasEd{margin:2px 0 0;font-family:"Luckiest Guy","Arial Black",sans-serif;font-size:24px;letter-spacing:.5px;color:#e0262b;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
@@ -142,7 +154,14 @@ claude-share{display:inline-block;margin-top:10px}
 <body>
 <div id="wrap"><canvas id="c" aria-label="Tuggernuts game"></canvas></div>
 
-<div id="rot">Turn your phone sideways for a bigger view</div>
+<div id="rotOv" hidden>
+  <div class="rotIn">
+    <canvas id="rotTug" width="480" height="400" aria-hidden="true"></canvas>
+    <div class="rotPhone" aria-hidden="true"><i></i></div>
+    <h1 id="rotH">Turn your phone sideways</h1>
+    <p id="rotP">Tuggernuts plays in landscape. Tug is waiting.</p>
+  </div>
+</div>
 <div id="corner">
   <button id="bMute" aria-label="Sound on or off" title="Sound (M)"></button>
   <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic">❚❚</span>Pause</button>
@@ -1144,7 +1163,7 @@ function spawnItem() {
 /* ---------- input ---------- */
 let duckHeld = false;
 function act(a) {
-  const g = G; if (!g || g.demo || g.paused || g.over || g.smoke > 0) return;
+  const g = G; if (ROT || !g || g.demo || g.paused || g.over || g.smoke > 0) return;
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
   if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
   if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tug
@@ -1157,6 +1176,7 @@ function doJump(g, who, ai) {
   else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? .88 : 1) * (g.paws > 0 ? 1.1 : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
+  if (ROT) return;
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') startGame(); return; }
   unlock();
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); if (!e.repeat) act('jump'); }
@@ -1165,7 +1185,7 @@ addEventListener('keydown', e => {
 });
 let tStart = null;
 // tap (almost) anywhere to jump: whole screen except buttons, fields and menus
-document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, claude-share, #corner, #tbtns')) return; unlock(); act('jump'); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, #rotOv, claude-share, #corner, #tbtns')) return; unlock(); act('jump'); });
 const hold = (el, down, up) => { el.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); down(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => up && up()); };
 hold($('bJump'), () => act('jump'));
 
@@ -1775,7 +1795,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.5.9';
+const VERSION = '1.6.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -1940,7 +1960,7 @@ function drawTut(g) {
 let SAVED = null;
 function menuState() { $('cont').hidden = !SAVED; $('play').textContent = SAVED ? 'Start a new walk' : 'Start the walk'; if (!$('menu').hidden) fitAll(); }
 function startGame(practice) {
-  unlock();
+  unlock(); lockLandscape();
   if (SAVED) { bankTreats(SAVED); SAVED = null; menuState(); }
   const n = nick.value.trim().slice(0, 16); store.set('name', n);
   G = newGame(false); show(null); $('bJump').style.transform = '';
@@ -1966,7 +1986,7 @@ $('again').addEventListener('click', () => startGame());
 $('toMenu').addEventListener('click', () => show('menu'));
 $('resume').addEventListener('click', togglePause);
 $('quit').addEventListener('click', () => { if (G && !G.demo && !G.over) { G.paused = true; SAVED = G; } startDemo(); menuState(); });
-$('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); G = SAVED; SAVED = null; menuState(); G.paused = false; togglePause(); });
+$('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); lockLandscape(); G = SAVED; SAVED = null; menuState(); G.paused = false; togglePause(); });
 // leaving mid-walk (closing the tab, switching apps) keeps the treats collected so far
 const bankNow = () => { const g0 = g0treats; if (SAVED) bankTreats(SAVED); if (G && !G.demo && !G.over) bankTreats(G); g0treats = g0; };
 addEventListener('pagehide', bankNow);
@@ -2134,11 +2154,34 @@ async function submitScore(sc) {
   } catch (e) { note.textContent = 'Couldn\'t save to the leaderboard (you may need to be invited to the game).'; }
 }
 
+/* ---------- landscape only (Thomas): portrait freezes the walk behind a "turn your phone" screen ---------- */
+let ROT = false;
+function lockLandscape() { try { const o = screen.orientation; if (o && o.lock) { const p = o.lock('landscape'); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+function checkRot() {
+  const p = innerHeight > innerWidth;
+  if (p === ROT) return;
+  ROT = p; $('rotOv').hidden = !p;
+  if (p) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const walk = G && !G.demo && !G.over;
+    $('rotH').textContent = document.body.classList.contains('touch') ? 'Turn your phone sideways' : 'Make the window wider';
+    $('rotP').textContent = 'Tuggernuts plays in landscape. ' + (walk ? 'Your walk is paused until you turn.' : 'Tug is waiting.');
+  } else { last = performance.now(); relayout(); fitAll(); }
+}
+function drawRotTug(now) {
+  const c = $('rotTug'), main = ctx; ctx = c.getContext('2d');
+  try { ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 240, 200); drawTug(45, 184, { ph: now / 110, air: false, t: now / 1000 }); }
+  finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; }
+}
+addEventListener('resize', checkRot);
+addEventListener('orientationchange', () => setTimeout(checkRot, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', checkRot);
+
 /* ---------- loop + hot reload ---------- */
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (G) { update(dt); draw(); }
+  if (ROT) drawRotTug(now); else if (G) { update(dt); draw(); }
   musicTick();
   requestAnimationFrame(frame);
 }
@@ -2147,6 +2190,7 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ G: G && !G.demo && !G.over ? G : 
 const boot = d => {
   if (d && d.G && d.G.b) { G = d.G; G.paused = true; show('pauseOv'); }
   else startDemo();
+  checkRot(); lockLandscape();
   requestAnimationFrame(t => { last = t; frame(t); });
 };
 let booted = false; const boot1 = d => { if (booted) return; booted = true; boot(d); };
