@@ -63,6 +63,12 @@ body.touch.playing #tbtns{display:flex}
 #corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:grid;grid-template-columns:auto;gap:10px;z-index:4}
 #bCloset{grid-column:2;justify-content:center}
 .ready{animation:shopPulse 1s ease-in-out infinite}
+/* Thomas (v2.0.2): at pauses and sign stops, a flashing hint to visit the Closet */
+.hint{position:relative;animation:shopPulse .8s ease-in-out infinite}
+#bCloset.hint::after{content:'▲ Check out the Closet!';position:absolute;top:calc(100% + 10px);right:0;white-space:nowrap;font:800 17px Nunito,system-ui,sans-serif;color:#ffd23f;text-shadow:0 0 3px #16121a,0 2px 0 #16121a,0 -1px 0 #16121a,2px 0 0 #16121a,-2px 0 0 #16121a;animation:hintBob .5s ease-in-out infinite alternate;pointer-events:none}
+#pCloset.hint::after{content:'👇';position:absolute;bottom:calc(100% - 8px);left:50%;font-size:34px;filter:drop-shadow(0 2px 0 #16121a);line-height:1;animation:hintBobX .5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes hintBob{from{transform:translateY(0);opacity:1}to{transform:translateY(5px);opacity:.55}}
+@keyframes hintBobX{from{transform:translate(-50%,0)}to{transform:translate(-50%,-6px)}}
 @keyframes shopPulse{0%,100%{background:#fff;box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{background:#ffd23f;box-shadow:0 0 0 6px rgba(255,210,63,.55)}}
 .shop button.buy{background:#c9f7c2}
 #corner button{height:54px;min-width:54px;padding:0 16px;border-radius:16px;font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -1317,6 +1323,8 @@ function pawTrigger(g) {
   pop(W / 2, H * .36, '🧼 Paw cleaner! No slipping for ' + PAWSECS + ' sec', '#8fd0ff', 22);
 }
 // Thomas: when you can afford something new, the Closet buttons pulse (and the walk says so once)
+// show the Closet hint when something new can be bought, otherwise only now and then
+function closetHint(g) { g.hintN = (g.hintN || 0) + 1; return canBuy() || g.hintN % 3 === 1; }
 function canBuy() { const bank = +store.get('bank', 0) || 0, own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].some(([sl, i]) => i.cost > 0 && i.cost <= bank && !own.includes(sl + ':' + i.id)); }
 function shopAlert(g) {
   const can = canBuy();
@@ -1801,7 +1809,7 @@ function update(dt) {
   if (g.stop) { // stopped at a sign until a tap; at the park sign Tugg bounces in place, excited
     const st = g.stop, b0 = Math.floor(st.t / .45); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0; g.pops = []; g.banner = null; g.place = null;
     // Thomas: Tugg stands on the ground below the pop-up and hops, excited, at both stops
-    if (st.y0 === undefined) { st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
+    if (st.y0 === undefined) { st.hint = closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
     return; }
@@ -2197,7 +2205,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.0.1';
+const VERSION = '2.0.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2401,6 +2409,7 @@ function startGame(practice) {
 function togglePause() {
   if (!G || G.demo || G.over) return;
   G.paused = !G.paused;
+  $('pCloset').classList.toggle('hint', G.paused && closetHint(G));
   if (G.paused) { const c = G.got || {}, st = $('pauseStats'); st.textContent = '';
     for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); } }
   show(G.paused ? 'pauseOv' : null);
@@ -2714,6 +2723,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (LOCKED) drawLock(now, dt); else if (ROT) drawRotTug(now); else if (G) { update(dt); draw(); }
+  { const h = !!(G && G.stop && G.stop.hint && !G.paused), b = $('bCloset'); if (b.classList.contains('hint') !== h) b.classList.toggle('hint', h); }
   musicTick();
   requestAnimationFrame(frame);
 }
