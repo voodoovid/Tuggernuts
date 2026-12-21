@@ -1147,6 +1147,12 @@ function drawWorld(g) {
   ctx.fillStyle = '#6f727d'; ctx.fillRect(-60, GY + 22, W + 120, H - GY + 60);
   ctx.beginPath(); ctx.moveTo(-60, GY + 14); ctx.lineTo(W + 60, GY + 14); ctx.stroke();
   ctx.fillStyle = '#ffd23f'; for (let x = -(d % 120) - 60; x < W + 60; x += 120) ctx.fillRect(x, GY + 40, 56, 6);
+  if (wd) { // Thomas (v2.0.9): no road in the park: mossy forest floor below the trail instead
+    const a = Math.max(-60, LB(WS[0], 1)), b = Math.min(W + 60, LB(WS[1], 1));
+    if (b > a) { ctx.fillStyle = '#4f7f36'; ctx.fillRect(a, GY + 14, b - a, H - GY + 60);
+      ctx.fillStyle = '#3e6b2b'; for (let i = Math.ceil((a + d) / 46); i * 46 - d <= b; i++) { ctx.beginPath(); ctx.ellipse(i * 46 - d + hsh(i) * 30, GY + 30 + hsh(i + .3) * 34, 14 + hsh(i + .6) * 10, 5, 0, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#7a5a34'; for (let i = Math.ceil((a + d) / 130); i * 130 - d <= b; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - d + hsh(i + .1) * 60, GY + 22 + hsh(i + .8) * 10, 18, 3, hsh(i) * .4 - .2, 0, 7); ctx.fill(); }
+      ctx.beginPath(); ctx.moveTo(a, GY + 14); ctx.lineTo(b, GY + 14); ctx.stroke(); } }
   if (xon) {
     // the crossing: asphalt through the sidewalk, zebra bars Brian walks over, and the street sign on the corner
     const sl = y => -(y - xy1) * 14 / 48, hw = XW / 2, yb = GY + 23;
@@ -1217,7 +1223,10 @@ function drawWorld(g) {
     ctx.save(); ctx.translate(sx + 34, sy - Math.abs(Math.sin(g.t * 9)) * 26); ctx.scale(-1, 1); drawObs({ k: 'squirrel', x: 0, y: 0 }, g.t); ctx.restore();
   }
   for (const o of g.obs) if (o.k === 'branch' || o.k === 'bird') drawObs(o, g.t);
-  for (const c of g.cars) drawCar(c, g.t);
+  { // cars stay on the street: none are drawn over the park
+    const ca = wd ? LB(WS[0], 1) : 0, cb = wd ? LB(WS[1], 1) : 0; ctx.save();
+    if (wd && cb > ca) { ctx.beginPath(); ctx.rect(-200, -60, Math.max(0, ca + 200), H + 120); ctx.rect(cb, -60, Math.max(0, W + 200 - cb), H + 120); ctx.clip(); }
+    for (const c of g.cars) drawCar(c, g.t); ctx.restore(); }
   if (g.ev && g.ev.k === 'truck') drawTruck(g.ev.x);
   if (g.ev && g.ev.k === 'mail') drawCarrier(g.ev.x, GY, g.t);
   if (g.ev && g.ev.k === 'fetch') {
@@ -1246,6 +1255,17 @@ function drawWorld(g) {
     else if (p.k === 'drop') { ctx.fillStyle = '#59b4f0'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
     else if (p.k === 'dust') { ctx.fillStyle = `rgba(214,200,172,${a * .75})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.7 - a), 0, 7); ctx.fill(); }
     else if (p.k === 'mud') { ctx.fillStyle = '#6b4320'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  }
+  if (wd) { // Thomas (v2.0.9): in the park, trees pass by in front (faster than the trail, a little see-through so play stays readable)
+    const f = 1.7, SP = 760, a = Math.max(-260, LB(WS[0], f) + 80), b = Math.min(W + 260, LB(WS[1], f) - 80), o = d * f;
+    ctx.save(); ctx.globalAlpha = .84; ctx.lineWidth = 3; ctx.strokeStyle = OL;
+    for (let i = Math.ceil((a + o + 130) / SP); i * SP - o - 130 <= b; i++) { const x = i * SP - o + hsh(i + .9) * 260 - 130; if (x < a || x > b) continue;
+      P('#5b3a1e', () => RR(x - 22, -40, 44, H + 80, 6));
+      ctx.save(); ctx.strokeStyle = '#3f2814'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let k = 0; k < 6; k++) { const yy = 10 + k * 72 + hsh(i + k) * 20; ctx.moveTo(x - 12 + (k % 3) * 9, yy); ctx.lineTo(x - 9 + (k % 3) * 9, yy + 34); } ctx.stroke(); ctx.restore();
+      fir(x, 120 + hsh(i + .2) * 40, 300, 250, i % 2 ? '#1d5a30' : '#246a38', false);
+      P('#2f8a44', () => { for (const [dx, dy] of [[-40, -18], [-22, -34], [0, -40], [22, -34], [40, -18]]) { ctx.moveTo(x, H + 4); ctx.quadraticCurveTo(x + dx * .5, H + dy, x + dx * 1.6, H + dy * .9); ctx.quadraticCurveTo(x + dx * .6, H + dy * .4, x, H + 4); } });
+    }
+    ctx.restore();
   }
   const mir = MIR; MIR = false; // Thomas: pop-up text mirrors with the world when walking backwards
   for (const p of (g.paused || g.stop ? [] : g.pops)) { // Thomas: no pop-up words behind a pause or a sign stop
@@ -2101,7 +2121,7 @@ function update(dt) {
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
     if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
     if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !calmZone(g)) startChase(g);
-    if ((g.carT -= dt) <= 0) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
+    if ((g.carT -= dt) <= 0 && !inWoods(g.dist + W / 2)) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
   for (const c of g.cars) {
     c.x += (c.left ? -(dx + c.v * dt) : c.v * dt - dx * .2);
@@ -2220,7 +2240,7 @@ function update(dt) {
   for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : p.k === 'dust' ? dx : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke' && p.k !== 'dust') p.vy += 900 * rdt; }
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
-    if (!g.ev) { if (g.chase <= 0 && !high(g) && !g.boss && (g.evT -= dt) <= 0 && !calmZone(g)) startEvent(g); }
+    if (!g.ev) { if (g.chase <= 0 && !high(g) && !g.boss && (g.evT -= dt) <= 0 && !calmZone(g) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
@@ -2451,7 +2471,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.0.8';
+const VERSION = '2.0.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
