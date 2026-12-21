@@ -1188,6 +1188,12 @@ function drawWorld(g) {
   }
 
   if (g.ev && g.ev.k === 'sprinkler') { ctx.fillStyle = 'rgba(89,180,240,.35)'; ctx.fillRect(g.ev.x, GY - 34, g.ev.w, 48); }
+  if (!g.demo) for (const n of [(g.lap || 0) - 1, g.lap || 0]) { // Thomas (v2.1.7): a HOME arch over the sidewalk where each lap ends, so the finish is something you can see coming
+    const hx = homeX(n) - d + 78; if (n < 0 || hx < -140 || hx > W + 140) continue; /* set just past the street sign so it never covers it */ const top = GY - 232;
+    ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+    for (const px of [hx - 96, hx + 96]) { for (let k = 0; k < 8; k++) P(k % 2 ? '#fff' : '#e0262b', () => ctx.rect(px - 7, top + 34 + k * 20.5, 14, 20.5)); P('#ffd23f', () => E(px, top + 30, 10, 10)); }
+    P('#e0262b', () => RR(hx - 112, top - 14, 224, 46, 10)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); RR(hx - 106, top - 8, 212, 34, 6); ctx.stroke(); ctx.restore();
+    T(n < (g.lap || 0) ? '🏠 Home! Lap ' + (n + 1) + ' ✓' : '🏠 Home · Lap ' + (n + 1), hx, top + 10, 22, '#fff', 'center', 196); }
   for (const w of g.walls) drawWall(w);
   for (const it of g.items) drawItem(it, g.t);
   if (g.boss) drawBoss(g);
@@ -2138,10 +2144,11 @@ function update(dt) {
 }
     if (g.place && (g.place.t -= dt) <= 0) g.place = null;
     // Thomas (v2.1.5): a goal beyond the high score. The route loops from Wallace St. out to Pacific Spirit and back; every time Tugg gets back to Wallace he has made it home: one lap
-    if (g.dist + posT(g) + 100 > homeX(g.lap)) { g.lap++; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
+    if (!(g.lap >= 0)) g.lap = Math.max(0, Math.floor((g.dist + posT(g) + 100 - homeX(0)) / (XN * XS)) + 1); // a walk saved by an older version has no lap count yet: start from where it is
+    if (g.dist + posT(g) + 100 > homeX(g.lap) && !g.park && !g.boss && !g.stop) { g.lap++; g.homeT = 4; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
       if (g.lap > (+store.get('laps', 0) || 0)) store.set('laps', g.lap);
       banner('Made it home!', 'Lap ' + g.lap + ' done · +' + p.toLocaleString() + ' · 🦴 +20 · Tugg wants to go again', '#ffd23f', 3.2); sfx('life'); setTimeout(() => sfx('wall'), 350);
-      for (let i = 0; i < 5; i++) sparks(W * (.15 + .175 * i), H * .3 + (i % 2) * 40, 14); }
+      for (let i = 0; i < 5; i++) sparks(W * (.15 + .175 * i), H * .3 + (i % 2) * 40, 14); g.evT = Math.max(g.evT, 3.5); }
   }
   // Thomas: the walk stops at the park sign and at the real-Tugg board until you tap
   if (!g.demo && !g.over && !g.tut && !g.park && g.smoke <= 0) { const ws = woodsSpan(g.dist + W / 2), px = ws[0] - 110 - g.dist, tp = photoX(g.dist + W / 2), qx = tp - g.dist;
@@ -2510,7 +2517,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.6';
+const VERSION = '2.1.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
