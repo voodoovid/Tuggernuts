@@ -1788,7 +1788,7 @@ function hurt(g, o) {
   const tx = posT(g);
   if ((g.streak || 0) >= 3) pop(tx + 90, g.d.y - 175, 'Streak lost!', '#7fe0ff', 20); g.streak = 0;
   const at = [tx + 110, g.d.y - (swp(g) ? 190 : 130)];
-  const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', fox: 'FOX!!', coyote: 'Coyote stare-down!', log: 'Must... sniff... log...', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', mud: 'Splat!', branch: 'Bonk!', bird: 'Pigeon to the face!' }[o.k];
+  const msg = { bag: 'Mail bag to the face!', sprinkler: 'Soaked!', squirrel: 'SQUIRREL!!', cat: g.who === 'tug' ? 'CAT!!' : 'Tripped on a cat!', dog: 'Butt-sniff break!', fox: 'FOX!!', coyote: 'Coyote stare-down!', log: 'Must... sniff... log...', hydrant: 'Must... sniff...', trash: 'Trash can crash!', skate: 'Skateboard wipeout!', puddle: 'Splash!', mud: 'Splat!', branch: 'Bonk!', bird: 'Pigeon to the face!', can: 'Bonked by a can!' }[o.bs && o.k === 'trash' ? 'bstrash' : o.k] || (o.bs ? 'Trash to the face!' : 'Ouch!');
   pop(at[0], at[1], msg, '#ffd23f', 24);
   if (o.k === 'cat') critter('hiss'); else if (o.k === 'fox') critter('fox');
   if (g.who === 'tug') {
@@ -2510,7 +2510,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.5';
+const VERSION = '2.1.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
