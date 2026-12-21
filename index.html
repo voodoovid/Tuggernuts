@@ -1373,6 +1373,10 @@ const swp = g => g.sw > .5;
 // Thomas (revised): the night walk (flashlight) can't START during zoomies or plant mode,
 // but zoomies or the plant may start during a night walk. Role swap and night walk never overlap.
 const noNight = g => g.zoom > 0 || g.smoke > 0 || g.wacky > 0;
+// Thomas: the dog park, the Pacific Spirit stop and the real-Tugg stop never start while any effect is running
+const anyFx = g => g.wacky > 0 || g.smoke > 0 || g.zoom > 0 || g.chase > 0 || !!g.ev || g.joy > 0;
+// the stretch from well before the park sign to just past the real-Tugg board: no new effects start here, so both stops come in the clear
+function calmZone(g) { const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500, b = photoX(g.dist + W / 2) + 300, x = g.dist + W; return x > a && g.dist < b; }
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
@@ -1511,7 +1515,7 @@ function doSwitch(g) {
 }
 function startEvent(g) {
   const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 4000 && g.dist < wsp[1]; // no dog-park shortcut that would skip the park sign or the real-Tugg board
-  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park'));
+  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && e === 'park'));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
   const k = opts.includes('park') && g.sinceP >= 3 ? 'park' : pick(opts); g.lastEv = k; if (k === 'park') g.sinceP = 0;
@@ -1829,16 +1833,19 @@ function update(dt) {
   }
   // Thomas: the walk stops at the park sign and at the real-Tugg board until you tap
   if (!g.demo && !g.over && !g.tut && !g.park && g.smoke <= 0) { const ws = woodsSpan(g.dist + W / 2), px = ws[0] - 110 - g.dist, tp = photoX(g.dist + W / 2), qx = tp - g.dist;
-    if (g.placeW !== ws[0] && px < W * .62 && px > -60) { g.placeW = ws[0]; g.stop = { k: 'park', t: 0 }; bark(1); }
+    // an effect still running as a stop comes up: let it wind down early so the stop can happen in the clear
+    if (anyFx(g) && ((g.placeW !== ws[0] && px < W * .45 && px > -60) || (g.photoAt !== tp && qx < W * .45 && qx > -60))) {
+      if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.ev && g.ev.k !== 'park') endEvent(g); }
+    if (anyFx(g)) {} else if (g.placeW !== ws[0] && px < W * .62 && px > -60) { g.placeW = ws[0]; g.stop = { k: 'park', t: 0 }; bark(1); }
     else if (g.photoAt !== tp && qx < W * .62 && qx > -60) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
-    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
+    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
-    if (!g.demo && g.who === 'tug' && (g.ballT -= dt) <= 0) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
-    if (g.who === 'tug' && g.chase <= 0 && g.smoke <= 0 && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0) startChase(g);
+    if (!g.demo && g.who === 'tug' && (g.ballT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
+    if (g.who === 'tug' && g.chase <= 0 && g.smoke <= 0 && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !calmZone(g)) startChase(g);
     if ((g.carT -= dt) <= 0) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
   for (const c of g.cars) {
@@ -1956,7 +1963,7 @@ function update(dt) {
   for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : p.k === 'dust' ? dx : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke' && p.k !== 'dust') p.vy += 900 * rdt; }
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
-    if (!g.ev) { if (g.chase <= 0 && g.smoke <= 0 && (g.evT -= dt) <= 0) startEvent(g); }
+    if (!g.ev) { if (g.chase <= 0 && g.smoke <= 0 && (g.evT -= dt) <= 0 && !calmZone(g)) startEvent(g); }
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
@@ -2000,6 +2007,7 @@ function draw() {
 
 /* ---------- audio ---------- */
 let AC = null, master = null, musicBus = null, noiseBuf = null, muted = store.get('muted', '0') === '1';
+for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, () => { if (AC && AC.state !== 'running') AC.resume(); }, { capture: true, passive: true });
 function unlock() {
   try {
     if (!AC) {
@@ -2010,7 +2018,7 @@ function unlock() {
       musicBus = AC.createGain(); musicBus.gain.value = .3; musicBus.connect(master);
       noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
     }
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state !== 'running') AC.resume();
     musicOn = true;
   } catch (e) { AC = null; }
 }
@@ -2027,15 +2035,24 @@ function noise(t, d, v, dest, hp) {
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
   s.connect(f); f.connect(g); g.connect(dest || master); s.start(t, Math.random() * .5); s.stop(t + d + .02);
 }
+// Thomas: a low, deep big-dog "WOOF". The old bark was filtered down below 350 Hz, which a phone speaker can't play,
+// so it was silent on his iPhone (meows came through). Now the pitch stays low (~150 Hz falling to ~90 Hz) but it is
+// driven through a soft clipper for rich harmonics and two mouth formants (about 550 and 1300 Hz) that phones can play.
+let barkCurve = null;
 function bark(n) {
-  if (!AC) return; const t0 = AC.currentTime;
+  if (!AC) return; if (AC.state !== 'running') AC.resume();
+  if (!barkCurve) { barkCurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; barkCurve[i] = Math.tanh(x * 3.2); } }
+  const t0 = AC.currentTime + .01;
   for (let i = 0; i < n; i++) {
-    const t = t0 + i * .2, o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(115, t + .15);
-    f.type = 'lowpass'; f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(350, t + .15); f.Q.value = 4;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .18);
-    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + .2);
-    noise(t, .05, .35, master, 900);
+    const t = t0 + i * .3, d = .26 + Math.random() * .04, p = .92 + Math.random() * .16;
+    const o = AC.createOscillator(), sub = AC.createOscillator(), sg = AC.createGain(), ws = AC.createWaveShaper(), pre = AC.createGain(), out = AC.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(120 * p, t); o.frequency.linearRampToValueAtTime(158 * p, t + .035); o.frequency.exponentialRampToValueAtTime(88 * p, t + d);
+    sub.type = 'sine'; sub.frequency.setValueAtTime(60 * p, t); sub.frequency.linearRampToValueAtTime(79 * p, t + .035); sub.frequency.exponentialRampToValueAtTime(44 * p, t + d); sg.gain.value = .5;
+    pre.gain.value = 1.6; ws.curve = barkCurve; o.connect(pre); sub.connect(sg); sg.connect(pre); pre.connect(ws);
+    for (const [fq, q, v] of [[550, 1.6, 1], [1300, 2.4, .55], [2600, 3, .18]]) { const f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(fq * 1.15, t); f.frequency.exponentialRampToValueAtTime(fq * .8, t + d); f.Q.value = q; g.gain.value = v; ws.connect(f); f.connect(g); g.connect(out); }
+    out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(1.5, t + .018); out.gain.setValueAtTime(1.5, t + .06); out.gain.exponentialRampToValueAtTime(.0001, t + d);
+    out.connect(master); o.start(t); sub.start(t); o.stop(t + d + .05); sub.stop(t + d + .05);
+    noise(t, .07, .5, master, 500); // the breathy chuff at the start of the woof
   }
 }
 // critter voices (Thomas: cats meow; foxes yip; coyotes howl; other dogs yap)
@@ -2157,7 +2174,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.3';
+const VERSION = '1.9.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
