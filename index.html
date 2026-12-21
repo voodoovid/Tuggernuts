@@ -1514,7 +1514,7 @@ function doSwitch(g) {
   sfx('switch'); bark(1);
 }
 function startEvent(g) {
-  const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 4000 && g.dist < wsp[1]; // no dog-park shortcut that would skip the park sign or the real-Tugg board
+  const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tugg board
   const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && e === 'park'));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
@@ -1834,10 +1834,12 @@ function update(dt) {
   // Thomas: the walk stops at the park sign and at the real-Tugg board until you tap
   if (!g.demo && !g.over && !g.tut && !g.park && g.smoke <= 0) { const ws = woodsSpan(g.dist + W / 2), px = ws[0] - 110 - g.dist, tp = photoX(g.dist + W / 2), qx = tp - g.dist;
     // an effect still running as a stop comes up: let it wind down early so the stop can happen in the clear
-    if (anyFx(g) && ((g.placeW !== ws[0] && px < W * .45 && px > -60) || (g.photoAt !== tp && qx < W * .45 && qx > -60))) {
+    // v1.9.6 (Thomas got into the woods without the sign stop): a stop that was missed still happens later, anywhere inside the woods
+    const inW2 = g.dist + W / 2 < ws[1], dueP = g.placeW !== ws[0] && px < W * .62 && inW2, dueT = g.photoAt !== tp && qx < W * .62 && inW2;
+    if (anyFx(g) && ((dueP && px < W * .45) || (dueT && qx < W * .45))) {
       if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.ev && g.ev.k !== 'park') endEvent(g); }
-    if (anyFx(g)) {} else if (g.placeW !== ws[0] && px < W * .62 && px > -60) { g.placeW = ws[0]; g.stop = { k: 'park', t: 0 }; bark(1); }
-    else if (g.photoAt !== tp && qx < W * .62 && qx > -60) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
+    if (anyFx(g)) {} else if (dueP) { g.placeW = ws[0]; g.stop = { k: 'park', t: 0 }; bark(1); }
+    else if (dueT) { g.photoAt = tp; const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
@@ -2190,7 +2192,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '1.9.5';
+const VERSION = '1.9.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
