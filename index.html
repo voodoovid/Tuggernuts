@@ -275,7 +275,7 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv #extraRow .nm{align-self:end}
 #closetOv #extraRow .perk{font-size:calc(var(--u)*2.5);min-height:0;color:#1d5fa8}
 #closetOv #extraRow small{font-size:calc(var(--u)*3.1);align-self:start}
-#shopNote{position:absolute;left:50%;bottom:calc(var(--u)*1.2);transform:translateX(-50%);margin:0;max-width:92%;background:#16121a;color:#fff;font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.2;padding:.45em 1em;border-radius:999px;text-align:center;pointer-events:none;z-index:5;animation:noteFade 4s ease-in forwards}
+#shopNote{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;max-width:92%;background:#16121a;color:#fff;font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.2;padding:.45em 1em;border-radius:999px;text-align:center;pointer-events:none;z-index:5;animation:noteFade 2.6s ease-in forwards;white-space:nowrap}
 #shopNote:empty{display:none}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
 @media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
@@ -355,8 +355,8 @@ claude-share{display:inline-block;margin-top:10px}
     <div id="collarRow" class="shop big6" data-t="collar"></div>
     <div id="hatRow" class="shop big6" data-t="hat"></div>
     <div id="extraRow" class="shop big6" data-t="extra"></div>
-    <p id="shopNote"></p>
   </div>
+  <p id="shopNote"></p>
 </div>
 <div id="badgeOv" class="ov" hidden>
   <div class="card">
@@ -3429,12 +3429,12 @@ function renderCloset(note) {
       b.addEventListener('click', () => {
         if (!have) {
           const bk = +store.get('bank', 0) || 0;
-          if (bk < it.cost) { renderCloset('You need ' + (it.cost - bk) + ' more treats for the ' + itemName(slot, it) + '.'); return; }
+          if (bk < it.cost) { renderCloset('Need ' + (it.cost - bk) + ' more 🦴'); return; }
           buyItem(slot, it);
         }
         LOOK[slot] = it.id; store.set(slot, it.id);
         const pw = PERK[it.id] ? ' Power: ' + PERK[it.id] + '.' : '';
-        renderCloset((have ? 'Tugg is wearing the ' + itemName(slot, it) + '.' : 'Bought! Tugg is wearing the ' + itemName(slot, it) + '.') + pw.replace('\n', ' · '));
+        renderCloset(have ? '' : 'Bought!' + (PERK[it.id] ? ' ' + PERK[it.id].replace('\n', ' · ') : ''));
       });
       box.append(b);
     }
@@ -3451,11 +3451,11 @@ function renderCloset(note) {
     b.append(top, nm, pk0, st);
     b.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
-      if ((+store.get('paws', 0) || 0) >= PAWMAX) { renderCloset('Tugg can carry ' + PAWMAX + ' paw cleaners at most. Use one first.'); return; }
-      if (bk < PAWCOST) { renderCloset('You need ' + (PAWCOST - bk) + ' more treats for a paw cleaner.'); return; }
+      if ((+store.get('paws', 0) || 0) >= PAWMAX) { renderCloset('Bag is full: ' + PAWMAX + ' at most'); return; }
+      if (bk < PAWCOST) { renderCloset('Need ' + (PAWCOST - bk) + ' more 🦴'); return; }
       store.set('bank', bk - PAWCOST); sfx('life');
       // Thomas: it waits in the bag (mid-walk too) and its 30 sec start at the first mud or water.
-      store.set('paws', (+store.get('paws', 0) || 0) + 1); renderCloset('Bought! It kicks in at the first mud or water: no slipping for ' + PAWSECS + ' sec.');
+      store.set('paws', (+store.get('paws', 0) || 0) + 1); renderCloset('Bought! It kicks in at the first mud');
     });
     // Thomas (v2.3.1): the paw washer, 2000 treats, good for 10 round trips, sparkles like the raincoat
     const w = document.createElement('button'), wOn = WASH > 0, wCan = !wOn && bank >= WASHCOST; w.className = (wOn ? 'on' : wCan ? 'buy' : 'locked') + ' rain'; addStars(w);
@@ -3466,10 +3466,10 @@ function renderCloset(note) {
       w.append(t2, n2, p2, s2); }
     w.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
-      if (WASH > 0) { renderCloset('The paw washer is still good for ' + WASH + ' round trip' + (WASH > 1 ? 's' : '') + '.'); return; }
-      if (bk < WASHCOST) { renderCloset('You need ' + (WASHCOST - bk) + ' more treats for the paw washer.'); return; }
+      if (WASH > 0) { renderCloset('Still good for ' + WASH + ' round trip' + (WASH > 1 ? 's' : '')); return; }
+      if (bk < WASHCOST) { renderCloset('Need ' + (WASHCOST - bk) + ' more 🦴'); return; }
       store.set('bank', bk - WASHCOST); WASH = WASHTRIPS; store.set('washer', WASH); sfx('life'); bark(1);
-      renderCloset('Bought! Clean paws for the next ' + WASHTRIPS + ' round trips: mud and water never slow Tugg.');
+      renderCloset('Bought! Clean paws for ' + WASHTRIPS + ' round trips');
     });
     box.append(b, w); }
   { const n = $('shopNote'); n.textContent = note || ''; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
