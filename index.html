@@ -314,7 +314,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird and points double.</div>
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
-      <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. Jump the trash it throws until its bar runs out: +1000.</div>
+      <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
       <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
       <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
     </div>
@@ -1586,7 +1586,7 @@ function bossTick(g, rdt) {
     const tp = photoX(g.dist + W / 2), ws = woodsSpan(g.dist + W / 2), x = g.dist + W / 2;
     if (g.photoAt !== tp || g.bossAt === tp || x < tp + 500 || x > ws[1] - 900 || g.who !== 'tug' || g.smoke > 0) return;
     if (anyFx(g)) { windDown(g); return; }
-    g.bossAt = tp; g.boss = { t: 0, phase: 'in', x: W + 180, hp: 10, max: 10, throwT: .8, n: 0, wind: 0, hop: 0 };
+    g.bossAt = tp; g.boss = { t: 0, phase: 'in', x: W + 180, hp: 12, max: 12, throwT: .8, n: 0, wind: 0, hop: 0 };
     const tx = posT(g); g.obs = g.obs.filter(o => o.x < tx - 20); g.walls = g.walls.filter(w => w.x < tx + 150);
     banner('Giant raccoon!', 'It won\'t share the trail · jump the trash it throws', '#d6dbe0', 2.4); critter('growl'); bark(2);
     return;
@@ -1596,7 +1596,7 @@ function bossTick(g, rdt) {
   else if (bs.phase === 'fight') {
     bs.x += (home + Math.sin(bs.t * 1.3) * 14 - bs.x) * Math.min(1, rdt * 4);
     if (bs.wind > 0) { bs.wind -= rdt; if (bs.wind <= 0) bossThrow(g, bs); }
-    else if ((bs.throwT -= rdt) <= 0) { bs.wind = .45; bs.throwT = R(1.2, 1.7) * (bs.hp <= 4 ? .8 : 1); }
+    else if ((bs.throwT -= rdt) <= 0) { bs.wind = .45; bs.throwT = R(1.0, 1.45) * (bs.hp <= bs.max / 2 ? .8 : 1); }
     if (bs.hp <= 0 || bs.t > 35) {
       bs.phase = 'out'; bs.t = 0; g.obs = g.obs.filter(o => !o.bs || o.x < posT(g));
       if (bs.hp <= 0) { const p = 1000 * mult(g); g.score += p; banner('Raccoon defeated!', 'You outjumped it · +' + p, '#ffd23f', 2.6); sfx('life'); bark(2); mprog('boss');
@@ -1606,9 +1606,18 @@ function bossTick(g, rdt) {
   } else { bs.x += 560 * rdt; if (bs.x > W + 300) g.boss = null; }
 }
 function bossThrow(g, bs) {
-  bs.n++; bs.hop = .3; const big = bs.n % 4 === 0, pair = !big && bs.n % 3 === 0;
-  const mk = (dx, k) => g.obs.push({ k, t: 'tug', x: bs.x - 70 + dx, vx: -R(250, 320) * (k === 'trash' ? .8 : 1), y: GY, hit: false, passed: false, bs: 1, ...SIZES[k] });
-  mk(0, big ? 'trash' : 'can'); if (pair) mk(200, 'can');
+  // Thomas (v2.2.0: "way too easy"): throws come at different heights. roll = along the ground, lob = thrown high and bouncing,
+  // mid = flies flat at body height (a grounded Tugg gets hit), volley = three in a row (double jump), tower = trash can with a can on top
+  bs.n++; bs.hop = .3; const hard = bs.hp <= bs.max / 2, v = -R(250, 340) * (hard ? 1.08 : 1);
+  const mk = (dx, k, o2) => { const o = { k, t: 'tug', x: bs.x - 70 + dx, vx: v * (k === 'trash' ? .85 : 1), y: GY, hit: false, passed: false, bs: 1, ...SIZES[k], ...(o2 || {}) }; g.obs.push(o); return o; };
+  const opts = ['roll', 'lob', 'mid', 'volley', 'tower'].concat(hard ? ['lob', 'mid'] : []);
+  let pk = pick(opts); if (pk === bs.last && Math.random() < .7) pk = pick(opts); bs.last = pk;
+  if (bs.n === 1) pk = 'roll';
+  if (pk === 'roll') mk(0, 'can');
+  else if (pk === 'lob') mk(0, 'can', { y: GY - 150, vy: -R(120, 260), fy: 1300, bn: .72 });
+  else if (pk === 'mid') mk(0, 'can', { y: GY - R(38, 62) });
+  else if (pk === 'volley') { mk(0, 'can'); mk(95, 'can'); mk(190, 'can'); }
+  else { mk(0, 'trash'); mk(5, 'can', { y: GY - 44, vx: v * .85 }); }
   if (Math.random() < .4) critter('growl');
 }
 function drawBoss(g) {
@@ -1799,6 +1808,7 @@ function mudSplat(g) {
 }
 function hurt(g, o) {
   if (o.k === 'mud') { mudSplat(g); return; }
+  if (o.bs && g.boss && g.boss.phase === 'fight') { g.boss.hp = Math.min(g.boss.max, g.boss.hp + 1); pop(g.boss.x, GY - 250, 'Raccoon cheers!', '#e0464a', 20); } // a hit lets it win back some bar
   if (wears('gold') && !g.freeHit && !g.demo) { // gold collar: the first hit of the walk is free
     g.freeHit = true; g.inv = 1.7; g.shake = .25; sfx('wall'); pop(posT(g) + 90, g.d.y - 170, '🛡 Gold collar saved you!', '#ffd23f', 22); sparks(posT(g) + 90, g.d.y - 60, 18, '#ffd23f'); return; }
   if (g.ev) g.ev.hit = true;
@@ -2190,7 +2200,7 @@ function update(dt) {
   g.zoom = Math.max(0, g.zoom - rdt);
   if (g.zoom > 0 && !g.demo && !g.park && Math.random() < rdt * 60) g.parts.push({ k: 'spark', x: posT(g) + R(20, 140), y: g.d.y - R(10, 90), vx: R(-200, -80), vy: R(-60, 0), life: .4, max: .4, r: 3, c: '#d8f03a' });
   const mv = spd > 0 ? 1 : 0;
-  for (const o of g.obs) o.x -= dx + (-o.vx) * dt * mv;
+  for (const o of g.obs) { o.x -= dx + (-o.vx) * dt * mv; if (o.fy) { o.vy += o.fy * dt; o.y += o.vy * dt; if (o.y >= GY && o.vy > 0) { o.y = GY; o.vy = -o.vy * o.bn; if (o.vy > -140) { o.vy = 0; o.fy = 0; } } } } // raccoon lobs fly and bounce
   for (const w of g.walls) w.x -= dx;
   for (const it of g.items) it.x -= dx;
   g.obs = g.obs.filter(o => o.x + o.w > -80);
@@ -2530,7 +2540,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.9';
+const VERSION = '2.2.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
