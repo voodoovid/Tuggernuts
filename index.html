@@ -317,7 +317,7 @@ claude-share{display:inline-block;margin-top:10px}
 #hScene{flex:1;width:0;height:calc(var(--u)*20.5);border-radius:14px;background:var(--sky)}
 #hTap{flex:none;width:calc(var(--u)*20.5);height:calc(var(--u)*20.5);padding:0;border-width:5px;border-radius:50%;background:var(--orange);box-shadow:0 calc(var(--u)*1.1) 0 var(--ink);transform:translateY(calc(var(--u)*-.5));touch-action:none}
 #hTap::after{content:attr(data-l);display:block;font:400 calc(var(--u)*6.6)/1 "Luckiest Guy","Arial Black",sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) var(--ink);paint-order:stroke fill;padding-top:.12em}
-#hTap[data-l="Again!"]::after{font-size:calc(var(--u)*4.9)}
+#hTap[data-l="Again!"]::after,#hTap[data-l="Whee!"]::after{font-size:calc(var(--u)*4.9)}
 #hTap.dn{transform:translateY(calc(var(--u)*.3));box-shadow:0 calc(var(--u)*.3) 0 var(--ink)}
 #hTap.go{background:#ffd23f}
 .hTiles{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*.9)}
@@ -3785,12 +3785,9 @@ $('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; rende
 $('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 $('pShelf').addEventListener('click', () => $('pCloset').click());
 $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
-$('pauseOv').addEventListener('click', () => { $('pzPop').hidden = true; });
 $('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
-$('closetOv').addEventListener('click', e => { if (e.target === $('closetOv')) $('cBack').click(); });
-$('badgeOv').addEventListener('click', e => { if (e.target === $('badgeOv')) $('bgBack').click(); });
 $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
 $('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
@@ -3813,6 +3810,16 @@ $('hBack').addEventListener('touchend', e => { e.preventDefault(); unlock(); sho
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase === 'count' || pk.phase === 'run'); $('bJump').textContent = !on ? 'Jump' : MGX[pk.k] ? MGX[pk.k].btn : pk.k === 'howl' ? 'Howl' : pk.k === 'tow' ? 'Pull!' : '⇅'; }
+// Thomas (v2.4.1): a tap outside a menu pop-up closes it, the same as its Back button (Pause: keep walking; an open item picture closes first).
+// The press must start outside too. Not on the end-of-walk screen or the choice at home, which need a real answer.
+for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
+  let out = false; const el = $(ov);
+  el.addEventListener('pointerdown', e => { out = e.target === el; });
+  el.addEventListener('click', e => {
+    if (ov === 'pauseOv' && !$('pzPop').hidden) { $('pzPop').hidden = true; return; }
+    if (out && e.target === el) $(btn).click();
+  });
+}
 function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
@@ -4356,7 +4363,7 @@ function howDraw(h, w, z) {
   const s = 1 + Math.max(0, .18 - h.sayT) * 1.6, x0 = HTX + 200;
   ctx.save(); ctx.translate((x0 + w) / 2, 128); ctx.scale(s, s); T(h.say, 0, 0, 62, h.say === 'Good boy!' ? '#7dff8a' : h.say === 'You had one job.' ? '#ff8fa3' : '#ffd23f', 'center', w - x0 - 30); ctx.restore();
 }
-$('howOv').addEventListener('pointerdown', e => { if (!e.target.closest('#hBack')) { e.preventDefault(); howTap(); } });
+$('howOv').addEventListener('pointerdown', e => { if (e.target !== $('howOv') && !e.target.closest('#hBack')) { e.preventDefault(); howTap(); } });
 $('hTap').addEventListener('click', e => { if (!e.detail) howTap(); }); // Enter key, screen readers
 addEventListener('keydown', e => { if (HOW && !ROT && !LOCKED && ['Space', 'ArrowUp', 'KeyW'].includes(e.code) && e.target.id !== 'hBack') { e.preventDefault(); if (!e.repeat) howTap(); } });
 
