@@ -316,7 +316,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. Jump the trash it throws until its bar runs out: +1000.</div>
       <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
-      <div><b>Walk home</b>The route loops from Wallace St. out to Pacific Spirit and back. Getting back to Wallace is a lap: +1000 × the lap number. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
+      <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
   </div>
@@ -1291,7 +1291,7 @@ function drawWorld(g) {
     }
     ctx.restore();
   }
-  const mir = MIR; MIR = false; // Thomas: pop-up text mirrors with the world when walking backwards
+  const mir = MIR; MIR = HOMEM; // Thomas: pop-up text mirrors with the world when walking backwards (but not just because the walk is heading home)
   for (const p of (g.paused || g.stop ? [] : g.pops)) { // Thomas: no pop-up words behind a pause or a sign stop
     ctx.globalAlpha = Math.min(1, p.life * 2.5);
     T(p.text, p.x, p.y, p.size || 22, p.c || '#fff', 'center');
@@ -1326,7 +1326,7 @@ function drawStop(g) {
     // Thomas: Tugg gets excited waiting at the park sign (he bounces in place, see update); exclamation marks over him
     if (Math.sin(st.t * 7) > .3) { const x = posT(g) + (swp(g) ? 110 : 160), y = g.d.y - (swp(g) ? 200 : 140); T('!', x, y, 36, '#ffd23f', 'center'); T('!', x + 22, y + 14, 28, '#ffd23f', 'center'); }
   }
-  if (st.t > .6) T('Tap to continue', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
+  if (st.t > .6) T(st.k === 'photo' ? 'Tugg wants to head home! Tap to turn around' : 'Tap to continue', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
   ctx.restore();
 }
 function drawHUD(g) {
@@ -1557,6 +1557,18 @@ const TREATVAL = { bone: 1, bacon: 2, steak: 3, gold: 10 };
 const swp = g => g.sw > .5;
 // where lap n ends (world x): Wallace St. on the way back from the park
 const homeX = n => XS0 + (n * XN + 2 * STREETS.length + 1) * XS;
+// Thomas (v2.1.8): the walk turns around at the real-Tugg board halfway through Pacific Spirit and heads home, to the left, back to the HOME arch.
+// After that photo stop the whole world is shown mirrored (Tugg runs left) until the lap ends at home; the Jump button swaps sides with it.
+let HOMEM = false;
+const homeward = g => !g.demo && !g.stop && Math.abs((g.photoAt ?? -1e9) - photoX(XS0 + ((g.lap || 0) * XN + STREETS.length) * XS)) < 1;
+function applyJumpSide() { document.body.classList.toggle('leftJump', jumpLeft !== !!(G && !G.demo && !G.over && (G.dirK || 0) > .5)); }
+function turnTick(g, rdt) {
+  const want = homeward(g) ? 1 : 0, k0 = g.dirK || 0;
+  if (want !== (g.dirW ?? want)) { g.dirIn = !!want; if (want) { banner('Heading home!', 'Tugg turned around · the HOME arch at Wallace St. is the finish', '#ffd23f', 2.4); bark(2); } }
+  g.dirW = want;
+  g.dirK = Math.max(0, Math.min(1, k0 + (want ? 1 : -1) * rdt / .9));
+  if ((k0 > .5) !== (g.dirK > .5)) applyJumpSide();
+}
 // Thomas (revised): the night walk (flashlight) can't START during zoomies or plant mode,
 // but zoomies or the plant may start during a night walk. Role swap and night walk never overlap.
 const noNight = g => g.zoom > 0 || g.smoke > 0 || g.wacky > 0;
@@ -2120,7 +2132,7 @@ function update(dt) {
   jumpWander(g, rdt);
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   if (g.joy > 0) g.joy = Math.max(0, g.joy - rdt);
-  weatherTick(g, rdt); bossTick(g, rdt);
+  weatherTick(g, rdt); bossTick(g, rdt); turnTick(g, rdt);
   const grip = g.paws > 0, ck = coat() ? 1 / 3 : 1; // Thomas (v2.1.2): with the raincoat mud and sprinklers still slow him a little (a third)
   let spd = g.speed * wxMul(g, 'sp') * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? 1 - .3 * ck : 1) * (g.mud > 1.8 && !grip ? 1 - .2 * ck : 1);
   if (g.smoke > 0) {
@@ -2304,8 +2316,9 @@ function draw() {
   const wt = g.t - (g.frz || 0); // Thomas: the world holds still while stopped at a sign
   if (wk && g.fx.includes('wobble')) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(wt * 2.3) * .075); const s = 1 + Math.sin(wt * 3.1) * .05; ctx.scale(s, 1 / s); ctx.translate(-W / 2, -H / 2); }
   // Thomas (v1.9.2): the screen spins round into the backwards walk, and spins back out when it ends
-  { const fk = g.flipK || 0; if (fk > 0) { const e = fk * fk * (3 - 2 * fk), sx = Math.cos(Math.PI * e), sp = Math.sin(Math.PI * e);
-    ctx.translate(W / 2, H / 2); ctx.rotate(sp * .22 * (g.flipIn ? 1 : -1)); ctx.scale(Math.abs(sx) < .02 ? (sx < 0 ? -.02 : .02) : sx, 1 - sp * .08); ctx.translate(-W / 2, -H / 2); MIR = sx < 0; } }
+  // v2.1.8: the turn for home spins the same way and stays mirrored until the lap ends; both multiply
+  { const fk = g.flipK || 0, dk = g.demo ? 0 : g.dirK || 0; if (fk > 0 || dk > 0) { const e = fk * fk * (3 - 2 * fk), e2 = dk * dk * (3 - 2 * dk), sx = Math.cos(Math.PI * e) * Math.cos(Math.PI * e2), sp = Math.min(1, Math.sin(Math.PI * e) + Math.sin(Math.PI * e2));
+    ctx.translate(W / 2, H / 2); ctx.rotate((Math.sin(Math.PI * e) * (g.flipIn ? 1 : -1) + Math.sin(Math.PI * e2) * (g.dirIn ? 1 : -1)) * .22); ctx.scale(Math.abs(sx) < .02 ? (sx < 0 ? -.02 : .02) : sx, 1 - sp * .08); ctx.translate(-W / 2, -H / 2); MIR = sx < 0; HOMEM = Math.cos(Math.PI * e2) < 0; } else HOMEM = false; }
   const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
   if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
   if (XMAS) drawSnow(g);
@@ -2517,7 +2530,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.1.7';
+const VERSION = '2.1.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2581,7 +2594,7 @@ if (HDAY) { $('xmasEd').classList.add(HDAY); $('xmasEd').parentNode.classList.ad
 { let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
   if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
 let jumpLeft = store.get('jumpSide', 'right') === 'left';
-const sideLabel = () => { document.body.classList.toggle('leftJump', jumpLeft); document.querySelectorAll('.sideBtn').forEach(b => b.textContent = 'Jump button: ' + (jumpLeft ? '◀ left' : 'right ▶')); };
+const sideLabel = () => { applyJumpSide(); document.querySelectorAll('.sideBtn').forEach(b => b.textContent = 'Jump button: ' + (jumpLeft ? '◀ left' : 'right ▶')); };
 sideLabel();
 document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', () => { jumpLeft = !jumpLeft; store.set('jumpSide', jumpLeft ? 'left' : 'right'); sideLabel(); }));
 const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b.textContent = '👻 Best-run ghost: ' + (ghostOn ? 'on' : 'off'); b.setAttribute('aria-pressed', ghostOn); });
@@ -2666,7 +2679,7 @@ $('hBack').addEventListener('click', () => show('menu'));
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent = pk && (pk.phase === 'count' || pk.phase === 'run') ? '⇅' : 'Jump'; }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
