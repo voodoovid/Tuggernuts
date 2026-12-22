@@ -316,7 +316,7 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card">
     <h1>How to play</h1>
     <div class="how">
-      <div><b>Jump</b>Tap almost anywhere (or the Jump button, Space, ↑). Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
+      <div><b>Jump</b>Tap screen (or the Jump button, Space, ↑). Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Streak</b>Land on walls in a row without getting hit: 6 makes Tugg glow and doubles every point, 12 triples them (4 and 10 in the party hat). One hit resets it.</div>
       <div><b>Tennis ball</b>Zoomies for 8 sec: super jumps, double points, steaks and golden bones up in the sky.</div>
       <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird and points double.</div>
@@ -537,7 +537,10 @@ function bcTree(kind, x, base, h, w, sh, trunk) {
   if (kind === 3) { // bigleaf maple
     if (trunk) { P('#6b5a3a', () => { ctx.moveTo(x - w * .1, base); ctx.lineTo(x - w * .05, base - h * .55); ctx.lineTo(x + w * .05, base - h * .55); ctx.lineTo(x + w * .1, base); ctx.closePath(); });
       ctx.save(); ctx.fillStyle = '#7fa53b'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(x + (r(i) - .5) * w * .12, base - h * (.1 + i * .11), w * .05, h * .035, 0, 0, 7); ctx.fill(); } ctx.restore(); }
-    for (const [dx, dy, rr] of [[-.28, .62, .3], [.26, .64, .3], [0, .78, .34], [-.12, .9, .24], [.16, .92, .22]]) P(C('#5f9e3c', '#4f8a34'), () => E(x + dx * w, base - h * dy, w * rr, h * rr * .55));
+    if (trunk) { ctx.save(); ctx.strokeStyle = '#6b5a3a'; ctx.lineWidth = w * .06; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, base - h * .5); ctx.lineTo(x - w * .2, base - h * .72); ctx.moveTo(x, base - h * .52); ctx.lineTo(x + w * .18, base - h * .76); ctx.stroke(); ctx.restore(); }
+    { const crown = () => { for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, rx = w * (.34 + r(i) * .1), ry = h * (.2 + r(i + 4) * .05); E(x + Math.cos(a) * rx * .8, base - h * .74 + Math.sin(a) * ry * .8, w * (.12 + r(i + 2) * .06), w * (.1 + r(i + 5) * .05)); } E(x, base - h * .74, w * .36, h * .2); };
+      ctx.save(); ctx.lineWidth = 6; ctx.beginPath(); crown(); ctx.stroke(); ctx.fillStyle = C('#4e8a33', '#43782c'); ctx.fill(); ctx.restore(); } // outline only around the outside of the leafy crown
+    ctx.save(); ctx.fillStyle = C('#7cb84a', '#5f9a3c'); for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(x - w * .25 + r(i + 11) * w * .4, base - h * (.82 + r(i + 13) * .08) , w * (.06 + r(i) * .04), w * .045, 0, 0, 7); ctx.fill(); } ctx.restore();
     ctx.save(); ctx.strokeStyle = '#8fb04a'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 5; i++) { const mx = x + (r(i + 3) - .5) * w * .7, my = base - h * (.5 + r(i + 7) * .12); ctx.moveTo(mx, my); ctx.lineTo(mx + 2, my + 16 + r(i) * 14); } ctx.stroke(); ctx.restore();
     return;
   }
@@ -547,16 +550,23 @@ function bcTree(kind, x, base, h, w, sh, trunk) {
     else P(kind === 0 ? '#5d4a3a' : '#6a5544', () => { ctx.moveTo(x - tw * .6, base); ctx.lineTo(x - tw * .25, base - h * .9); ctx.lineTo(x + tw * .25, base - h * .9); ctx.lineTo(x + tw * .6, base); ctx.closePath(); });
     ctx.save(); ctx.strokeStyle = kind === 1 ? '#b36a42' : '#3c2f25'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * tw * .25, base - 4); ctx.lineTo(x + i * tw * .12, base - h * .32); } ctx.stroke(); ctx.restore();
   }
-  const lo = kind === 0 ? .4 : kind === 1 ? .22 : .2, n = kind === 0 ? 7 : 8, col = kind === 0 ? C('#2b5f3f', '#234f35') : kind === 1 ? C('#4b7d34', '#3f6c2c') : C('#33734a', '#2a613e');
-  for (let i = 0; i < n; i++) { // tiers from the bottom up, each a drooping tuft left and right of the trunk
-    const k = i / (n - 1), y = base - h * (lo + (1 - lo - .08) * k), hw = w * .5 * (1 - k * .82) * (.75 + r(i) * .5) * (kind === 0 ? .9 : 1), dr = kind === 1 ? 18 : 10;
-    for (const sd of [-1, 1]) { const hx = hw * (.8 + r(i + sd) * .4);
-      P(col, () => { ctx.moveTo(x, y - 10); ctx.quadraticCurveTo(x + sd * hx * .6, y - 12, x + sd * hx, y + dr * .6); ctx.quadraticCurveTo(x + sd * hx * .8, y + dr, x + sd * hx * .5, y + dr * .7); ctx.quadraticCurveTo(x + sd * hx * .2, y + dr * .5, x, y + 6); ctx.closePath(); });
-      if (kind === 1) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); for (let j = 0; j < 3; j++) { const fx = x + sd * hx * (.45 + j * .2); ctx.moveTo(fx, y + dr * .5); ctx.lineTo(fx + sd * 2, y + dr + 8 + j * 3); } ctx.stroke(); ctx.restore(); } }
-  }
-  // the top: a spire on firs and cedars, the nodding leader that marks a hemlock
-  if (kind === 2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, top + 22); ctx.quadraticCurveTo(x + 2, top - 4, x + 14, top + 6); ctx.stroke(); ctx.restore(); }
-  else P(col, () => { ctx.moveTo(x - w * .07, top + 26); ctx.lineTo(x, top - 6); ctx.lineTo(x + w * .07, top + 26); ctx.closePath(); });
+  // Thomas (v2.2.5): no rounded tops. One jagged silhouette per tree: a sharp spire, then tier after tier of drooping branch tips with notches between
+  const lo = kind === 0 ? .36 : kind === 1 ? .2 : .18, n = kind === 0 ? 8 : kind === 1 ? 9 : 11, bot = base - h * lo, th = (bot - top) / n;
+  const col = kind === 0 ? C('#2b5f3f', '#21492f') : kind === 1 ? C('#4f8236', '#3d6a2a') : C('#34774b', '#285c3a'), dark = kind === 0 ? '#1d4430' : kind === 1 ? '#355f26' : '#215238';
+  const droop = kind === 1 ? th * .85 : kind === 0 ? th * .45 : th * .6, tipX = kind === 2 ? x + w * .05 : x; // a hemlock's leader leans a little, still pointed
+  const side = sd => { const pts = []; for (let i = 0; i < n; i++) { const k = (i + 1) / n, y = top + th * (i + 1), hw = w * .5 * Math.pow(k, kind === 0 ? .8 : .95) * (.72 + r(i * 2 + (sd > 0 ? 1 : 0)) * .5);
+      pts.push([x + sd * hw * .38, y - th * .55], [x + sd * hw, y + droop * (.6 + r(i + 9) * .5)]); } return pts; };
+  const L = side(-1), Rt = side(1);
+  P(col, () => { ctx.moveTo(tipX, top - th * .9); for (const [px, py] of L) ctx.lineTo(px, py); ctx.lineTo(x - w * .06, bot + droop * .4); ctx.lineTo(x + w * .06, bot + droop * .4); for (let i = Rt.length - 1; i >= 0; i--) ctx.lineTo(Rt[i][0], Rt[i][1]); ctx.closePath(); });
+  // branch lines inside give the layered, drooping look
+  ctx.save(); ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 1; i < n; i++) for (const [P2, sd] of [[L, -1], [Rt, 1]]) { const [tx2, ty2] = P2[i * 2 + 1], y0 = top + th * (i + 1) - th * .9; ctx.moveTo(x + sd * 2, y0); ctx.quadraticCurveTo(x + (tx2 - x) * .55, y0 - th * .15, tx2 - sd * 4, ty2 - 3); }
+  ctx.stroke();
+  ctx.strokeStyle = kind === 1 ? '#78a84f' : '#4f8f60'; ctx.lineWidth = 2.5; ctx.beginPath(); // light catching the tops of the branches (sun from the left)
+  for (let i = 0; i < n; i++) { const [nx, ny] = L[i * 2], [tx2, ty2] = L[i * 2 + 1]; ctx.moveTo(x - 3, ny - th * .25); ctx.quadraticCurveTo((nx + tx2) / 2, ny - th * .1, tx2 + 5, ty2 - 4); }
+  ctx.stroke();
+  if (kind === 1) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 1; i < n; i++) for (const P2 of [L, Rt]) { const [tx2, ty2] = P2[i * 2 + 1]; ctx.moveTo(tx2, ty2); ctx.lineTo(tx2, ty2 + 7 + r(i) * 6); } ctx.stroke(); } // cedar's hanging sprays
+  ctx.restore();
 }
 function swordFern(x, y, k, col) { // long arching fronds with little leaflets
   ctx.save(); ctx.strokeStyle = col; ctx.lineCap = 'round';
@@ -1160,7 +1170,7 @@ function drawWorld(g) {
   }
   if (wd) { // big firs along the trail
     const a = Math.max(-90, LB(WS[0], .55) + 40), b = Math.min(W + 90, LB(WS[1], .55) - 40), o = d * .55;
-    for (let i = Math.ceil((a + o) / 118); i * 118 - o <= b; i++) { const kd = [0, 1, 2, 0, 3, 1, 2][((i % 7) + 7) % 7]; bcTree(kd, i * 118 - o + hsh(i) * 50 - 25, HZ + 26, (kd === 3 ? 190 : 270) + hsh(i + .3) * 80, (kd === 3 ? 150 : 118) + hsh(i + .7) * 30, false, true); }
+    for (let i = Math.ceil((a + o) / 118); i * 118 - o <= b; i++) { const kd = [0, 1, 2, 0, 3, 1, 2][((i % 7) + 7) % 7]; bcTree(kd, i * 118 - o + hsh(i) * 50 - 25, HZ + 26, (kd === 3 ? 190 : kd === 0 ? 330 : 280) + hsh(i + .3) * 110, (kd === 3 ? 150 : 118) + hsh(i + .7) * 30, false, true); }
   }
   // power poles and sagging wires
   { const PP = 460, off = (d * .7) % PP;
@@ -2078,7 +2088,7 @@ function drawParkTopDown(g, ev) {
     const py = Math.min(HUDY, 60);
     T('DOG PARK SHORTCUT', W / 2, 50 + py, 38, '#7dff8a', 'center', HUDW);
     T('TAP TO AVOID DOGPARKERS', W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
-    T('⇅  tap almost anywhere to switch sides', W / 2, 128 + py, 18, '#fff', 'center', HUDW);
+    T('⇅  tap screen to switch sides', W / 2, 128 + py, 18, '#fff', 'center', HUDW);
     T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 340, 72, '#fff', 'center');
   }
   if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + ' sec', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
@@ -2604,7 +2614,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.4';
+const VERSION = '2.2.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2771,7 +2781,7 @@ function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent
 function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
-  { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
+  { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
 ];
 function tutUpdate(g, dt) {
@@ -2796,7 +2806,7 @@ function tutUpdate(g, dt) {
     if (tu.step >= TUT.length) {
       g.tut = null; $('bJump').classList.remove('off'); store.set('tut', '1'); g.spawnT = 1.5; g.wallT = .6;
       if (usePaws(g)) bark(2); else {
-      banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap almost anywhere to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
+      banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap screen to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
       }
     }
   }
@@ -2811,11 +2821,11 @@ function drawTut(g) {
   T(st.name, 0, 0, 46, '#ffd23f', 'center', HUDW - 20); ctx.restore();
   const line = tu.phase === 'demo' ? 'Watch Tugg…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
   const ly = Math.max(98, 60 + ty + 40);
-  if (line) T(line, cx, ly, 22, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center', W - 40);
+  if (line) T(line, cx, ly + 4, 32, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center', W - 40); // Thomas (v2.2.5): bigger
   // Thomas (v1.9.1): back just under the "Your turn" line: a big flashing "One Button", then "(Games don't get easier than this!)" below
-  { const fl = Math.floor(g.t * 3) % 2, k = 1 + Math.sin(g.t * 6) * .05; ctx.save(); ctx.translate(cx, ly + 40); ctx.scale(k, k);
+  { const fl = Math.floor(g.t * 3) % 2, k = 1 + Math.sin(g.t * 6) * .05; ctx.save(); ctx.translate(cx, ly + 48); ctx.scale(k, k);
     T('One Button', 0, 0, 34, fl ? '#ffd23f' : '#ff5c8a', 'center', W - 40); ctx.restore();
-    T('(Games don\'t get easier than this!)', cx, ly + 74, 19, '#ffd23f', 'center', W - 40); }
+    T('(Games don\'t get easier than this!)', cx, ly + 82, 19, '#ffd23f', 'center', W - 40); }
 }
 // a walk left via Pause > Quit to menu is kept so it can be continued (Thomas)
 let SAVED = null;
