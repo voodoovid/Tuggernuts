@@ -271,6 +271,7 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv #extraRow small{font-size:calc(var(--u)*3.1);align-self:start}
 #shopNote{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;max-width:92%;background:#16121a;color:#fff;font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.2;padding:.45em 1em;border-radius:999px;text-align:center;pointer-events:none;z-index:5;animation:noteFade 2.6s ease-in forwards;white-space:nowrap}
 #shopNote:empty{display:none}
+.gbIc{height:1.3em;width:auto;vertical-align:-.3em;margin:-.2em .05em}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
 @media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
 /* v2.3.4 Pause: pictures and numbers */
@@ -581,6 +582,12 @@ function wallet() {
 }
 function walAdd(k, by) { const w = wallet(); w[k] = Math.max(0, (w[k] || 0) + by); store.set('wallet', JSON.stringify(w)); }
 const hasOf = it => it.cur ? wallet()[it.cur] : (+store.get('bank', 0) || 0), needOf = it => it.cur ? it.n : it.cost, canPay = it => hasOf(it) >= needOf(it);
+// Thomas (v2.4.1): golden bones must look like golden bones, not a star: the star is only a marker that goldIc() swaps for the game's own golden bone picture
+let GOLDURL = '';
+function goldIc(el) { if (!el || !el.textContent.includes('🌟')) return;
+  try { if (!GOLDURL) { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, 'gold'); GOLDURL = c.toDataURL(); } } catch (e) { return; }
+  const parts = el.textContent.split('🌟'); el.textContent = '';
+  parts.forEach((t, i) => { if (i) { const im = document.createElement('img'); im.className = 'gbIc'; im.alt = 'golden bone'; im.src = GOLDURL; el.append(im); } if (t) el.append(t); }); }
 const priceTxt = it => CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
 function pay(it) { if (!canPay(it)) return false; if (it.cur) walAdd(it.cur, -it.n); else store.set('bank', hasOf(it) - it.cost); return true; }
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -1889,7 +1896,7 @@ function ach(id, by, set) {
 function renderBadges() {
   const a = achData(), box = $('bgList'); box.textContent = '';
   for (const b of BADGES) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
-    const i = document.createElement('i'); i.textContent = b.i; const nm = document.createElement('b'); nm.textContent = b.nm;
+    const i = document.createElement('i'); i.textContent = b.i; goldIc(i); const nm = document.createElement('b'); nm.textContent = b.nm;
     const sm = document.createElement('small'); sm.textContent = got ? '✓ ' + b.t : b.t + (b.n > 1 && !b.set ? ' (' + Math.min(a.c[b.id] || 0, b.n) + '/' + b.n + ')' : '');
     d.append(i, nm, sm); box.append(d); }
   $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
@@ -2130,8 +2137,8 @@ function nextGoal() { const own = owned(); let best = null, buy = null; for (con
 function buyItem(slot, it) { const own = owned(); if (own.includes(slot + ':' + it.id) || !pay(it)) return false; store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); return true; }
 function closetLabels() {
   const gl = nextGoal(), t = !gl ? '' : canPay(gl.it) ? 'Buy!' : (gl.it.cur ? CUR[gl.it.cur].ic + ' ' : '') + Math.min(hasOf(gl.it), needOf(gl.it)) + '/' + needOf(gl.it);
-  const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
-  set('bGoal', t); for (const id of ['toCloset', 'pCloset']) { const e = document.getElementById(id), l = e && e.querySelector('.cLbl'); if (l && l.textContent !== 'Closet' + (t ? ' ' + t : '')) l.textContent = 'Closet' + (t ? ' ' + t : ''); }
+  const set = (id, v) => { const e = document.getElementById(id); if (e && e.dataset.v !== v) { e.dataset.v = v; e.textContent = v; goldIc(e); } };
+  set('bGoal', t); for (const id of ['toCloset', 'pCloset']) { const e = document.getElementById(id), l = e && e.querySelector('.cLbl'); if (l && l.dataset.v !== t) { l.dataset.v = t; l.textContent = 'Closet' + (t ? ' ' + t : ''); goldIc(l); } }
 }
 // Thomas (v2.3.1): the Closet buttons look like a dog closet: a little wooden wardrobe with a dog-house roof and a bone on the doors
 const CLOSET_IC = '<svg class="cIc" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13 16 3l13 10v16H3z" fill="#b9793f" stroke="#16121a" stroke-width="2.2" stroke-linejoin="round"/><path d="M3 13 16 3l13 10z" fill="#e0464a" stroke="#16121a" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 13v16" stroke="#16121a" stroke-width="2"/><circle cx="13" cy="22" r="1.5" fill="#ffd23f" stroke="#16121a"/><circle cx="19" cy="22" r="1.5" fill="#ffd23f" stroke="#16121a"/><g fill="#fff" stroke="#16121a" stroke-width="1"><rect x="12" y="7.2" width="8" height="2.6" rx="1.3"/><circle cx="12" cy="7.4" r="1.5"/><circle cx="12" cy="9.6" r="1.5"/><circle cx="20" cy="7.4" r="1.5"/><circle cx="20" cy="9.6" r="1.5"/></g><rect x="12.6" y="7.6" width="6.8" height="1.8" fill="#fff"/></svg>';
@@ -3757,7 +3764,7 @@ function renderCloset(note) {
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Raincoat' : it.name;
       const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || '';
-      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? 'Wear' : priceTxt(it);
+      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? 'Wear' : priceTxt(it); goldIc(st);
       b.append(top, nm, pk, st);
       b.addEventListener('click', () => {
         if (!have) {
@@ -3804,7 +3811,7 @@ function renderCloset(note) {
       renderCloset('Bought! Clean paws for ' + WASHTRIPS + ' round trips');
     });
     box.append(b, w); }
-  { const n = $('shopNote'); n.textContent = note || ''; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
+  { const n = $('shopNote'); n.textContent = note || ''; goldIc(n); n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
   shopAlert(null); renderBadges();
 }
 $('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; renderCloset(); show('closetOv'); });
@@ -3978,7 +3985,7 @@ function renderPromo() {
   $('oPt').textContent = gl.it.id === 'raincoat' ? 'Raincoat' : gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
   $('oPp').textContent = PERK[gl.it.id] ? PERK[gl.it.id].replace('\n', ' · ') : '';
   $('oPb').style.width = Math.round(100 * Math.min(1, has / need)) + '%';
-  $('oPs').textContent = cu.ic + ' ' + Math.min(has, need).toLocaleString() + ' / ' + need.toLocaleString();
+  $('oPs').textContent = cu.ic + ' ' + Math.min(has, need).toLocaleString() + ' / ' + need.toLocaleString(); goldIc($('oPs'));
   $('oBuy').textContent = can ? 'Buy here' : 'Closet ›'; $('oBuy').className = 'oBuy' + (can ? ' go' : ' no');
 }
 $('oPromo').addEventListener('click', () => {
