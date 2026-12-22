@@ -2320,7 +2320,7 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   }
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
   if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
-  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park ahead!', 'Tugg spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
+  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15, lv: mgLevelUp('park') }); g.park = ev; banner('Dog park ahead!', 'Tugg spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
   if (k === 'howl' || k === 'tow' || MGX[k]) miniStart(g, k, ev);
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
@@ -2410,7 +2410,7 @@ function parkUpdate(g, ev, dt, rdt) {
     let lane = Math.random() < .5 ? 0 : 1;
     if (last && last.x > W - 150) lane = last.lane; // never wall off both lanes at once
     ev.walkers.push({ k: 'w', lane, x: W + 60, v: R(40, 110), shirt: pick(['#3a7bff', '#3fae45', '#b89cff', '#ff9ec4', '#e23b3b', '#ffac4a']), hair: pick(['#4a2a12', '#222', '#d9a441', '#a33']), dog: pick(['#f6f2ff', '#c8955a', '#8c97a8', '#e8c77a', '#5a3a22']), hit: false, passed: false });
-    ev.spawnT = R(.75, 1.25) * (600 / Math.max(300, spd));
+    ev.spawnT = R(.75, 1.25) * (600 / Math.max(300, spd)) * (1 - .035 * (ev.lv || 0)); // v2.4.4: a few more Dogparkers every time the park is played
   }
   if ((ev.sqT -= dt) <= 0 && ev.run > 1.6) { const lane = Math.random() < .5 ? 0 : 1; for (let i = 0; i < 3; i++) ev.walkers.push({ k: 'b', lane, x: W + 40 + i * 44, v: 0, hit: false, passed: false }); ev.sqT = R(1.6, 2.6); }
   for (const w of ev.walkers) {
@@ -2477,7 +2477,7 @@ function drawParkTopDown(g, ev) {
   if (ev.phase === 'count') {
     ctx.fillStyle = 'rgba(22,18,26,.35)'; ctx.fillRect(0, 0, W, H);
     const py = Math.min(HUDY, 60);
-    T('DOG PARK SHORTCUT', W / 2, 50 + py, 38, '#7dff8a', 'center', HUDW);
+    T(mgLvText(ev), W / 2, 17 + py, 15, '#fff', 'center'); T('DOG PARK SHORTCUT', W / 2, 50 + py, 38, '#7dff8a', 'center', HUDW);
     T('TAP TO AVOID DOGPARKERS', W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
     T('⇅  tap screen to switch sides', W / 2, 128 + py, 18, '#fff', 'center', HUDW);
     T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 340, 72, '#fff', 'center');
@@ -2510,15 +2510,21 @@ function btnLeft() {
 }
 function miniTreats(g, n) { addTreats(g, n); earn(g); g.got.bone = (g.got.bone || 0) + n; mprog('bone', n); while (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
 function miniFx(ev, x, y, n, ch, c) { for (let i = 0; i < n; i++) ev.fx.push({ x: x + R(-8, 8), y: y + R(-6, 6), vx: R(-70, 70), vy: R(-150, -60), t: 0, max: R(.7, 1.1), ch: Array.isArray(ch) ? pick(ch) : ch, c: Array.isArray(c) ? pick(c) : c }); }
+// Thomas (v2.4.4): every mini game gets a bit tougher each time it is played. The level is kept on the device, one per game,
+// from 0 up to MG_TOP, where each game can still be won. Returns the level for this play and saves the next one
+const MG_TOP = 8;
+function mgLevelUp(k) { let m = {}; try { m = JSON.parse(store.get('mgLv', '{}')) || {}; } catch (e) {} const lv = Math.max(0, Math.min(MG_TOP, m[k] | 0)); m[k] = Math.min(MG_TOP, lv + 1); store.set('mgLv', JSON.stringify(m)); return lv; }
+const mgLvText = ev => 'Level ' + ((ev.lv || 0) + 1) + ((ev.lv || 0) >= MG_TOP ? ' · top level' : '');
 function miniStart(g, k, ev) {
+  ev.lv = mgLevelUp(k);
   if (MGX[k]) { MGX[k].start(g, ev); g.park = ev; return; }
   if (k === 'howl') {
-    const bpm = Math.min(126, 100 + 6 * (g.howlN || 0)); g.howlN = (g.howlN || 0) + 1;
+    const bpm = 100 + 4 * ev.lv; // 100 to 132 beats a minute
     Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, bt: 0, beat: 60 / bpm, step: -1, notes: howlNotes(), hits: 0, miss: 0, combo: 0, choir: 0, choirK: 0, sing: 0, wince: 0, strum: 0, fb: null, res: null, fx: [] });
     banner('A busker!', 'Tugg loves this song · tap on the beat to howl along', '#ffb86b', 3);
   } else {
     const rv = pick(RIVALS.filter(r => r.id !== g.lastRival)); g.lastRival = rv.id;
-    Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, rv: rv.id, p: 0, sh: 0, run: 10, taps: 0, yank: 0, surge: 0, surgeT: R(1.6, 2.4), pull: rv.pull * (1 + .09 * Math.min(5, g.towW || 0)), win: false, res: null, fx: [] });
+    Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, rv: rv.id, p: 0, sh: 0, run: 10, taps: 0, yank: 0, surge: 0, surgeT: R(1.6, 2.4), pull: rv.pull * (1 + .04 * ev.lv), win: false, res: null, fx: [] });
     banner('A stick!', rv.nm + ' wants it too · tap as fast as you can', '#ffd23f', 3); critter('yap');
   }
   g.park = ev;
@@ -2544,7 +2550,7 @@ function miniCount(ev, title, c, line, hint) {
   if (ev.phase !== 'count') return;
   ctx.fillStyle = 'rgba(22,18,26,.4)'; ctx.fillRect(-60, -60, W + 120, H + 120);
   const py = Math.min(HUDY, 60);
-  T(title, W / 2, 50 + py, 40, c, 'center', HUDW);
+  T(mgLvText(ev), W / 2, 17 + py, 15, '#fff', 'center'); T(title, W / 2, 50 + py, 40, c, 'center', HUDW);
   T(line, W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
   T(hint, W / 2, 128 + py, 18, '#fff', 'center', HUDW);
   T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 186 + py, 70, '#fff', 'center');
@@ -2915,7 +2921,7 @@ function digTick(g, ev, rdt, go) {
   ev.run -= rdt; if (ev.run <= 0) digEnd(g, ev, go);
 }
 function digTap(g, ev) {
-  const L = digLay(); ev.depth = Math.min(1, ev.depth + DIG_TAP); ev.taps++; ev.yank = 1;
+  const L = digLay(); ev.depth = Math.min(1, ev.depth + 1 / (50 + 1.25 * (ev.lv || 0))); // 50 taps to the bottom, up to 60 ev.taps++; ev.yank = 1;
   if (AC) { const t = AC.currentTime; noise(t, .07, .16, master, 900); tone(120 + (ev.taps % 2) * 25, t, .06, 'triangle', .14, master, 70); }
   for (let i = 0; i < 3; i++) ev.dirt.push({ x: L.hx - 30, y: DIG_SY - 4, vx: R(-300, -90), vy: R(-420, -200), t: 0, r: R(3, 6.5) });
   while (ev.got < DIG_ITEMS.length && ev.depth >= DIG_ITEMS[ev.got][0] - 1e-6) {
@@ -2973,7 +2979,7 @@ function drawDig(g, ev) {
    shakes a load of mud off, all over Brian. The wiggle gets faster ----- */
 const SHK_W = .15, SHK_P = .07;
 function shakeStart(g, ev) {
-  const bts = []; let t = 1.5, iv = .66; for (let i = 0; i < 16; i++) { bts.push({ t, st: 0 }); t += iv; iv = Math.max(.42, iv * .965); }
+  const bts = []; const lv = ev.lv || 0; let t = 1.5, iv = .66 * (1 - .028 * lv); for (let i = 0; i < 16; i++) { bts.push({ t, st: 0 }); t += iv; iv = Math.max(.42 * (1 - .022 * lv), iv * .965); }
   Object.assign(ev, miniBase(), { bt: 0, bts, mud: 100, mudK: 100, hits: 0, miss: 0, shk: 0, splat: 0, wince: 0, tick: -1 });
   banner('SPLASH!', 'Tugg is covered in mud · tap in time to shake it off', '#c9a070', 3);
 }
@@ -3037,7 +3043,7 @@ function drawShake(g, ev) {
 /* ----- Hydrant Hero (timing): a needle swings across a meter. Tap while it is in the green and Tugg hits the hydrant.
    Five rounds: the hydrant moves farther off, the needle gets faster and the green gets smaller ----- */
 const HYD_N = 5;
-function hydRound(ev) { ev.gc = R(.3, .78); ev.gw = .13 - .017 * ev.rd; ev.sp = .95 + .24 * ev.rd; ev.nt = R(0, 2); ev.st = 'aim'; ev.stT = 0; }
+function hydRound(ev) { ev.gc = R(.3, .78); ev.gw = Math.max(.045, .13 - .014 * ev.rd - .003 * (ev.lv || 0)); ev.sp = .95 + .16 * ev.rd + .035 * (ev.lv || 0); ev.nt = R(0, 2); ev.st = 'aim'; ev.stT = 0; }
 function hydStart(g, ev) { Object.assign(ev, miniBase(), { rd: 0, hits: 0, v: 0, ok: false, bull: false, off: 0, rs: [] }); hydRound(ev); banner('A hydrant!', 'Tugg has a message to leave · tap when the needle is in the green', '#ff6b5c', 3); }
 const hydV = ev => { const x = ev.nt % 2; return x < 1 ? x : 2 - x; };
 function hydTick(g, ev, rdt, go) {
@@ -3633,7 +3639,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.3';
+const VERSION = '2.4.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
