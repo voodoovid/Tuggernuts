@@ -83,6 +83,9 @@ button.wood.ready{background:repeating-linear-gradient(90deg,#ffd95e 0 22px,#f6c
 .promo b{font-size:16px;line-height:1.1}.promo em{font-style:normal;font-size:13.5px;font-weight:800;color:#1d5fa8}.promo small{font-size:13px;font-weight:800}
 .promo .mBar{margin:1px 0}
 .promo[hidden]{display:none}
+.oBuy{flex:none;align-self:center;background:var(--pink);color:#fff;font-family:"Luckiest Guy","Arial Black",sans-serif;font-size:20px;letter-spacing:.5px;padding:10px 14px 7px;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:.6px var(--ink);white-space:nowrap}.oBuy.go{animation:oGo .7s ease-in-out infinite alternate}@keyframes oGo{to{transform:scale(1.08) rotate(-2deg)}}.oBuy.no{background:#fff;color:var(--ink);-webkit-text-stroke:0;font-size:16px}
+.promo small{white-space:nowrap}@media (max-width:800px){.promo{gap:6px;padding:6px}.promo canvas{width:56px;height:40px}.oBuy{font-size:15px;padding:8px 8px 5px}.promo b{font-size:16px !important}.promo em{font-size:13px !important}}
+@media (min-width:801px){.promo b{font-size:20px !important}.promo em{font-size:15px !important}.promo small{font-size:15px !important}}
 /* Thomas (v2.0.2): at pauses and sign stops, a flashing hint to visit the Closet */
 .hint{position:relative;animation:shopPulse .8s ease-in-out infinite}
 #bCloset.hint::after{content:'▲ Check out the Closet!';position:absolute;top:calc(100% + 10px);right:0;white-space:nowrap;font:800 17px Nunito,system-ui,sans-serif;color:#ffd23f;text-shadow:0 0 3px #16121a,0 2px 0 #16121a,0 -1px 0 #16121a,2px 0 0 #16121a,-2px 0 0 #16121a;animation:hintBob .5s ease-in-out infinite alternate;pointer-events:none}
@@ -263,7 +266,7 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv .ctabs button,#toBadges,#cBack{font-size:calc(var(--u)*2.35);font-weight:800;padding:.3em .7em;min-height:0;white-space:nowrap;line-height:1.15;margin:0}
 #toBadges{background:#ffd23f}#cBack{background:var(--pink);color:#fff;-webkit-text-stroke:.5px var(--ink)}
 #closetOv .shop.big6{gap:calc(var(--u)*.9);padding-top:13px;grid-template-columns:repeat(6,1fr)}
-#closetOv .shop.big6>button{padding:calc(var(--u)*.7) calc(var(--u)*.4) calc(var(--u)*.8);gap:calc(var(--u)*.35);font-size:calc(var(--u)*2.9);justify-content:flex-start;min-width:0}
+#closetOv .shop.big6>button.rain{overflow:visible}#closetOv .shop.big6>button{padding:calc(var(--u)*.7) calc(var(--u)*.4) calc(var(--u)*.8);gap:calc(var(--u)*.35);font-size:calc(var(--u)*2.75);overflow:hidden;justify-content:flex-start;min-width:0}
 #closetOv .shop.big6 canvas.pv{width:100%;max-width:none}
 #closetOv .shop.big6 .nm{font-size:1em;font-weight:900;min-height:0;line-height:1.05;white-space:nowrap}
 #closetOv .shop.big6 .perk{font-size:calc(var(--u)*2.2);min-height:2.3em;line-height:1.15;white-space:pre;font-weight:800}
@@ -279,6 +282,35 @@ claude-share{display:inline-block;margin-top:10px}
 #shopNote:empty{display:none}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
 @media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
+/* v2.3.4 Pause: pictures and numbers */
+#pauseOv{--u:min(1vw,2.2vh)}
+.card.pz2{width:min(1000px,100%);text-align:center;position:relative;display:flex;flex-direction:column;gap:calc(var(--u)*1.3);padding:calc(var(--u)*1.8) calc(var(--u)*2.2)}
+.pzTop{display:flex;align-items:center;gap:calc(var(--u)*1.5)}.pzTop h1{margin:0;font-size:calc(var(--u)*3.6);line-height:1}
+.pchips{display:flex;gap:calc(var(--u)*.9);margin-left:auto}
+.pchips button{display:flex;align-items:center;gap:.25em;padding:.12em .55em .12em .25em;min-height:0;font-size:calc(var(--u)*2.9);background:#fff;border-radius:999px}
+.pchips canvas{height:1.5em;width:2em;border:0;box-shadow:none;background:none;border-radius:0}#pzPopC{border:0;box-shadow:none;background:none}#pCloset.hint::after{display:none}.pchips b{font-weight:900}
+.pzMid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:calc(var(--u)*2);align-items:stretch}
+.pzSide{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.1);min-width:0}
+.pzSide .row{margin:0}
+#pauseOv #pCloset{font-size:calc(var(--u)*3.2);padding:.35em .5em;font-weight:900}
+#pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.3);padding:.4em .3em;white-space:nowrap}
+#pauseOv .psmall{flex-wrap:wrap;gap:calc(var(--u)*.7);margin:0}#pauseOv .psmall button{font-size:calc(var(--u)*1.75);padding:.3em .6em}
+#pauseOv #resume{margin:0;font-size:calc(var(--u)*3.6);padding:.3em}
+.pzVer{font-size:12px;opacity:.6;align-self:flex-end}
+/* the open closet: two doors swung out, two shelves */
+.shelf{display:flex;align-items:stretch;cursor:pointer;min-width:0;filter:drop-shadow(3px 4px 0 rgba(22,18,26,.85))}
+.shelf .dr{flex:0 0 11%;background:repeating-linear-gradient(90deg,#c98a4b 0 9px,#b9793f 9px 11px);border:3px solid var(--ink);position:relative}
+.shelf .dr.l{border-radius:10px 0 0 10px;transform:perspective(300px) rotateY(38deg);transform-origin:right center}.shelf .dr.r{border-radius:0 10px 10px 0;transform:perspective(300px) rotateY(-38deg);transform-origin:left center}
+.shelf .dr::after{content:'';position:absolute;top:46%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f;border:2.5px solid var(--ink)}.shelf .dr.l::after{right:14%}.shelf .dr.r::after{left:14%}
+.shIn{flex:1;min-width:0;background:#6b4423;border:3px solid var(--ink);border-top-width:calc(var(--u)*1.2);border-top-color:#16121a;display:flex;flex-direction:column;box-shadow:inset 0 calc(var(--u)*1.1) 0 #b9793f}
+.shRow{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.8);padding:calc(var(--u)*1.6) calc(var(--u)*.9) 0;border-bottom:calc(var(--u)*1.1) solid #c98a4b;box-shadow:0 3px 0 var(--ink);align-items:end}
+.shRow:last-child{margin-bottom:3px}
+.shRow button{padding:0;min-height:0;border-width:2.5px;border-radius:8px 8px 0 0;border-bottom:0;box-shadow:none;overflow:hidden;background:#bfe9ff;display:block}
+.shRow button.can{outline:3px solid #7dff8a;outline-offset:-1px}
+.shRow canvas{display:block;width:100%;height:auto}
+#pzPop{position:absolute;inset:0;background:#fff3c4;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.8);z-index:6}
+#pzPop[hidden]{display:none}#pzPopC{height:44%;width:auto}#pzPopT{font-family:"Luckiest Guy","Arial Black",sans-serif;font-weight:400;font-size:calc(var(--u)*6)}#pzPopS{font-size:calc(var(--u)*2.6);font-weight:800;color:#1d5fa8}
+@media (max-aspect-ratio:3/2){.pchips{flex-wrap:wrap;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -378,7 +410,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Mini games</b>Dog park: tap to switch sides, dodge the Dogparkers, grab the bones. Howl-Along: tap as each paw print lands in the ring. Tugg-of-War: tap as fast as you can. No hearts lost in the last two.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
-      <div><b>Closet</b>Treats (bone 1, bacon 2, steak 3, golden bone 10) buy collars and hats. Each one gives Tugg a power while he wears it, one collar plus one hat; the pricier, the stronger. The power is on each tile. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec; the paw washer does it for 10 round trips.</div>
+      <div><b>Closet</b>Treats buy collars and hats, and each gives Tugg a power while he wears it (one collar plus one hat). The top three cost more: rainbow collar 30 bacon, crown 55 steaks, raincoat 20 golden bones. Paw cleaners and the paw washer stop mud and water slowing him.</div>
       <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number, then keep walking or call it a day. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -414,7 +446,7 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>Walk's over!</h1>
     <div class="score" id="finalScore">0</div>
     <p id="overNote" class="tag"></p>
-    <button id="oPromo" class="promo"><canvas id="oPv" width="210" height="150"></canvas><span class="pt"><b id="oPt"></b><em id="oPp"></em><span class="mBar"><i id="oPb"></i></span><small id="oPs"></small></span></button>
+    <button id="oPromo" class="promo"><canvas id="oPv" width="210" height="150"></canvas><span class="pt"><b id="oPt"></b><em id="oPp"></em><span class="mBar"><i id="oPb"></i></span><small id="oPs"></small></span><span id="oBuy" class="oBuy"></span></button>
     <button id="again" class="big">Walk again</button>
     <div class="row mt"><button id="toMenu">Main menu</button></div>
     <p class="small">Version <span class="ver"></span></p>
@@ -428,15 +460,19 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 
 <div id="pauseOv" class="ov" hidden>
-  <div class="card" style="text-align:center">
-    <h1>Paused</h1>
-    <p class="tag">Tugg is sniffing a lamp post.</p>
-    <div id="pauseStats" class="stats"></div>
-    <div class="row pmain"><button id="pCloset">🦴 Closet</button><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past missions</button></div>
-    <div class="row psmall"><button id="pMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="pBeta"></button><button id="quit">Quit to menu</button></div>
-    <div class="row psmall" id="betaRow" hidden><span class="small">Play a mini game now:</span><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tugg-of-War</button></div>
+  <div class="card pz2">
+    <div class="pzTop"><h1>Paused</h1><span class="pzVer">v<span class="ver"></span></span><div id="pauseStats" class="pchips"></div></div>
+    <div class="pzMid">
+      <div id="pShelf" class="shelf" role="button" aria-label="Tugg's closet"><i class="dr l"></i><div class="shIn"><div class="shRow" id="shA"></div><div class="shRow" id="shB"></div></div><i class="dr r"></i></div>
+      <div class="pzSide">
+        <button id="pCloset">🦴 Closet</button>
+        <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
+        <div class="row psmall"><button id="pMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="pBeta"></button><button id="quit">Quit</button></div>
+        <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tugg-of-War</button></div>
+      </div>
+    </div>
     <button id="resume" class="big">Keep walking</button>
-    <p class="small">Version <span class="ver"></span></p>
+    <div id="pzPop" hidden><canvas id="pzPopC" width="300" height="220"></canvas><b id="pzPopT"></b><span id="pzPopS"></span></div>
   </div>
 </div>
 
@@ -498,10 +534,10 @@ const XMAS = !!HDAY;
 const COLLARS = [
   { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 50, c: '#3a7bff' },
   { id: 'green', name: 'Green', cost: 120, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 300, c: '#2a2a33' },
-  { id: 'gold', name: 'Gold', cost: 750, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow' }];
+  { id: 'gold', name: 'Gold', cost: 750, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 30 }];
 const HATS = [
   { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 100 }, { id: 'bandana', name: 'Bandana', cost: 250 },
-  { id: 'party', name: 'Party hat', cost: 500 }, { id: 'crown', name: 'Crown', cost: 2500 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 4000 }]; // Thomas: the raincoat is the top prize
+  { id: 'party', name: 'Party hat', cost: 500 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
 const RAIN = '#ffd21f', RAIND = '#d9a400';
 // Thomas: the Lost Yellow Raincoat, hood + coat (worn in the hat slot)
 function tugCoat(up) {
@@ -515,6 +551,22 @@ function tugCoat(up) {
   }
   ctx.restore();
 }
+// Thomas (v2.3.4): the top items are not bought with treats. Raincoat = golden bones, crown = steaks, rainbow collar = bacon (Thomas: steaks, not catches).
+// Thomas: about 2-3 round trips for the rainbow collar, 3-4 for the crown, 4-5 for the raincoat. A lap yields roughly 13 bacon, 16 steaks, 5 golden bones (bot, v2.3.4)
+// The wallet counts what Tugg has collected over all walks and not yet spent (cost stays as the item's rank in the shop)
+const CUR = { treat: { ic: '🦴', one: 'Treat', many: 'Treats', k: 'bone' }, bacon: { ic: '🥓', one: 'Bacon', many: 'Bacon', k: 'bacon' }, steak: { ic: '🥩', one: 'Steak', many: 'Steaks', k: 'steak' }, gold: { ic: '🌟', one: 'Golden bone', many: 'Golden bones', k: 'gold' } };
+let WAL = null;
+function wallet() {
+  if (WAL) return WAL;
+  try { WAL = JSON.parse(store.get('wallet', 'null')); } catch (e) { WAL = null; }
+  if (!WAL || typeof WAL !== 'object') { WAL = { bacon: 0, steak: 0, gold: 0 }; store.set('wallet', JSON.stringify(WAL)); } // everyone starts the count at zero
+  for (const k of ['bacon', 'steak', 'gold']) WAL[k] = Math.max(0, +WAL[k] || 0);
+  return WAL;
+}
+function walAdd(k, by) { const w = wallet(); w[k] = Math.max(0, (w[k] || 0) + by); store.set('wallet', JSON.stringify(w)); }
+const hasOf = it => it.cur ? wallet()[it.cur] : (+store.get('bank', 0) || 0), needOf = it => it.cur ? it.n : it.cost, canPay = it => hasOf(it) >= needOf(it);
+const priceTxt = it => CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
+function pay(it) { if (!canPay(it)) return false; if (it.cur) walAdd(it.cur, -it.n); else store.set('bank', hasOf(it) - it.cost); return true; }
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 let LOOK = { collar: store.get('collar', 'red'), hat: store.get('hat', 'none') };
 let PVONLY = null; // set while a Closet picture is drawn
@@ -1744,7 +1796,7 @@ function pawTrigger(g) {
 // Thomas: when you can afford something new, the Closet buttons pulse (and the walk says so once)
 // show the Closet hint when something new can be bought, otherwise only now and then
 function closetHint(g) { g.hintN = (g.hintN || 0) + 1; return canBuy() || g.hintN % 3 === 1; }
-function canBuy() { const bank = +store.get('bank', 0) || 0, own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].some(([sl, i]) => i.cost > 0 && i.cost <= bank && !own.includes(sl + ':' + i.id)); }
+function canBuy() { const own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].some(([sl, i]) => i.cost > 0 && !own.includes(sl + ':' + i.id) && canPay(i)); }
 /* ---------- daily missions (Thomas, v2.0.4): three small goals a day that pay bonus treats ---------- */
 const MISSIONS = [
   { id: 'walls', n: [15, 25, 40], r: [30, 50, 80], t: n => 'Land on ' + n + ' walls' },
@@ -1782,6 +1834,7 @@ function missions() {
 // count progress on a mission; 'set' for best-so-far goals like a streak
 function mprog(id, by, set) {
   const g = G; if (!g || g.demo || g.tut) return;
+  { const wk = { bacon: 'bacon', steak: 'steak', gold: 'gold' }[id]; if (wk && !set) walAdd(wk, by || 1); }
   ach(id === 'steak' ? '' : id, by, set);
   const m = missions(); let ch = false;
   for (const x of m.list) { if (x.id !== id || x.done) continue;
@@ -2056,10 +2109,10 @@ const PERKS = { blue: '🧲 Treat\nmagnet', green: '🍀 Lives\nsooner', spiked:
   cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: 'Rainproof\n❤ +1 heart' }; // the few big words on a Closet tile
 const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
 // the cheapest thing Tugg does not own yet: what the treats are saving up for
-function nextGoal() { const own = owned(); let best = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id) && (!best || it.cost < best.it.cost)) best = { slot, it }; return best; }
-function buyItem(slot, it) { const bk = +store.get('bank', 0) || 0, own = owned(); if (own.includes(slot + ':' + it.id) || bk < it.cost) return false; store.set('bank', bk - it.cost); store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); return true; }
+function nextGoal() { const own = owned(); let best = null, buy = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id)) { if (!best || it.cost < best.it.cost) best = { slot, it }; if (canPay(it) && (!buy || it.cost < buy.it.cost)) buy = { slot, it }; } return buy || best; }
+function buyItem(slot, it) { const own = owned(); if (own.includes(slot + ':' + it.id) || !pay(it)) return false; store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); return true; }
 function closetLabels() {
-  const gl = nextGoal(), bank = +store.get('bank', 0) || 0, t = !gl ? '' : bank >= gl.it.cost ? 'Buy!' : Math.min(bank, gl.it.cost) + '/' + gl.it.cost;
+  const gl = nextGoal(), t = !gl ? '' : canPay(gl.it) ? 'Buy!' : (gl.it.cur ? CUR[gl.it.cur].ic + ' ' : '') + Math.min(hasOf(gl.it), needOf(gl.it)) + '/' + needOf(gl.it);
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
   set('bGoal', t); for (const id of ['toCloset', 'pCloset']) { const e = document.getElementById(id), l = e && e.querySelector('.cLbl'); if (l && l.textContent !== 'Closet' + (t ? ' ' + t : '')) l.textContent = 'Closet' + (t ? ' ' + t : ''); }
 }
@@ -3294,7 +3347,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.3';
+const VERSION = '2.3.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3392,21 +3445,21 @@ function drawWasher(c, soap) {
     x.fillStyle = '#e0649a'; x.beginPath(); x.ellipse(105, 104, 13, 10, 0, 0, 7); x.fill(); for (const [tx, ty] of [[88, 90], [99, 82], [111, 82], [122, 90]]) { x.beginPath(); x.ellipse(tx, ty, 5, 6, 0, 0, 7); x.fill(); }
     bub(160, 50, 14); bub(180, 78, 8); bub(40, 46, 10); bub(134, 34, 8); bub(26, 80, 6);
     return; }
-  // the tube, seen cut open at the front so the bristles and the paw show
-  x.fillStyle = 'rgba(22,18,26,.15)'; x.beginPath(); x.ellipse(105, 130, 50, 7, 0, 0, 7); x.fill();
-  x.fillStyle = '#19a3b8'; x.beginPath(); x.roundRect(66, 40, 78, 92, [6, 6, 16, 16]); x.fill(); x.stroke(); // outer tube
-  x.fillStyle = '#0c4d59'; x.beginPath(); x.roundRect(78, 44, 54, 78, [4, 4, 12, 12]); x.fill(); // inside, dark
-  x.fillStyle = '#16161e'; x.beginPath(); x.roundRect(92, -8, 26, 100, [0, 0, 12, 12]); x.fill(); x.stroke(); // Tugg's leg coming down the tube
-  x.fillStyle = '#16161e'; x.beginPath(); x.ellipse(105, 96, 17, 12, 0, 0, 7); x.fill(); x.stroke(); // the paw
-  x.strokeStyle = '#55556c'; x.lineWidth = 2.5; for (const tx of [99, 105, 111]) { x.beginPath(); x.moveTo(tx, 98); x.lineTo(tx, 106); x.stroke(); }
-  x.strokeStyle = '#fff'; x.lineWidth = 3; // rows of bristles pointing in from both walls
-  for (let y = 52; y <= 116; y += 9) { x.beginPath(); x.moveTo(79, y); x.lineTo(91, y + 2); x.moveTo(131, y); x.lineTo(119, y + 2); x.stroke(); }
-  for (const bx of [88, 97, 113, 122]) { x.beginPath(); x.moveTo(bx, 121); x.lineTo(bx + (bx < 105 ? 3 : -3), 110); x.stroke(); }
-  x.strokeStyle = '#16121a'; x.lineWidth = 3.5; x.beginPath(); x.roundRect(78, 44, 54, 78, [4, 4, 12, 12]); x.stroke();
-  x.fillStyle = '#6fd6e6'; x.beginPath(); x.roundRect(60, 32, 90, 14, 7); x.fill(); x.stroke(); // rim
-  x.fillStyle = '#16161e'; x.beginPath(); x.roundRect(92, 26, 26, 20, 0); x.fill(); x.beginPath(); x.moveTo(92, 26); x.lineTo(92, 46); x.moveTo(118, 26); x.lineTo(118, 46); x.stroke();
-  x.fillStyle = '#ffd23f'; x.beginPath(); x.roundRect(66, 124, 78, 9, [0, 0, 8, 8]); x.fill(); x.stroke(); // base cap
-  bub(40, 44, 11); bub(52, 84, 7); bub(182, 38, 10); bub(24, 70, 5); bub(190, 112, 6);
+  // a tall see-through tube: bristles all the way down the inside, Tugg's leg in it up to the elbow
+  x.fillStyle = 'rgba(22,18,26,.15)'; x.beginPath(); x.ellipse(105, 136, 54, 7, 0, 0, 7); x.fill();
+  x.fillStyle = '#16161e'; x.beginPath(); x.moveTo(150, -6); x.quadraticCurveTo(120, -2, 118, 22); x.lineTo(118, 96); x.quadraticCurveTo(105, 112, 92, 96); x.lineTo(92, 22); x.quadraticCurveTo(92, -10, 120, -14); x.closePath(); x.fill(); x.stroke(); // leg
+  x.fillStyle = '#16161e'; x.beginPath(); x.ellipse(105, 100, 19, 13, 0, 0, 7); x.fill(); x.stroke(); // paw
+  x.strokeStyle = '#6a6a84'; x.lineWidth = 2.5; for (const tx of [98, 105, 112]) { x.beginPath(); x.moveTo(tx, 102); x.lineTo(tx, 111); x.stroke(); }
+  x.fillStyle = 'rgba(120,220,236,.55)'; x.strokeStyle = '#16121a'; x.lineWidth = 3.5; x.beginPath(); x.roundRect(64, 30, 82, 104, [4, 4, 18, 18]); x.fill(); x.stroke(); // the tube wall, see-through
+  x.lineWidth = 4.5; // bristle rows, alternating colours, pointing in and a bit down
+  for (let i = 0, y = 42; y <= 122; y += 10, i++) { x.strokeStyle = i % 2 ? '#fff' : '#ffd23f'; x.beginPath(); x.moveTo(67, y); x.lineTo(84, y + 4); x.moveTo(143, y); x.lineTo(126, y + 4); x.stroke(); }
+  x.strokeStyle = '#fff'; for (const bx of [80, 93, 117, 130]) { x.beginPath(); x.moveTo(bx, 131); x.lineTo(bx + (bx < 105 ? 4 : -4), 118); x.stroke(); }
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 5; x.beginPath(); x.moveTo(72, 40); x.lineTo(72, 112); x.stroke(); // shine on the glass
+  x.strokeStyle = '#16121a'; x.lineWidth = 3.5;
+  x.fillStyle = '#19a3b8'; x.beginPath(); x.roundRect(58, 22, 94, 14, 7); x.fill(); x.stroke(); // rim
+  x.fillStyle = '#19a3b8'; x.beginPath(); x.roundRect(60, 128, 90, 10, [0, 0, 8, 8]); x.fill(); x.stroke(); // base
+  x.fillStyle = '#16161e'; x.beginPath(); x.rect(94, 18, 22, 20); x.fill(); x.beginPath(); x.moveTo(93, 20); x.lineTo(93, 36); x.moveTo(117, 20); x.lineTo(117, 36); x.stroke();
+  bub(38, 52, 11); bub(48, 92, 7); bub(176, 60, 10); bub(26, 78, 5); bub(168, 100, 6); bub(184, 28, 6);
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('click', () => { closetTab = b.dataset.t; renderCloset(); }));
@@ -3417,19 +3470,18 @@ function renderCloset(note) {
     box.textContent = '';
     for (const it of list) {
       const have = it.cost === 0 || own.includes(slot + ':' + it.id), on = LOOK[slot] === it.id;
-      const afford = !have && it.cost <= bank;
+      const afford = !have && canPay(it);
       const b = document.createElement('button'); b.className = on ? 'on' : have ? 'own' : afford ? 'buy' : 'locked';
       const top = document.createElement('span');
       { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Raincoat' : it.name;
       const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || '';
-      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? 'Wear' : '🦴 ' + it.cost;
+      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? 'Wear' : priceTxt(it);
       b.append(top, nm, pk, st);
       b.addEventListener('click', () => {
         if (!have) {
-          const bk = +store.get('bank', 0) || 0;
-          if (bk < it.cost) { renderCloset('Need ' + (it.cost - bk) + ' more 🦴'); return; }
+          if (!canPay(it)) { renderCloset('Need ' + (needOf(it) - hasOf(it)) + ' more ' + CUR[it.cur || 'treat'].ic + (it.cur ? ' ' + CUR[it.cur].many.toLowerCase() : '')); return; }
           buyItem(slot, it);
         }
         LOOK[slot] = it.id; store.set(slot, it.id);
@@ -3477,6 +3529,9 @@ function renderCloset(note) {
 }
 $('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; renderCloset(); show('closetOv'); });
 $('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
+$('pShelf').addEventListener('click', () => $('pCloset').click());
+$('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
+$('pauseOv').addEventListener('click', () => { $('pzPop').hidden = true; });
 $('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
@@ -3566,29 +3621,46 @@ function startGame(practice) {
   closetLabels();
   bark(2);
 }
+// Thomas (v2.3.4): Pause is pictures, not words. Each chip is a picture and a number (tap = bigger picture and what it is); the Closet is an open wardrobe with a few items on its shelves
+function itemPic(c, k) { const main = ctx; ctx = c.getContext('2d'); try { ctx.clearRect(0, 0, c.width, c.height); const z = c.height / 46; ctx.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; drawItem({ k, x: 0, y: 0 }, 0); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; } }
+function renderPause() {
+  const st = $('pauseStats'), w = wallet(); st.textContent = '';
+  const buys = cur => [...COLLARS, ...HATS].find(i => (i.cur || 'treat') === cur && i.cur);
+  for (const cur of ['treat', 'bacon', 'steak', 'gold']) { const n = cur === 'treat' ? (+store.get('bank', 0) || 0) : w[cur], cu = CUR[cur];
+    const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('b'); c.width = 96; c.height = 72; itemPic(c, cu.k); t.textContent = n.toLocaleString(); b.append(c, t);
+    b.addEventListener('click', e => { e.stopPropagation(); itemPic($('pzPopC'), cu.k); $('pzPopT').textContent = n.toLocaleString() + ' ' + (n === 1 ? cu.one : cu.many); const it = buys(cur); $('pzPopS').textContent = it ? it.n + ' buys the ' + (it.id === 'raincoat' ? 'raincoat' : it.name.toLowerCase() + (COLLARS.includes(it) ? ' collar' : '')) : 'Treats buy most of the Closet'; $('pzPop').hidden = false; });
+    st.append(b); }
+  $('pzPop').hidden = true;
+  // shelves: up to six things Tugg does not own yet, shuffled
+  const own = owned(); let pool = [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].filter(([sl, i]) => i.cost > 0);
+  const not = pool.filter(([sl, i]) => !own.includes(sl + ':' + i.id)); if (not.length >= 3) pool = not;
+  pool = pool.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 6);
+  $('shA').textContent = ''; $('shB').textContent = '';
+  pool.forEach(([slot, it], i) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = 210; c.height = 150; previewTug(c, slot, it.id); b.append(c); if (!own.includes(slot + ':' + it.id) && canPay(it)) b.className = 'can';
+    b.addEventListener('click', e => { e.stopPropagation(); closetTab = slot; renderCloset(); show('closetOv'); }); $(i < 3 ? 'shA' : 'shB').append(b); });
+}
 function togglePause() {
   if (!G || G.demo || G.over) return;
   G.paused = !G.paused;
   $('pCloset').classList.toggle('hint', G.paused && closetHint(G));
-  if (G.paused) { const c = G.got || {}, st = $('pauseStats'); st.textContent = '';
-    for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['🏠 Laps ' + (G.lap || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); }
+  if (G.paused) { renderPause();
     betaLabel();
-    $('pMiss').textContent = '📋 Daily missions ' + missions().list.filter(x => x.done).length + '/3'; }
+    $('pMiss').textContent = '📋 Missions ' + missions().list.filter(x => x.done).length + '/3'; }
   show(G.paused ? 'pauseOv' : null);
 }
 let g0treats = 0;
 // Thomas (v2.3.1): the end of a walk sells the Closet: what Tugg is saving for, how close he is, one tap to buy it
 let promoGoal = null;
 function renderPromo() {
-  const gl = promoGoal = nextGoal(), b = $('oPromo'), bank = +store.get('bank', 0) || 0;
+  const gl = promoGoal = nextGoal(), b = $('oPromo');
   b.hidden = !gl; if (!gl) return;
-  const can = bank >= gl.it.cost; b.className = 'promo' + (can ? ' buy ready' : '');
+  const can = canPay(gl.it), has = hasOf(gl.it), need = needOf(gl.it), cu = CUR[gl.it.cur || 'treat']; b.className = 'promo' + (can ? ' buy' : '');
   previewTug($('oPv'), gl.slot, gl.it.id);
-  const nm = gl.it.id === 'raincoat' ? gl.it.name : gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
-  $('oPt').textContent = (can ? 'Tugg can buy the ' : 'Saving up: ') + nm;
-  $('oPp').textContent = PERK[gl.it.id] ? 'Power: ' + PERK[gl.it.id].replace('\n', ' · ') : '';
-  $('oPb').style.width = Math.round(100 * Math.min(1, bank / gl.it.cost)) + '%';
-  $('oPs').textContent = can ? 'Tap to buy and wear · 🦴 ' + gl.it.cost + ' of your ' + bank.toLocaleString() : '🦴 ' + bank.toLocaleString() + ' of ' + gl.it.cost + ' treats · tap to see the Closet';
+  $('oPt').textContent = gl.it.id === 'raincoat' ? 'Raincoat' : gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
+  $('oPp').textContent = PERK[gl.it.id] ? PERK[gl.it.id].replace('\n', ' · ') : '';
+  $('oPb').style.width = Math.round(100 * Math.min(1, has / need)) + '%';
+  $('oPs').textContent = cu.ic + ' ' + Math.min(has, need).toLocaleString() + ' / ' + need.toLocaleString();
+  $('oBuy').textContent = can ? 'Buy here' : 'Closet ›'; $('oBuy').className = 'oBuy' + (can ? ' go' : ' no');
 }
 $('oPromo').addEventListener('click', () => {
   const gl = promoGoal; if (!gl) return;
