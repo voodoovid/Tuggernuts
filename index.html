@@ -2836,7 +2836,7 @@ function drawMiniGate(g, ev) {
   else { const rv = RIVALS.find(r => r.id === ev.rv); ctx.save(); ctx.translate(x, GY); ctx.scale(-.9, .9); drawRival(rv, { t: g.t, ph: g.t * 16, wag: 20 }); ctx.restore();
     ctx.save(); ctx.lineCap = 'round'; const sx = x - 56 * rv.s, sy = GY - 46 * rv.s; for (const [lw, c] of [[12, OL], [7, '#8a5a2a']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(sx - 34, sy + 3); ctx.lineTo(sx + 26, sy - 3); ctx.stroke(); } ctx.restore(); }
 }
-/* ---------- Three more mini games for testing (Thomas, v2.3.9: "Build them all for testing"): Dig!, Shake It Off and Hydrant Hero ----------
+/* ---------- Three more mini games for testing (Thomas, v2.4.0: "Build them all for testing"): Dig!, Shake It Off and Hydrant Hero ----------
    They use the same frame as Howl-Along and Tugg-of-War (gate, count, run, exit; g.park; no hearts lost), but they are NOT in the
    turn order of a normal walk yet: only the Beta buttons in Settings start them. To release one, add its key to MINI. */
 const MGX = {
@@ -3589,7 +3589,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.9';
+const VERSION = '2.4.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
