@@ -73,7 +73,7 @@ button.wood.ready{background:repeating-linear-gradient(90deg,#ffd95e 0 22px,#f6c
 /* the Closet screen: a wooden wardrobe, the tiles hang from a rail */
 #closetOv .card{border-color:#16121a;box-shadow:inset 0 0 0 7px #b9793f,inset 0 0 0 9.5px #16121a,6px 8px 0 rgba(22,18,26,.9);padding:20px 22px}
 .shop.big6{position:relative;padding-top:13px}
-.shop.big6::before{content:'';position:absolute;left:-4px;right:-4px;top:1px;height:7px;background:#8a5a2b;border:2.5px solid #16121a;border-radius:6px}
+.shop.big6::before{content:'';position:absolute;left:0;right:0;top:1px;height:7px;background:#8a5a2b;border:2.5px solid #16121a;border-radius:6px}
 .shop.big6>button{position:relative}
 .shop.big6>button::before{content:'';position:absolute;left:50%;top:-13px;width:12px;height:13px;margin-left:-8px;border:3px solid #16121a;border-bottom:0;border-radius:8px 8px 0 0;box-sizing:content-box;pointer-events:none}
 .promo{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;margin:6px 0 2px;text-align:left;background:#fff8e7;border-radius:14px}
@@ -292,22 +292,23 @@ claude-share{display:inline-block;margin-top:10px}
 .pzMid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:calc(var(--u)*2);align-items:stretch}
 .pzSide{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.1);min-width:0}
 .pzSide .row{margin:0}
-#pauseOv #pCloset{font-size:calc(var(--u)*3.2);padding:.35em .5em;font-weight:900}
-#pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.3);padding:.4em .3em;white-space:nowrap}
+#pauseOv #pCloset{font-size:calc(var(--u)*3.6);padding:.4em .5em;font-weight:900}
+#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}#settings #betaRow{justify-content:center;margin-top:8px}#settings #betaRow button{font-size:15px;padding:6px 10px}
+#pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.7);padding:.45em .3em;white-space:nowrap}
 #pauseOv .psmall{flex-wrap:wrap;gap:calc(var(--u)*.7);margin:0}#pauseOv .psmall button{font-size:calc(var(--u)*1.75);padding:.3em .6em}
-#pauseOv #resume{margin:0;font-size:calc(var(--u)*3.6);padding:.3em}
+#pauseOv #resume{margin:0;font-size:calc(var(--u)*3.6);padding:.28em .3em .4em;line-height:1}
 .pzVer{font-size:12px;opacity:.6;align-self:flex-end}
 /* the open closet: two doors swung out, two shelves */
-.shelf{display:flex;align-items:stretch;cursor:pointer;min-width:0;filter:drop-shadow(3px 4px 0 rgba(22,18,26,.85))}
+.shelf{height:calc(var(--u)*22.5);margin:calc(var(--u)*.9) 0 calc(var(--u)*1.1);display:flex;align-items:stretch;cursor:pointer;min-width:0;filter:drop-shadow(3px 4px 0 rgba(22,18,26,.85))}
 .shelf .dr{flex:0 0 11%;background:repeating-linear-gradient(90deg,#c98a4b 0 9px,#b9793f 9px 11px);border:3px solid var(--ink);position:relative}
 .shelf .dr.l{border-radius:10px 0 0 10px;transform:perspective(300px) rotateY(38deg);transform-origin:right center}.shelf .dr.r{border-radius:0 10px 10px 0;transform:perspective(300px) rotateY(-38deg);transform-origin:left center}
 .shelf .dr::after{content:'';position:absolute;top:46%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f;border:2.5px solid var(--ink)}.shelf .dr.l::after{right:14%}.shelf .dr.r::after{left:14%}
-.shIn{flex:1;min-width:0;background:#6b4423;border:3px solid var(--ink);border-top-width:calc(var(--u)*1.2);border-top-color:#16121a;display:flex;flex-direction:column;box-shadow:inset 0 calc(var(--u)*1.1) 0 #b9793f}
-.shRow{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.8);padding:calc(var(--u)*1.6) calc(var(--u)*.9) 0;border-bottom:calc(var(--u)*1.1) solid #c98a4b;box-shadow:0 3px 0 var(--ink);align-items:end}
+.shIn{flex:1;min-width:0;background:repeating-linear-gradient(90deg,#7a4f2a 0 calc(var(--u)*4.2),#6b4423 calc(var(--u)*4.2) calc(var(--u)*4.5));border:3px solid var(--ink);border-top:calc(var(--u)*1.5) solid #16121a;display:flex;flex-direction:column;box-shadow:inset 0 calc(var(--u)*1.3) 0 #c98a4b,inset calc(var(--u)*1.2) 0 calc(var(--u)*1.6) rgba(22,18,26,.45),inset calc(var(--u)*-1.2) 0 calc(var(--u)*1.6) rgba(22,18,26,.45)}
+.shRow{flex:1;display:flex;justify-content:space-evenly;align-items:flex-end;gap:calc(var(--u)*.6);padding:calc(var(--u)*1.5) calc(var(--u)*1) 0;border-bottom:calc(var(--u)*1.4) solid #d9a15f;box-shadow:0 3px 0 var(--ink),0 calc(var(--u)*1.2) calc(var(--u)*1) rgba(22,18,26,.35);min-height:0}
 .shRow:last-child{margin-bottom:3px}
-.shRow button{padding:0;min-height:0;border-width:2.5px;border-radius:8px 8px 0 0;border-bottom:0;box-shadow:none;overflow:hidden;background:#bfe9ff;display:block}
-.shRow button.can{outline:3px solid #7dff8a;outline-offset:-1px}
-.shRow canvas{display:block;width:100%;height:auto}
+.shRow button{flex:0 0 auto;height:100%;aspect-ratio:4/3;padding:0;min-height:0;border:0;border-radius:0;box-shadow:none;background:none;display:block;filter:drop-shadow(0 3px 0 rgba(22,18,26,.5))}
+.shRow button.can{filter:drop-shadow(0 0 6px #7dff8a) drop-shadow(0 0 2px #7dff8a)}
+.shRow canvas{display:block;width:100%;height:100%;border:0;box-shadow:none;background:none;border-radius:0}.shRow canvas{display:block;width:100%;height:auto}
 #pzPop{position:absolute;inset:0;background:#fff3c4;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.8);z-index:6}
 #pzPop[hidden]{display:none}#pzPopC{height:44%;width:auto}#pzPopT{font-family:"Luckiest Guy","Arial Black",sans-serif;font-weight:400;font-size:calc(var(--u)*6)}#pzPopS{font-size:calc(var(--u)*2.6);font-weight:800;color:#1d5fa8}
 @media (max-aspect-ratio:3/2){.pchips{flex-wrap:wrap;justify-content:flex-end}}
@@ -420,7 +421,8 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
-    <div class="row mt opts"><button id="sMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button></div>
+    <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta"></button></div>
+    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tugg-of-War</button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <h2>Credits</h2>
@@ -467,8 +469,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div class="pzSide">
         <button id="pCloset">🦴 Closet</button>
         <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
-        <div class="row psmall"><button id="pMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="pBeta"></button><button id="quit">Quit</button></div>
-        <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tugg-of-War</button></div>
+        <div class="row pmain two"><button id="pSet">⚙ Settings</button><button id="quit">Quit</button></div><button id="pMute" hidden></button>
       </div>
     </div>
     <button id="resume" class="big">Keep walking</button>
@@ -1915,7 +1916,8 @@ function ghostTick(g, rdt) {
   g.pt += rdt;
   if (g.rec.length < 9000 && g.pt >= g.rec.length * .1) g.rec.push([Math.round(g.dist), Math.round(g.d.y), Math.round(g.score)]);
 }
-let ghostOn = store.get('ghostOn', '0') === '1', ghostCv = null;
+let ghostOn = false, ghostCv = null; // Thomas (v2.3.5): the best-run ghost is removed from the game; it is never shown or saved
+try { localStorage.removeItem('tug.ghost'); localStorage.removeItem('tug.ghostOn'); } catch (e) {}
 function drawGhost(g) {
   if (!ghostOn || !GHOST || g.demo || g.tut || g.park) return;
   const i = g.pt * 10, a = GHOST.d[Math.floor(i)], b = GHOST.d[Math.floor(i) + 1];
@@ -2258,7 +2260,7 @@ function gameOver(g, home) {
   g.over = true; g.overT = 0; if (home) { banner('Home sweet home!', 'Tugg flops on his bed · walk done', '#ffd23f', 1.6); sfx('life'); } else { banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over'); }
   const sc = Math.floor(g.score), best = +store.get('best', 0);
   if (!g.demo) ach('score', sc, true);
-  if (sc > best) { store.set('best', sc); if (g.rec && g.rec.length > 20) store.set('ghost', JSON.stringify({ s: sc, d: g.rec })); }
+  if (sc > best) store.set('best', sc);
   bankTreats(g);
   submitScore(sc);
   setTimeout(() => showOver(sc, best), 1500);
@@ -2955,7 +2957,6 @@ function update(dt) {
   g.cur = spd;
   const dx = spd * dt; g.dist += dx;
   if (g.tut && !g.over) tutUpdate(g, rdt);
-  ghostTick(g, rdt);
   const playing = !g.demo && !g.over && g.smoke <= 0 && !g.tut;
   if (playing) {
     g.speed = g.speed < 640 ? Math.min(640, g.speed + 4.5 * dt) : Math.min(700, g.speed + .3 * dt); // v2.3.1: after the first ramp it keeps creeping up, gently
@@ -3347,7 +3348,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.4';
+const VERSION = '2.3.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3394,7 +3395,8 @@ sMuteLabel();
 $('sMute').addEventListener('click', () => { unlock(); toggleMute(); sMuteLabel(); });
 $('pMute').addEventListener('click', sMuteLabel);
 $('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('settings'); });
-$('sBack').addEventListener('click', () => show('menu'));
+$('sBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
+$('pSet').addEventListener('click', () => { sMuteLabel(); betaLabel(); show('settings'); });
 // Reset (Thomas): first tap arms the button, second tap within 5 sec wipes this device's save and reloads.
 // The player's name and the shared leaderboard are kept.
 { let tm = 0; const b = $('sReset'), note = $('resetNote'), txt = note.textContent;
@@ -3631,13 +3633,33 @@ function renderPause() {
     b.addEventListener('click', e => { e.stopPropagation(); itemPic($('pzPopC'), cu.k); $('pzPopT').textContent = n.toLocaleString() + ' ' + (n === 1 ? cu.one : cu.many); const it = buys(cur); $('pzPopS').textContent = it ? it.n + ' buys the ' + (it.id === 'raincoat' ? 'raincoat' : it.name.toLowerCase() + (COLLARS.includes(it) ? ' collar' : '')) : 'Treats buy most of the Closet'; $('pzPop').hidden = false; });
     st.append(b); }
   $('pzPop').hidden = true;
-  // shelves: up to six things Tugg does not own yet, shuffled
+  // shelves: three of the things Tugg does not own yet, the items themselves (Thomas: not Tugg wearing them)
   const own = owned(); let pool = [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].filter(([sl, i]) => i.cost > 0);
   const not = pool.filter(([sl, i]) => !own.includes(sl + ':' + i.id)); if (not.length >= 3) pool = not;
-  pool = pool.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 6);
+  pool = pool.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 3);
+  pool.sort((a, b) => (a[1].id === 'raincoat') - (b[1].id === 'raincoat')); // the coat is wide: it gets the lower shelf to itself
   $('shA').textContent = ''; $('shB').textContent = '';
-  pool.forEach(([slot, it], i) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = 210; c.height = 150; previewTug(c, slot, it.id); b.append(c); if (!own.includes(slot + ':' + it.id) && canPay(it)) b.className = 'can';
-    b.addEventListener('click', e => { e.stopPropagation(); closetTab = slot; renderCloset(); show('closetOv'); }); $(i < 3 ? 'shA' : 'shB').append(b); });
+  pool.forEach(([slot, it], i) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = 240; c.height = 180; itemOnly(c, slot, it.id); b.append(c); if (!own.includes(slot + ':' + it.id) && canPay(it)) b.className = 'can';
+    b.setAttribute('aria-label', it.name);
+    b.addEventListener('click', e => { e.stopPropagation(); closetTab = slot; renderCloset(); show('closetOv'); }); $(i < 2 ? 'shA' : 'shB').append(b); });
+}
+// one Closet item on its own, no dog: a hat, the coat with its hood, or a collar laid in a ring
+function itemOnly(c, slot, id) {
+  const main = ctx, was = { collar: LOOK.collar, hat: LOOK.hat }; ctx = c.getContext('2d'); LOOK[slot] = id; PVONLY = slot;
+  try { ctx.clearRect(0, 0, c.width, c.height); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+    const put = (cx, cy, k) => ctx.setTransform(k, 0, 0, k, c.width / 2 - k * cx, c.height / 2 - k * cy);
+    if (slot === 'hat' && id === 'raincoat') { put(84, -68, 1.62); tugCoat(false); P(RAIN, () => E(132, -78, 23, 27)); P(RAIND, () => E(138, -76, 12, 17)); ctx.save(); ctx.strokeStyle = RAIND; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(132, -78, 17, 2.2, 4.2); ctx.stroke(); ctx.restore(); }
+    else if (slot === 'hat') { put(id === 'cap' ? 136 : 126, id === 'party' ? -136 : -122, id === 'party' ? 2.9 : 3.3); tugHat(0); }
+    else { put(0, 4, 2.3); const col = collarFill(0);
+      ctx.beginPath(); ctx.ellipse(0, 0, 36, 22, 0, 0, 7); ctx.strokeStyle = OL; ctx.lineWidth = 15; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, 36, 22, 0, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.stroke();
+      ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 0, 36, 22, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = OL; ctx.lineWidth = 2.5;
+      if (id === 'spiked') { ctx.fillStyle = '#e8e8f0'; for (let a = -2.7; a < -.3; a += .48) { const x = Math.cos(a) * 36, y = Math.sin(a) * 22, nx = Math.cos(a), ny = Math.sin(a); ctx.beginPath(); ctx.moveTo(x - ny * 5 + nx * 5, y + nx * 5 + ny * 5); ctx.lineTo(x + nx * 17, y + ny * 17); ctx.lineTo(x + ny * 5 + nx * 5, y - nx * 5 + ny * 5); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+      ctx.fillStyle = '#d9dbe4'; ctx.beginPath(); ctx.roundRect(-44, -9, 16, 18, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = OL; ctx.fillRect(-38, -2, 5, 4); // buckle
+      ctx.strokeStyle = '#d9dbe4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 28, 5, 0, 7); ctx.stroke();
+      ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 40, 8.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#b8901a'; ctx.beginPath(); ctx.arc(0, 40, 2.5, 0, 7); ctx.fill(); }
+  } finally { PVONLY = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; LOOK.collar = was.collar; LOOK.hat = was.hat; }
 }
 function togglePause() {
   if (!G || G.demo || G.over) return;
