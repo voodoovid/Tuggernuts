@@ -810,6 +810,17 @@ function drawTug(x, y, o) {
 
 /* ---------- obstacles and items ---------- */
 const SIZES = { can: { w: 30, h: 24 }, mud: { w: 92, h: 12 }, bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, fox: { w: 46, h: 36 }, coyote: { w: 56, h: 50 }, log: { w: 64, h: 26 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
+// a speech bubble from a woods critter; (x, y) is the tip of its tail
+function drawSay(x, y, text, k) {
+  ctx.save(); ctx.font = '19px ' + FONT; const tw = ctx.measureText(text).width + 26, bh = 36;
+  const cx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, x + tw / 2 - 4)), top = y - 22 - bh; // hangs out ahead, clear of Tugg
+  ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
+  ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+  P('#fff', () => { RR(cx - tw / 2, top, tw, bh, 14); ctx.moveTo(x + 10, top + bh - 1); ctx.lineTo(x, y); ctx.lineTo(x + 26, top + bh - 1); });
+  ctx.fillStyle = '#fff'; ctx.fillRect(x + 11, top + bh - 4, 14, 5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#16121a'; ctx.translate(cx, top + bh / 2 + 1); if (MIR) ctx.scale(-1, 1); ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
 function drawObs(o, t) {
   ctx.save(); ctx.translate(o.x, o.y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const bob = Math.sin(t * 20 + o.x * .05);
@@ -1310,6 +1321,7 @@ function drawWorld(g) {
     ctx.save(); ctx.translate(sx + 34, sy - Math.abs(Math.sin(g.t * 9)) * 26); ctx.scale(-1, 1); drawObs({ k: 'squirrel', x: 0, y: 0 }, g.t); ctx.restore();
   }
   for (const o of g.obs) if (o.k === 'branch' || o.k === 'bird') drawObs(o, g.t);
+  if (!g.paused && !g.stop) for (const o of g.obs) if (o.say && g.t - o.sayAt < 2.4) drawSay(o.x + o.w / 2, GY - o.h - 34, o.say, Math.min(1, (g.t - o.sayAt) * 8));
   { // cars stay on the street: none are drawn over the park
     const ca = wd ? LB(WS[0], 1) : 0, cb = wd ? LB(WS[1], 1) : 0; ctx.save();
     if (wd && cb > ca) { ctx.beginPath(); ctx.rect(-200, -60, Math.max(0, ca + 200), H + 120); ctx.rect(cb, -60, Math.max(0, W + 200 - cb), H + 120); ctx.clip(); }
@@ -1924,14 +1936,14 @@ function startEvent(g) {
   const mg = e => MINI.includes(e);
   const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park', 'howl', 'tow'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && mg(e)) && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && mg(e)) && !(g.wx && (mg(e) || e === 'night')));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
-  // v2.2.6: when a mini game is due but a passing effect (weather, zoomies, bacon joy) blocks all three, wait for it to pass (up to about 18 sec) instead of giving the turn away
+  // v2.2.8: when a mini game is due but a passing effect (weather, zoomies, bacon joy) blocks all three, wait for it to pass (up to about 18 sec) instead of giving the turn away
   if ((g.sinceP || 0) >= 1 && !opts.some(mg) && (g.miniWait = (g.miniWait || 0) + 1) <= 12) { g.evT = 1.5; return; }
   g.miniWait = 0;
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
   // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first unless the dog park is due
   if (!g.lapEv || g.lapEv.lap !== (g.lap || 0)) g.lapEv = { lap: g.lap || 0, seen: [] };
   const owe = ['truck', 'mail'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
-  // v2.2.6: three mini games now (dog park, Howl-Along, Tugg-of-War). Every 2nd event is one of them, taking turns:
+  // v2.2.8: three mini games now (dog park, Howl-Along, Tugg-of-War). Every 2nd event is one of them, taking turns:
   // one this device has never shown comes first, then whichever has waited longest
   const mn = opts.filter(mg), rest = opts.filter(e => !mg(e)), seen = 'park,' + store.get('minis', ''), at = g.miniAt || (g.miniAt = {});
   const k = mn.length && g.sinceP >= 2 ? mn.map(e => [e, (seen.includes(e) ? 1e6 : 0) + (at[e] || 0) + Math.random()]).sort((a, b) => a[1] - b[1])[0][0] : owe.length ? owe[0] : pick(rest.length ? rest : opts);
@@ -2120,7 +2132,7 @@ function drawParkGate(g, ev) {
   ctx.restore();
   T('DOG PARK', x + 60, GY - 174, 24, '#fff', 'center');
 }
-/* ---------- Mini games (Thomas, v2.2.6): Howl-Along (tap on the beat) and Tugg-of-War (tap fast) ----------
+/* ---------- Mini games (Thomas, v2.2.8): Howl-Along (tap on the beat) and Tugg-of-War (tap fast) ----------
    Both run like the dog park: a lead-in on the street (gate), a white flash to a close-up scene, a 3-2-1 with the
    instructions (count), the game (run) and the result (exit). They share g.park with the dog park, so everything
    that waits for the dog park (spawns, stops, laps, the raccoon, plants) waits for them too. The walk stands still
@@ -2725,6 +2737,8 @@ function update(dt) {
     const box = g.who === 'tug' ? boxT(g) : boxB(g);
     for (const o of g.obs) {
       if (o.t !== g.who || o.hit || (g.who === 'brian' && g.ride > 0)) continue;
+      if ((o.k === 'fox' || o.k === 'coyote') && !o.say && o.x < box[2] + 40 && o.x + o.w > box[0]) { // Thomas: get too close and they talk
+        o.say = o.k === 'coyote' ? 'Say my name!' : (g.foxSay = (g.foxSay || 0) + 1) % 2 ? 'That’s what the fox said' : 'Duwee says hi!'; o.sayAt = g.t; }
       if (g.inv <= 0 && hit(box, o)) { o.hit = true; hurt(g, o); break; }
       if (!o.passed && o.x + o.w < box[0]) {
         o.passed = true; const pts = 10 * mult(g); g.score += pts;
@@ -2990,7 +3004,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.6';
+const VERSION = '2.2.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
