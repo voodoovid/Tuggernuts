@@ -319,7 +319,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Jump</b>Tap almost anywhere (or the Jump button, Space, ↑). Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
       <div><b>Streak</b>Land on walls in a row without getting hit: 6 makes Tugg glow and doubles every point, 12 triples them (4 and 10 in the party hat). One hit resets it.</div>
       <div><b>Tennis ball</b>Zoomies for 8 sec: super jumps, double points, steaks and golden bones up in the sky.</div>
-      <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird and points double.</div>
+      <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird (even a Van Gogh or a Monet) and points double.</div>
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
@@ -1086,11 +1086,188 @@ function drawSnow(g) {
   }
   ctx.fill(); ctx.restore();
 }
+/* ---------- painted high mode (Thomas, 2026-12-22): Van Gogh's Starry Night or Sunflowers, or Monet's water lilies ----------
+   One of the plant effects ('paint'). Everything behind the walls, treats, obstacles and characters is swapped for a painting made of
+   brush strokes, in four layers that scroll at their own speeds. Each painting is brushed once into canvases, a few ms per frame while
+   Brian smokes, then only drawn as pictures; a few dozen live strokes on top keep it moving. */
+const PAINTS = { starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Monet\'s water lilies' };
+const PQ = 1.5, TAU = Math.PI * 2, paintings = {};
+let paintJob = null;
+const dabCv = document.createElement('canvas'); dabCv.width = dabCv.height = 1; const dabX = dabCv.getContext('2d');
+const fxName = (g, e) => e === 'paint' ? PAINTS[g.paint] : FXN[e];
+function pickPaint() { // never the same painting twice in a row, across walks too
+  const last = store.get('paint', ''), k = pick(Object.keys(PAINTS).filter(p => p !== last)); store.set('paint', k); return k;
+}
+function layer(w, y0, h, f) { const c = document.createElement('canvas'); c.width = w * PQ; c.height = h * PQ; const x = c.getContext('2d'); x.setTransform(PQ, 0, 0, PQ, 0, -y0 * PQ); x.lineCap = x.lineJoin = 'round'; if (paintJob) paintJob.c = c; return { c, x, w, y0, h, f }; }
+const rgbs = {};
+function tint(col, dl, a) { const n = rgbs[col] ??= [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); return `rgba(${n.map(v => Math.max(0, Math.min(255, v + dl)) | 0).join()},${a ?? 1})`; }
+// one brush stroke of length len that follows ang (a number, or a function of x, y); strokes near an edge are repeated on the other side so layers tile
+function brush(L, r, x, y, len, wd, col, ang, soft) {
+  const c = L.x, pts = [[0, 0]], n = typeof ang === 'number' ? 1 : 4, dl = (r() - .5) * 34; let px = x, py = y;
+  for (let i = 0; i < n; i++) { const a = n === 1 ? ang : ang(px, py); px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; pts.push([px - x, py - y]); }
+  const line = (ox, o) => { c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](x + ox + p[0], y + p[1] + o)); c.stroke(); };
+  for (const ox of x < 90 ? [0, L.w] : x > L.w - 90 ? [0, -L.w] : [0]) {
+    c.lineWidth = wd; c.strokeStyle = tint(col, dl, soft ? .8 : 1); line(ox, 0);
+    if (!soft) { c.lineWidth = wd * .28; c.strokeStyle = tint(col, dl + 38, .6); line(ox, -wd * .2); c.strokeStyle = tint(col, dl - 42, .4); line(ox, wd * .36); } // ridges of thick paint
+  }
+}
+const per = (d, w) => ((d + w / 2) % w + w) % w - w / 2; // shortest way round a tile
+function* fillBand(L, r, y1, y2, n, len, wd, cols, ang, soft) { // y1 may be a function of x (a hill line)
+  const top = typeof y1 === 'function' ? y1 : () => y1;
+  for (let i = 0; i < n; i++) { const x = r() * L.w, t = top(x), y = t + r() * (y2 - t); brush(L, r, x, y, len * (.7 + r() * .6), wd * (.8 + r() * .4), typeof cols === 'function' ? cols(x, y) : cols[r() * cols.length | 0], ang, soft); if (i % 25 === 0) yield; }
+}
+function ground(L, y1, y2, col, top) { const c = L.x; c.fillStyle = col; c.beginPath(); c.moveTo(0, y2); for (let x = 0; x <= L.w; x += 10) c.lineTo(x, top ? top(x) : y1); c.lineTo(L.w, y2); c.fill(); }
+const STAR = [[90, 60, 17], [225, 118, 13], [300, 34, 15], [395, 205, 12], [610, 40, 16], [765, 92, 19], [850, 190, 13], [905, 36, 13], [1130, 175, 15], [1035, 82, 34]]; // the last one is the moon
+const VORT = [[470, 118, 78, 1], [625, 158, 56, -1]];
+function starFlow(x, y) {
+  let vx = 1, vy = .45 * Math.sin(x * TAU * 3 / 1200 + y * .015);
+  for (const [cx, cy, r, s] of VORT) { const dx = per(x - cx, 1200), dy = y - cy, d = Math.hypot(dx, dy) + .1, w = 7 * Math.exp(-((d / r) ** 2) * .7) * s; vx += (-dy + dx * -.25) / d * w; vy += (dx + dy * -.25) / d * w; }
+  for (const [cx, cy, r] of STAR) { const dx = per(x - cx, 1200), dy = y - cy, d = Math.hypot(dx, dy) + .1, w = 8 * Math.exp(-((d / (r * 2.1)) ** 2)); vx += -dy / d * w; vy += dx / d * w; }
+  return Math.atan2(vy, vx);
+}
+const PAINTERS = {
+  * starry(r) {
+    const sky = layer(1200, -60, 400, .06), far = layer(1400, 190, 150, .3), mid = layer(1300, 40, 330, .55), road = layer(900, 354, 160, 1);
+    ground(sky, -60, 340, '#1f4a96');
+    const col = (x, y) => {
+      for (const [cx, cy, q] of STAR) { const d = Math.hypot(per(x - cx, 1200), y - cy) / q; if (d < 2.5) return d < 1 ? '#ffe26a' : d < 1.45 ? '#f3d95c' : d < 1.9 ? '#cfe0a0' : r() < .6 ? '#8fc0d6' : '#4d86c4'; }
+      for (const [cx, cy, q] of VORT) { const d = Math.hypot(per(x - cx, 1200), y - cy); if (d < q * 1.25) return Math.sin(d * .3) > .1 ? (r() < .7 ? '#d5e6e4' : '#a8cfe2') : r() < .5 ? '#3f7cc4' : '#2a5cab'; }
+      const b = Math.sin(y * .085 + Math.sin(x * TAU * 2 / 1200) * 2.2); if (b > .72) return r() < .6 ? '#8db9dc' : '#c3dbe0';
+      return y > 225 ? ['#7fb2d4', '#a9cdd6', '#5b95cc', '#d6dfb4'][r() * 4 | 0] : ['#1c3f8a', '#2857a8', '#3a72c0', '#16306f', '#4a86cc'][r() * 5 | 0];
+    };
+    yield* fillBand(sky, r, -60, 335, 2600, 38, 9, col, starFlow); yield* fillBand(sky, r, -60, 335, 3600, 26, 5, col, starFlow);
+    for (const [cx, cy, q] of STAR) { const moon = q > 30;
+      for (let k = 2.3; k > .2; k -= .3) for (let a = 0; a < TAU; a += 9 / (q * k)) brush(sky, r, cx + Math.cos(a) * q * k, cy + Math.sin(a) * q * k, 9, 4.6, k > 1.9 ? '#9cc7d2' : k > 1.4 ? '#d9e39b' : k > .9 ? '#ffe065' : k > .5 ? '#ffc93a' : '#fff6c4', a + Math.PI / 2 + .2);
+      brush(sky, r, cx - 1, cy, 2, 10, '#fff6c4', 0);
+      if (moon) for (let i = 0; i < 900; i++) { const u = (r() * 2 - 1) * .85, v = (r() * 2 - 1) * .85, a = Math.atan2(v, u); if (Math.hypot(u, v) < .85 && Math.hypot(u + .42, v) > .72) brush(sky, r, cx + u * q, cy + v * q, 8, 4.5, r() < .7 ? '#ff9f2a' : '#f28a1c', a + Math.PI / 2); } yield; }
+    const hill = x => 252 - 26 * Math.sin(x * TAU * 2 / 1400) - 13 * Math.sin(x * TAU * 5 / 1400 + 1), slope = x => Math.atan2(hill(x + 4) - hill(x - 4), 8);
+    ground(far, 0, 340, '#4577b4', hill);
+    yield* fillBand(far, r, x => hill(x) + 4, 336, 2300, 26, 6, (x, y) => y > hill(x) + 48 ? ['#6f9fb8', '#87b39c', '#5c8fae'][r() * 3 | 0] : ['#3a68ae', '#5489c2', '#7fadd0', '#2f569a'][r() * 4 | 0], x => slope(x) + .12);
+    for (let x = 0; x < 1400; x += 13) brush(far, r, x, hill(x), 17, 5, '#18306b', slope(x));
+    for (let i = 0; i < 17; i++) { // the village, windows lit
+      const x = 60 + i * 78 + r() * 26, w = 34 + r() * 18, h = 20 + r() * 12, b = 322 + r() * 6, wall = ['#7d9fb0', '#9db2a4', '#6d8db8'][i % 3], roof = ['#2d4a86', '#8a5540', '#3a5f8a'][(i * 2) % 3];
+      for (let yy = b; yy > b - h; yy -= 5) brush(far, r, x, yy, w, 5, wall, 0);
+      for (let k = 0; k < 4; k++) brush(far, r, x - 5 + k * 5, b - h - k * 4, w + 10 - k * 10, 5, roof, 0);
+      if (i % 6 === 2) { for (let k = 0; k < 3; k++) brush(far, r, x + w + 5 + k * 4, b, 52, 5, '#8fa9b8', -Math.PI / 2); for (const k of [-1, 0, 1]) brush(far, r, x + w + 9 + k * 5, b - 50, 42 - Math.abs(k) * 6, 4, '#24407c', -Math.PI / 2 - k * .13); }
+      brush(far, r, x + 9, b - 9, 5, 6, '#ffd23f', 0); brush(far, r, x + w - 11, b - 9, 5, 6, '#ffb52e', 0); yield; }
+    const fld = x => 318 - 6 * Math.sin(x * TAU * 3 / 1300);
+    ground(mid, 0, 370, '#86b08c', fld);
+    yield* fillBand(mid, r, fld, 366, 1700, 20, 5, ['#8fbf98', '#b9cf86', '#79aeb0', '#dcd98a', '#6f9f86'], (x, y) => -.35 + .4 * Math.sin(x * TAU * 8 / 1300));
+    for (const [cx, hh] of [[330, 285], [395, 190], [1010, 240]]) for (let i = 0; i < 620; i++) { // cypresses like dark flames
+      const t = r() ** 1.25, wd = hh * .17 * (1 - t) ** .75 * (.82 + .18 * Math.sin(t * 17)), u = r() * 2 - 1, y = 366 - t * hh;
+      brush(mid, r, cx + u * wd + Math.sin(t * 9) * 5, y, 26, 5, ['#1e4034', '#2f5a3c', '#4b7740', '#16302f', '#6f8a3e'][r() * 5 | 0], -Math.PI / 2 - u * .28 + Math.sin(t * 12 + u) * .3); if (i % 25 === 0) yield; }
+    yield* path(road, r, ['#d9d6b0', '#c4cfc0', '#e8dfa4', '#b3c6cc'], '#27407f', ['#2f4f96', '#4270b4', '#263f80', '#5e8cc0', '#3b5fa6'], ['#ffd65a', '#f0c23c']);
+    return { layers: [sky, far, mid, road] };
+  },
+  * sunflowers(r) {
+    const sky = layer(1200, -60, 400, .06), far = layer(1400, 190, 150, .3), mid = layer(1300, 230, 140, .55), road = layer(900, 354, 160, 1), SX = 880, SY = 78;
+    const flow = (x, y) => { const dx = per(x - SX, 1200), dy = y - SY, d = Math.hypot(dx, dy) + .1, w = 5 * Math.exp(-((d / 130) ** 2)); return Math.atan2(.35 * Math.sin(x * TAU * 4 / 1200 + y * .03) + dx / d * w, 1 - dy / d * w); };
+    ground(sky, -60, 340, '#7cc8c0');
+    const col = (x, y) => { const d = Math.hypot(per(x - SX, 1200), y - SY); if (d < 42) return r() < .7 ? '#ffd42e' : '#ffb41f'; if (d < 66) return r() < .6 ? '#ffe678' : '#ffc93a'; if (d < 105) return r() < .55 ? '#f4eba0' : '#a9dcc0';
+      return y > 215 ? ['#cfe6b4', '#a6d9c4', '#e9eaa8'][r() * 3 | 0] : ['#6cc3c2', '#8ad3c8', '#58b2bd', '#a5dfcd', '#4fa7b8'][r() * 5 | 0]; };
+    yield* fillBand(sky, r, -60, 335, 2600, 34, 9, col, flow); yield* fillBand(sky, r, -60, 335, 3300, 22, 5, col, flow);
+    for (let k = 40; k > 3; k -= 5) for (let a = 0; a < TAU; a += 9 / k) brush(sky, r, SX + Math.cos(a) * k, SY + Math.sin(a) * k, 9, 5, k > 28 ? '#ffb41f' : '#ffdd3c', a + Math.PI / 2 + .2);
+    const hill = x => 258 - 15 * Math.sin(x * TAU * 2 / 1400) - 8 * Math.sin(x * TAU * 3 / 1400 + 2), slope = x => Math.atan2(hill(x + 4) - hill(x - 4), 8);
+    ground(far, 0, 340, '#dcae32', hill);
+    yield* fillBand(far, r, x => hill(x) + 3, 336, 2300, 18, 5.5, (x, y) => y < hill(x) + 16 ? ['#7fa85a', '#5f9060', '#9dbb62'][r() * 3 | 0] : ['#f0c02c', '#e2a322', '#f8d85a', '#c98a22', '#b7a83c'][r() * 5 | 0], x => slope(x) - .5);
+    for (const hx of [240, 930]) { // a farmhouse among the fields
+      for (let y = 296; y > 262; y -= 5) brush(far, r, hx, y, 74, 6, '#f6efd2', 0); for (let k = 0; k < 6; k++) brush(far, r, hx - 9 + k * 7, 260 - k * 4, 92 - k * 14, 6, '#d2603a', 0);
+      for (const o of [14, 54]) brush(far, r, hx + o, 284, 9, 7, '#3d7fa0', Math.PI / 2); yield; }
+    const fld = x => 288 - 9 * Math.sin(x * TAU * 5 / 1300) - 5 * Math.sin(x * TAU * 11 / 1300);
+    ground(mid, 0, 370, '#5f9340', fld);
+    yield* fillBand(mid, r, fld, 366, 1900, 20, 6, ['#5c9440', '#7fb04a', '#3f7a3c', '#a3c255', '#4c8a55'], (x, y) => -Math.PI / 2 + Math.sin(x * TAU * 26 / 1300) * .9);
+    const heads = [];
+    for (let k = 0; k < 4; k++) { const L = layer(110, 0, 110, 0); L.w = 1e6; const c = 1e3; L.x.translate(55 - c, 55 - c); // big w and offset: no edge repeats for a single flower
+      for (const [rr, n, cl] of [[27, 22, ['#d98a12', '#e8a317']], [22, 22, ['#ffc81f', '#ffd94a', '#f5b016']], [16, 16, ['#ffe26a', '#ffcf2e']]]) for (let i = 0; i < n; i++) { const a = i / n * TAU + r() * .2; brush(L, r, c + Math.cos(a) * rr * .7, c + Math.sin(a) * rr * .7, rr * .95, 7, cl[r() * cl.length | 0], a + (r() - .5) * .5); }
+      for (let q = 14; q > 0; q -= 3.4) for (let a = 0; a < TAU; a += 5 / q) brush(L, r, c + Math.cos(a) * q, c + Math.sin(a) * q, 3, 4.4, q > 11 ? '#a85f1c' : q > 5 ? '#6b3a17' : k % 2 ? '#8aa03c' : '#4a2812', a + 1.5);
+      heads.push(L.c); yield; }
+    yield* path(road, r, ['#f3e2b0', '#ead09a', '#f9efc8', '#dcc08a'], '#8a5a24', ['#c98f4a', '#dba75a', '#b87a3c', '#e6bd74', '#a86f3a'], ['#f8e08a', '#ffd23f']);
+    return { layers: [sky, far, mid, road], heads };
+  },
+  * monet(r) {
+    const sky = layer(1200, -60, 400, .06), far = layer(1400, 100, 240, .3), mid = layer(1300, -60, 430, .55), road = layer(900, 354, 160, 1);
+    ground(sky, -60, 340, '#c9d3e6');
+    yield* fillBand(sky, r, -60, 335, 4200, 17, 11, (x, y) => { const m = Math.sin(x * TAU * 3 / 1200 + y * .012) + Math.sin(x * TAU * 5 / 1200 - y * .02); return m > .9 ? ['#f6d9dc', '#fbe8d3', '#f3cfe0'][r() * 3 | 0] : m < -.9 ? ['#a9c4e4', '#b9c6ea', '#a5d0d8'][r() * 3 | 0] : ['#d3dcf0', '#c9d8ea', '#e4dcee', '#d6e8e0'][r() * 4 | 0]; }, (x, y) => .25 * Math.sin(x * TAU * 4 / 1200 + y * .05), true);
+    const bank = x => 178 - 26 * Math.sin(x * TAU * 2 / 1400) - 16 * Math.sin(x * TAU * 5 / 1400 + 1), WY = 272;
+    ground(far, 0, WY, '#7fb08e', bank); ground(far, WY, 340, '#93bccb');
+    yield* fillBand(far, r, x => bank(x) - 8, WY, 2700, 11, 9, (x, y) => { const m = Math.sin(x * TAU * 7 / 1400 + y * .05); return m > .5 ? ['#a9cf97', '#c4dc9f', '#8fc19a'][r() * 3 | 0] : m < -.5 ? ['#5d93a0', '#6f9fb5', '#7c92bd'][r() * 3 | 0] : ['#7ab58d', '#69a587', '#93c4a0', '#b8a8d4'][r() * 4 | 0]; }, 1.2, true);
+    yield* fillBand(far, r, WY + 2, 338, 1500, 26, 6, ['#9cc6d8', '#b4bfe4', '#8ab6b0', '#d9c6e2', '#7fa8c8', '#a8d0b4'], 0, true);
+    for (const bx of [260, 980]) { const by = x => WY + 4 - 46 * Math.sin(Math.PI * (x + 125) / 250); // the Japanese bridge and its reflection
+      for (let x = -125; x < 125; x += 9) { const a = Math.atan2(by(x + 9) - by(x), 9); brush(far, r, bx + x, by(x), 13, 9, '#4c8f7c', a); brush(far, r, bx + x, by(x) - 27, 12, 5, '#5fa58c', a); brush(far, r, bx + x, by(x) - 15, 12, 3, '#7cbb9c', a); if ((x + 125) % 27 === 0) brush(far, r, bx + x, by(x), 30, 5, '#3f7f72', -Math.PI / 2); brush(far, r, bx + x, 2 * WY + 14 - by(x) * 1 - 4, 13, 5, '#6d9fa4', 0, true); } yield; }
+    ground(mid, 306, 370, '#8db9cb');
+    yield* fillBand(mid, r, 302, 366, 1500, 28, 6, ['#9cc8dc', '#a9b8e2', '#7fb3bd', '#d6c4e6', '#86a9d2', '#b8dcc8'], 0, true);
+    for (let i = 0; i < 15; i++) yield* lilies(mid, r, 45 + i * 87 + r() * 36, 318 + r() * 34, .8);
+    for (const [wx, ww, wh] of [[150, 130, 215], [830, 170, 250]]) for (let i = 0; i < 850; i++) { // weeping willows hanging into the picture
+      const u = r() * 2 - 1, y = -60 + r() * (60 + wh * (1 - .55 * Math.abs(u)) * (.65 + .35 * Math.sin(u * 21))); brush(mid, r, wx + u * ww, y, 22, 4, ['#7fb37a', '#a5cb80', '#5d9a80', '#c5d98f', '#6fa99a'][r() * 5 | 0], Math.PI / 2 + u * .08, true); if (i % 25 === 0) yield; }
+    yield* path(road, r, ['#f0dccb', '#e8d0d8', '#f6e8d4', '#dccbe0'], '#6f86a8', ['#8fbcd4', '#a4b0de', '#79aab8', '#c9b8e0', '#7c9fcc', '#a5d2c0'], [], true);
+    for (let i = 0; i < 8; i++) yield* lilies(road, r, 50 + i * 112 + r() * 40, 424 + r() * 24, 1.3);
+    return { layers: [sky, far, mid, road] };
+  }
+};
+function* lilies(L, r, x, y, k) { // a cluster of pads with a few pink and white flowers
+  for (let i = 0; i < 7; i++) { const px = x + (r() - .5) * 62 * k, py = y + (r() - .5) * 13 * k; for (let j = -1; j <= 1; j++) brush(L, r, px + Math.abs(j) * 3 * k, py + j * 3 * k, (17 - Math.abs(j) * 6) * k, 4 * k, ['#5f9f6c', '#86bd78', '#4c8c78', '#a8cf86'][r() * 4 | 0], 0); }
+  for (let i = 0; i < 3; i++) { const px = x + (r() - .5) * 46 * k, py = y - 3 * k + (r() - .5) * 9 * k, c = pick2(r, ['#f58fb4', '#ffffff', '#f9b4cc', '#e874a6']); for (let a = -2.6; a <= -.5; a += .52) brush(L, r, px, py, 7 * k, 3.6 * k, c, a); brush(L, r, px, py, 1, 3 * k, '#ffd84a', 0); }
+  yield;
+}
+const pick2 = (r, a) => a[r() * a.length | 0];
+function* path(L, r, walk, edge, street, dash, still) { // the sidewalk Tugg and Brian use, kept pale so they stand out, and the street below it
+  ground(L, GY - 34, GY + 14, walk[0]); ground(L, GY + 14, 514, street[0]);
+  yield* fillBand(L, r, GY + 20, 510, 900, 30, 7, street, x => .1 * Math.sin(x * TAU * 6 / L.w), still);
+  yield* fillBand(L, r, GY - 30, GY + 11, 800, 24, 6, walk, x => .12 * Math.sin(x * TAU * 5 / L.w), still);
+  for (const y of [GY - 34, GY + 15]) for (let x = 0; x < L.w; x += 16) brush(L, r, x, y + (r() - .5) * 1.5, 19, 4, edge, 0);
+  if (dash.length) for (let x = 0; x < L.w; x += 112.5) for (let k = 0; k < 4; k++) brush(L, r, x + k * 13, GY + 43 + (r() - .5) * 3, 15, 6, pick2(r, dash), 0);
+}
+function paintWork(k, ms) { // brush for up to ms milliseconds; true once painting k is finished
+  if (paintings[k]) return true;
+  if (!paintJob || paintJob.k !== k) paintJob = { k, it: PAINTERS[k](seeded(7)) };
+  const end = performance.now() + ms;
+  do { const s = paintJob.it.next(); if (s.done) { paintings[k] = s.value; paintJob = null; return true; } } while (performance.now() < end);
+  if (paintJob.c) dabX.drawImage(paintJob.c, 0, 0, 1, 1, 0, 0, 1, 1); // makes the browser lay down this frame's strokes now, not all at once later
+  return false;
+}
+function paintTick(g, rdt) { // eases the painting in once it is ready, and out when the high ends
+  const on = g.wacky > 0 && g.fx.includes('paint') && !!paintings[g.paint];
+  g.paintK = Math.max(0, Math.min(1, (g.paintK || 0) + (on ? 1 : -1) * rdt / .8));
+}
+function drawPainting(g, k) {
+  const p = paintings[g.paint], d = g.dist, t = g.t, slab = L => { for (let x = -(((d * L.f) % L.w + L.w) % L.w) - L.w; x < W + 60; x += L.w) if (x + L.w > -60) ctx.drawImage(L.c, x, L.y0, L.w + .5, L.h); };
+  const [sky, far, mid, road] = p.layers, sx = (x, L) => per(x - d * L.f - W / 2, L.w) + W / 2;
+  ctx.save(); ctx.globalAlpha = k; ctx.lineCap = 'round'; slab(sky);
+  if (g.paint === 'starry') {
+    for (const [i, [cx, cy, q]] of STAR.entries()) { const x = sx(cx, sky), rr = q * (2.5 + .5 * Math.sin(t * 2.6 + i * 1.9)); if (x < -120 || x > W + 120) continue; // stars breathe
+      const gr = ctx.createRadialGradient(x, cy, q * .3, x, cy, rr); gr.addColorStop(0, 'rgba(255,240,150,.55)'); gr.addColorStop(1, 'rgba(255,240,150,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, cy, rr, 0, 7); ctx.fill(); }
+    ctx.lineWidth = 4; // strokes sliding along the swirls
+    for (const [cx, cy, r, s] of VORT) { const x = sx(cx, sky); if (x < -150 || x > W + 150) continue;
+      for (let i = 0; i < 22; i++) { const q = r * (.18 + (i % 7) * .16), a = s * t * (.5 + 22 / (q + 14)) + i * 2.4; ctx.strokeStyle = ['#eef4dc', '#bfe0ea', '#6fa8dc'][i % 3]; ctx.beginPath(); ctx.arc(x, cy, q, a, a + 14 / q + .15); ctx.stroke(); } }
+  } else if (g.paint === 'sunflowers') {
+    const x = sx(880, sky); ctx.lineWidth = 5;
+    for (let i = 0; i < 30; i++) { const q = 50 + (i % 5) * 13, a = t * (.7 - (i % 5) * .09) + i * 1.26; ctx.strokeStyle = ['#ffe25a', '#ffc02e', '#fff0a8'][i % 3]; ctx.beginPath(); ctx.arc(x, 78, q, a, a + 15 / q); ctx.stroke(); }
+  }
+  slab(far);
+  const flowers = (f, sp, y, h, s) => { const o = d * f; for (let i = Math.floor((o - 80) / sp); i * sp - o < W + 80; i++) { // sunflowers sway on their stems
+    const x = i * sp - o + hsh(i + f) * sp * .5, hh = h * (.75 + hsh(i + .3) * .5), sw = Math.sin(t * 1.7 + i * 1.3) * 7, hx = x + sw, hy = y - hh;
+    for (const [lw, c] of [[7 * s, '#3f7a3c'], [3 * s, '#8fbf55']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x, y - hh * .5, hx, hy); ctx.stroke(); }
+    ctx.fillStyle = '#6fa548'; ctx.beginPath(); ctx.ellipse(x + 13 * s, y - hh * .45, 15 * s, 6 * s, -.5, 0, 7); ctx.ellipse(x - 13 * s, y - hh * .32, 15 * s, 6 * s, .5, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(sw * .03 + hsh(i) - .5); ctx.drawImage(p.heads[((i % 4) + 4) % 4], -55 * s, -55 * s, 110 * s, 110 * s); ctx.restore(); } };
+  if (p.heads) flowers(.42, 74, 310, 62, .62);
+  slab(mid);
+  if (p.heads) flowers(.55, 128, 352, 128, 1.05);
+  const glints = (f, y0, n) => { ctx.lineWidth = 3; // light on the water
+    for (let i = 0; i < n; i++) { const a = Math.sin(t * 1.8 + i * 2.1); if (a < .1) continue; const x = per(i * 173.3 - d * f - W / 2, W + 160) + W / 2, y = y0 + (i * 11) % 42;
+      ctx.globalAlpha = k * a * .75; ctx.strokeStyle = i % 4 ? '#ffffff' : '#ffe3ef'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10 + a * 12, y); ctx.stroke(); }
+    ctx.globalAlpha = k; };
+  if (g.paint === 'monet') glints(.55, 310, 28);
+  slab(road);
+  if (g.paint === 'monet') glints(1, GY + 24, 14);
+  ctx.restore();
+}
 function drawWorld(g) {
   const d = g.dist;
   // Pacific Spirit Park: each layer swaps to forest between the same two world points, at its own scroll speed
   const WS = woodsSpan(d + W / 2), LB = (X, f) => X * f + W / 2 * (1 - f) - d * f, wd = LB(WS[0], 1) < W + 400 && LB(WS[1], 1) > -400;
   const inW = (x, f) => wd && x > LB(WS[0], f) && x < LB(WS[1], f);
+  const pk = g.paint && paintings[g.paint] ? g.paintK || 0 : 0;
+  if (pk < 1) { // the usual street; a finished painting covers all of it
   if (!skyGrad) { skyGrad = ctx.createLinearGradient(0, 0, 0, HZ); skyGrad.addColorStop(0, '#47b6ff'); skyGrad.addColorStop(1, '#bfe9ff'); }
   ctx.fillStyle = skyGrad; ctx.fillRect(-60, -60, W + 120, HZ + 60);
   ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
@@ -1239,6 +1416,8 @@ function drawWorld(g) {
     ctx.font = '25px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#0a3d20'; ctx.strokeText(nm, 0, 1, 164); ctx.fillStyle = '#fff'; ctx.fillText(nm, 0, 1, 164); ctx.restore();
   }
 
+  }
+  if (pk > 0) drawPainting(g, pk);
   if (g.ev && g.ev.k === 'sprinkler') { ctx.fillStyle = 'rgba(89,180,240,.35)'; ctx.fillRect(g.ev.x, GY - 34, g.ev.w, 48); }
   if (!g.demo) for (const n of [(g.lap || 0) - 1, g.lap || 0]) { // Thomas (v2.1.7): a HOME arch over the sidewalk where each lap ends, so the finish is something you can see coming
     const hx = homeX(n) - d + 78; if (n < 0 || hx < -140 || hx > W + 140) continue; /* set just past the street sign so it never covers it */ const top = GY - 232;
@@ -1301,7 +1480,7 @@ function drawWorld(g) {
   { // cars stay on the street: none are drawn over the park
     const ca = wd ? LB(WS[0], 1) : 0, cb = wd ? LB(WS[1], 1) : 0; ctx.save();
     if (wd && cb > ca) { ctx.beginPath(); ctx.rect(-200, -60, Math.max(0, ca + 200), H + 120); ctx.rect(cb, -60, Math.max(0, W + 200 - cb), H + 120); ctx.clip(); }
-    for (const c of g.cars) drawCar(c, g.t); ctx.restore(); }
+    if (!(pk > .5 && g.paint === 'monet')) for (const c of g.cars) drawCar(c, g.t); ctx.restore(); } // Monet's street is a pond
   if (g.ev && g.ev.k === 'truck') drawTruck(g.ev.x);
   if (g.ev && g.ev.k === 'mail') drawCarrier(g.ev.x, GY, g.t);
   if (g.ev && g.ev.k === 'fetch') {
@@ -1331,10 +1510,10 @@ function drawWorld(g) {
     else if (p.k === 'dust') { ctx.fillStyle = `rgba(214,200,172,${a * .75})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.7 - a), 0, 7); ctx.fill(); }
     else if (p.k === 'mud') { ctx.fillStyle = '#8a7050'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   }
-  if (wd) { // Thomas (v2.0.9): in the park, trees pass by in front (faster than the trail, a little see-through so play stays readable)
+  if (wd && pk < 1) { // Thomas (v2.0.9): in the park, trees pass by in front (faster than the trail, a little see-through so play stays readable)
     const f = 1.7, SP = 760, a = Math.max(-260, LB(WS[0], f) + 80), b = Math.min(W + 260, LB(WS[1], f) - 80), o = d * f;
     g.fgA = (g.fgA ?? .84) + ((g.boss ? .38 : .84) - (g.fgA ?? .84)) * .06; // fainter during the raccoon fight so the flying trash is never hidden
-    ctx.save(); ctx.globalAlpha = g.fgA; ctx.lineWidth = 3; ctx.strokeStyle = OL;
+    ctx.save(); ctx.globalAlpha = g.fgA * (1 - pk); ctx.lineWidth = 3; ctx.strokeStyle = OL;
     for (let i = Math.ceil((a + o + 130) / SP); i * SP - o - 130 <= b; i++) { const x = i * SP - o + hsh(i + .9) * 260 - 130; if (x < a || x > b) continue;
       const cedar = i % 2 === 0, tw = cedar ? 30 : 26; // a red cedar (stringy red bark, flared foot) or a Douglas fir (thick, deeply furrowed grey-brown bark)
       P(cedar ? '#8b4a2b' : '#5d4a3a', () => { ctx.moveTo(x - tw, -40); ctx.lineTo(x + tw, -40); ctx.lineTo(x + tw + (cedar ? 4 : 2), H - 20); ctx.quadraticCurveTo(x + tw + (cedar ? 30 : 10), H + 10, x + tw + (cedar ? 46 : 16), H + 40); ctx.lineTo(x - tw - (cedar ? 46 : 16), H + 40); ctx.quadraticCurveTo(x - tw - (cedar ? 30 : 10), H + 10, x - tw - (cedar ? 4 : 2), H - 20); ctx.closePath(); });
@@ -1427,7 +1606,7 @@ function drawHUD(g) {
     T('Wacky ' + Math.ceil(g.wacky) + ' sec', x, 128, 24, hue, 'right');
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(x - 130, 144, 130, 10, 5)); ctx.fillStyle = hue; ctx.beginPath(); RR(x - 130 + 2, 146, Math.max(0, 126 * f), 6, 3); ctx.fill(); ctx.restore();
     T('Points ×2', x, 170, 16, '#fff', 'right');
-    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 192 + i * 20, 15, '#fff', 'right'));
+    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(fxName(g, e), x, 192 + i * 20, 15, '#fff', 'right'));
     ctx.restore();
   }
   if (g.banner) {
@@ -1441,7 +1620,7 @@ function drawHUD(g) {
 }
 
 /* ---------- game state ---------- */
-const FXN = { swap: 'Tugg walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', flip: 'Walking backwards' };
+const FXN = { swap: 'Tugg walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', paint: 'Living painting', flip: 'Walking backwards' };
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
 // Thomas: treats go into the closet the moment they're grabbed
@@ -2155,29 +2334,31 @@ function endChase(g) {
   if (!g.demo && !g.over) { const p = 100 * (g.wacky > 0 ? 2 : 1); g.score += p; pop(W / 2, H * .25, 'It got away up a tree! +' + p, '#ffd23f', 24); }
 }
 function startSmoke(g) {
+  g.paint = pickPaint(); g.paintK = 0; // brushed while Brian smokes, in case this plant is a painting
   g.smoke = 2.6; g.inv = 3.6; g.lunge = 0; g.sniff = 0;
   pop(BX + 60, g.b.y - 160, 'Ooh, what\'s this?', '#7dff8a', 22); sfx('plant');
 }
 function startWacky(g) {
-  const all = ['wobble', 'slow', 'psych', 'flip'];
+  const all = ['wobble', 'slow', 'psych', 'flip', 'paint'], dark = g.nightA > .01 || (g.ev && g.ev.k === 'night');
   // Thomas: never the same plant change twice in a row. A role swap is never followed by another swap,
   // and a mix of effects is never the same mix as the plant before (g.lastFx remembers it).
   const key = fx => fx.slice().sort().join(), wasSwap = (g.lastFx || '').includes('swap');
   for (let tries = 0; tries < 30; tries++) {
     for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
     g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0));
+    if (g.fx.includes('paint') && (dark || g.fx.includes('psych'))) continue; // a painting keeps its own colors, and needs daylight to be seen
     if (key(g.fx) !== g.lastFx) break;
   }
   g.wacky = g.wackyMax = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
   if (!wasSwap && (!g.firstSwap || Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
     g.noSwap = 0; g.firstSwap = true;
-    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0; g.lastFx = key(g.fx);
-    banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
+    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(dark ? ['psych', 'wobble'] : ['psych', 'wobble', 'paint'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0; g.lastFx = key(g.fx);
+    banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => fxName(g, e)).join(' · '), '#c58cff', 2.4);
     setTimeout(() => G && G.fx.includes('swap') && pop(posB(G) + 40, G.b.y - 120, pick(['Woof?', 'Arf arf!', 'Who\'s a good boy?']), '#fff', 20), 1200);
     return;
   }
   g.noSwap = (g.noSwap || 0) + 1; g.lastFx = key(g.fx);
-  banner('Whoa, dude...', g.fx.map(e => FXN[e]).join(' · '), '#c58cff', 2.4);
+  banner('Whoa, dude...', g.fx.map(e => fxName(g, e)).join(' · '), '#c58cff', 2.4);
 }
 function boxB(g) { const cx = posB(g); if (swp(g)) return [cx - 50, g.b.y - 75, cx + 60, g.b.y - 2]; const top = isDucking(g) ? 84 : 130; return [cx - 13, g.b.y - top, cx + 13, g.b.y - 2]; }
 function boxT(g) { const tx = posT(g); if (swp(g)) return [tx + 48, g.d.y - 165, tx + 108, g.d.y - 4]; return [tx + 40, g.d.y - 92, tx + 152, g.d.y - 8]; }
@@ -2201,7 +2382,7 @@ function update(dt) {
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
   g.sw += ((g.wacky > 0 && g.fx.includes('swap') ? 1 : 0) - g.sw) * Math.min(1, rdt * 3);
   if (g.mud > 0) g.mud = Math.max(0, g.mud - rdt);
-  jumpWander(g, rdt);
+  jumpWander(g, rdt); paintTick(g, rdt);
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   if (g.joy > 0) g.joy = Math.max(0, g.joy - rdt);
   weatherTick(g, rdt); bossTick(g, rdt); turnTick(g, rdt);
@@ -2383,6 +2564,7 @@ function update(dt) {
 let lastRev = false;
 function draw() {
   const g = G;
+  if (g.paint && high(g)) paintWork(g.paint, 5);
   ctx.setTransform(S * DPR, 0, 0, S * DPR, 0, 0);
   ctx.save();
   if (g.shake > 0 && !g.paused && !g.stop) ctx.translate(R(-7, 7) * g.shake * 2.5, R(-5, 5) * g.shake * 2.5);
