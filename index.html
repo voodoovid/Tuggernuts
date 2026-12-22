@@ -2796,7 +2796,7 @@ function towLay(ev) {
   const s = W < 760 ? 1 : 1.18, rv = RIVALS.find(r => r.id === ev.rv), cx = Math.max(292, Math.min(W * .47, btnLeft() - 200 * s)), sh = -ev.sh * 58 * s;
   return { s, rv, cx, sh, tx: cx - 205 * s + sh, rx: cx + (45 + 62 * rv.s) * s + sh };
 }
-// Thomas (v2.4.2): a shop in the row of houses behind Tugg-of-War, with a "Little Kitchen Academy" sign
+// Thomas (v2.4.3): a shop in the row of houses behind Tugg-of-War, with a "Little Kitchen Academy" sign
 function drawShop(cx) {
   const w = 330, x = cx - w / 2, top = 150 + Math.min(HUDY, 60) * .75; // lower on narrow screens, where the top lines sit below the pills
   ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
@@ -3633,7 +3633,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.2';
+const VERSION = '2.4.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
