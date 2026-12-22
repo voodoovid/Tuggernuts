@@ -283,28 +283,29 @@ claude-share{display:inline-block;margin-top:10px}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
 @media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
 /* v2.3.4 Pause: pictures and numbers */
-#pauseOv{--u:min(1vw,2.2vh)}
-.card.pz2{width:min(1000px,100%);text-align:center;position:relative;display:flex;flex-direction:column;gap:calc(var(--u)*1.3);padding:calc(var(--u)*1.8) calc(var(--u)*2.2)}
-.pzTop{display:flex;align-items:center;gap:calc(var(--u)*1.5)}.pzTop h1{margin:0;font-size:calc(var(--u)*3.6);line-height:1}
+#pauseOv{--u:min(1vw,2.2vh,9.6px)}
+.card.pz2{width:min(900px,100%);text-align:center;position:relative;display:flex;flex-direction:column;gap:calc(var(--u)*.8);padding:calc(var(--u)*1.3) calc(var(--u)*2.2)}
+.pzTop{display:flex;align-items:center;gap:calc(var(--u)*1.5)}.pzTop h1{margin:0;font-size:calc(var(--u)*3.2);line-height:1}
 .pchips{display:flex;gap:calc(var(--u)*.9);margin-left:auto}
-.pchips button{display:flex;align-items:center;gap:.25em;padding:.12em .55em .12em .25em;min-height:0;font-size:calc(var(--u)*2.9);background:#fff;border-radius:999px}
+.pchips button{display:flex;align-items:center;gap:.25em;padding:.1em .55em .1em .25em;min-height:0;font-size:calc(var(--u)*2.5);background:#fff;border-radius:999px}
 .pchips canvas{height:1.5em;width:2em;border:0;box-shadow:none;background:none;border-radius:0}#pzPopC{border:0;box-shadow:none;background:none}#pCloset.hint::after{display:none}.pchips b{font-weight:900}
 .pzMid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:calc(var(--u)*2);align-items:stretch}
 .pzSide{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.1);min-width:0}
 .pzSide .row{margin:0}
-#pauseOv #pCloset{font-size:calc(var(--u)*3.6);padding:.4em .5em;font-weight:900}
+#pauseOv #pCloset{font-size:calc(var(--u)*2.7);padding:.25em .5em;font-weight:900;width:78%;margin:0 auto;display:block}.pzLeft{display:flex;flex-direction:column;min-width:0}
+#pauseOv .pmini{display:flex;justify-content:center;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
 #pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}#settings #betaRow{justify-content:center;margin-top:8px}#settings #betaRow button{font-size:15px;padding:6px 10px}
 #pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.7);padding:.45em .3em;white-space:nowrap}
 #pauseOv .psmall{flex-wrap:wrap;gap:calc(var(--u)*.7);margin:0}#pauseOv .psmall button{font-size:calc(var(--u)*1.75);padding:.3em .6em}
-#pauseOv #resume{margin:0;font-size:calc(var(--u)*3.6);padding:.28em .3em .4em;line-height:1}
+#pauseOv #resume{margin:0;font-size:calc(var(--u)*3.1);padding:.28em .3em .4em;line-height:1}
 .pzVer{font-size:12px;opacity:.6;align-self:flex-end}
 /* the open closet: two doors swung out, two shelves */
-.shelf{height:calc(var(--u)*22.5);margin:calc(var(--u)*.9) 0 calc(var(--u)*1.1);display:flex;align-items:stretch;cursor:pointer;min-width:0;filter:drop-shadow(3px 4px 0 rgba(22,18,26,.85))}
+.shelf{height:calc(var(--u)*12.5);margin:calc(var(--u)*.6) 0 calc(var(--u)*.9);display:flex;align-items:stretch;cursor:pointer;min-width:0;filter:drop-shadow(3px 4px 0 rgba(22,18,26,.85))}
 .shelf .dr{flex:0 0 11%;background:repeating-linear-gradient(90deg,#c98a4b 0 9px,#b9793f 9px 11px);border:3px solid var(--ink);position:relative}
 .shelf .dr.l{border-radius:10px 0 0 10px;transform:perspective(300px) rotateY(38deg);transform-origin:right center}.shelf .dr.r{border-radius:0 10px 10px 0;transform:perspective(300px) rotateY(-38deg);transform-origin:left center}
 .shelf .dr::after{content:'';position:absolute;top:46%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f;border:2.5px solid var(--ink)}.shelf .dr.l::after{right:14%}.shelf .dr.r::after{left:14%}
 .shIn{flex:1;min-width:0;background:repeating-linear-gradient(90deg,#7a4f2a 0 calc(var(--u)*4.2),#6b4423 calc(var(--u)*4.2) calc(var(--u)*4.5));border:3px solid var(--ink);border-top:calc(var(--u)*1.5) solid #16121a;display:flex;flex-direction:column;box-shadow:inset 0 calc(var(--u)*1.3) 0 #c98a4b,inset calc(var(--u)*1.2) 0 calc(var(--u)*1.6) rgba(22,18,26,.45),inset calc(var(--u)*-1.2) 0 calc(var(--u)*1.6) rgba(22,18,26,.45)}
-.shRow{flex:1;display:flex;justify-content:space-evenly;align-items:flex-end;gap:calc(var(--u)*.6);padding:calc(var(--u)*1.5) calc(var(--u)*1) 0;border-bottom:calc(var(--u)*1.4) solid #d9a15f;box-shadow:0 3px 0 var(--ink),0 calc(var(--u)*1.2) calc(var(--u)*1) rgba(22,18,26,.35);min-height:0}
+.shRow{flex:1;display:flex;justify-content:space-evenly;align-items:flex-end;gap:calc(var(--u)*.6);padding:calc(var(--u)*.9) calc(var(--u)*1) 0;border-bottom:calc(var(--u)*1.1) solid #d9a15f;box-shadow:0 3px 0 var(--ink),0 calc(var(--u)*1.2) calc(var(--u)*1) rgba(22,18,26,.35);min-height:0}
 .shRow:last-child{margin-bottom:3px}
 .shRow button{flex:0 0 auto;height:100%;aspect-ratio:4/3;padding:0;min-height:0;border:0;border-radius:0;box-shadow:none;background:none;display:block;filter:drop-shadow(0 3px 0 rgba(22,18,26,.5))}
 .shRow button.can{filter:drop-shadow(0 0 6px #7dff8a) drop-shadow(0 0 2px #7dff8a)}
@@ -466,11 +467,13 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card pz2">
     <div class="pzTop"><h1>Paused</h1><span class="pzVer">v<span class="ver"></span></span><div id="pauseStats" class="pchips"></div></div>
     <div class="pzMid">
-      <div id="pShelf" class="shelf" role="button" aria-label="Tugg's closet"><i class="dr l"></i><div class="shIn"><div class="shRow" id="shA"></div><div class="shRow" id="shB"></div></div><i class="dr r"></i></div>
-      <div class="pzSide">
+      <div class="pzLeft">
+        <div id="pShelf" class="shelf" role="button" aria-label="Tugg's closet"><i class="dr l"></i><div class="shIn"><div class="shRow" id="shA"></div><div class="shRow" id="shB"></div></div><i class="dr r"></i></div>
         <button id="pCloset">🦴 Closet</button>
+      </div>
+      <div class="pzSide">
         <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
-        <div class="row pmain two"><button id="pSet">⚙ Settings</button><button id="quit">Quit</button></div><button id="pMute" hidden></button>
+        <div class="row pmini"><button id="pSet">⚙ Settings</button><button id="quit">Quit</button></div><button id="pMute" hidden></button>
       </div>
     </div>
     <button id="resume" class="big">Keep walking</button>
@@ -3349,7 +3352,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.6';
+const VERSION = '2.3.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
