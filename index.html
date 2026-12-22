@@ -530,6 +530,42 @@ function woodsSpan(X) { const c = Math.max(0, Math.floor((X - XS0) / (XN * XS)))
 function inWoods(X) { const w = woodsSpan(X); return X > w[0] && X < w[1]; }
 const hsh = i => { const v = Math.sin(i * 127.1 + 3.3) * 43758.5453; return v - Math.floor(v); };
 // a fir tree: trunk and three stacked tiers
+// Thomas (v2.2.3: "Trees are wrong in Pacific Spirit. They should be BC trees"): coastal rainforest trees.
+// kind 0 Douglas fir (tall bare trunk, ragged drooping tiers), 1 western red cedar (flared red trunk, sweeping J-sprays), 2 western hemlock (soft tiers, nodding top), 3 bigleaf maple (round crown, mossy trunk)
+function bcTree(kind, x, base, h, w, sh, trunk) {
+  const r = q => hsh(x * .013 + q), dk = sh ? .82 : 1, C = (c1, c2) => sh ? c2 : c1;
+  if (kind === 3) { // bigleaf maple
+    if (trunk) { P('#6b5a3a', () => { ctx.moveTo(x - w * .1, base); ctx.lineTo(x - w * .05, base - h * .55); ctx.lineTo(x + w * .05, base - h * .55); ctx.lineTo(x + w * .1, base); ctx.closePath(); });
+      ctx.save(); ctx.fillStyle = '#7fa53b'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(x + (r(i) - .5) * w * .12, base - h * (.1 + i * .11), w * .05, h * .035, 0, 0, 7); ctx.fill(); } ctx.restore(); }
+    for (const [dx, dy, rr] of [[-.28, .62, .3], [.26, .64, .3], [0, .78, .34], [-.12, .9, .24], [.16, .92, .22]]) P(C('#5f9e3c', '#4f8a34'), () => E(x + dx * w, base - h * dy, w * rr, h * rr * .55));
+    ctx.save(); ctx.strokeStyle = '#8fb04a'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 5; i++) { const mx = x + (r(i + 3) - .5) * w * .7, my = base - h * (.5 + r(i + 7) * .12); ctx.moveTo(mx, my); ctx.lineTo(mx + 2, my + 16 + r(i) * 14); } ctx.stroke(); ctx.restore();
+    return;
+  }
+  const tw = w * (kind === 1 ? .16 : .1), top = base - h;
+  if (trunk) {
+    if (kind === 1) P('#8b4a2b', () => { ctx.moveTo(x - tw * 1.9, base); ctx.quadraticCurveTo(x - tw * .7, base - h * .08, x - tw * .45, base - h * .3); ctx.lineTo(x - tw * .3, base - h * .85); ctx.lineTo(x + tw * .3, base - h * .85); ctx.lineTo(x + tw * .45, base - h * .3); ctx.quadraticCurveTo(x + tw * .7, base - h * .08, x + tw * 1.9, base); ctx.closePath(); });
+    else P(kind === 0 ? '#5d4a3a' : '#6a5544', () => { ctx.moveTo(x - tw * .6, base); ctx.lineTo(x - tw * .25, base - h * .9); ctx.lineTo(x + tw * .25, base - h * .9); ctx.lineTo(x + tw * .6, base); ctx.closePath(); });
+    ctx.save(); ctx.strokeStyle = kind === 1 ? '#b36a42' : '#3c2f25'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * tw * .25, base - 4); ctx.lineTo(x + i * tw * .12, base - h * .32); } ctx.stroke(); ctx.restore();
+  }
+  const lo = kind === 0 ? .4 : kind === 1 ? .22 : .2, n = kind === 0 ? 7 : 8, col = kind === 0 ? C('#2b5f3f', '#234f35') : kind === 1 ? C('#4b7d34', '#3f6c2c') : C('#33734a', '#2a613e');
+  for (let i = 0; i < n; i++) { // tiers from the bottom up, each a drooping tuft left and right of the trunk
+    const k = i / (n - 1), y = base - h * (lo + (1 - lo - .08) * k), hw = w * .5 * (1 - k * .82) * (.75 + r(i) * .5) * (kind === 0 ? .9 : 1), dr = kind === 1 ? 18 : 10;
+    for (const sd of [-1, 1]) { const hx = hw * (.8 + r(i + sd) * .4);
+      P(col, () => { ctx.moveTo(x, y - 10); ctx.quadraticCurveTo(x + sd * hx * .6, y - 12, x + sd * hx, y + dr * .6); ctx.quadraticCurveTo(x + sd * hx * .8, y + dr, x + sd * hx * .5, y + dr * .7); ctx.quadraticCurveTo(x + sd * hx * .2, y + dr * .5, x, y + 6); ctx.closePath(); });
+      if (kind === 1) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); for (let j = 0; j < 3; j++) { const fx = x + sd * hx * (.45 + j * .2); ctx.moveTo(fx, y + dr * .5); ctx.lineTo(fx + sd * 2, y + dr + 8 + j * 3); } ctx.stroke(); ctx.restore(); } }
+  }
+  // the top: a spire on firs and cedars, the nodding leader that marks a hemlock
+  if (kind === 2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, top + 22); ctx.quadraticCurveTo(x + 2, top - 4, x + 14, top + 6); ctx.stroke(); ctx.restore(); }
+  else P(col, () => { ctx.moveTo(x - w * .07, top + 26); ctx.lineTo(x, top - 6); ctx.lineTo(x + w * .07, top + 26); ctx.closePath(); });
+}
+function swordFern(x, y, k, col) { // long arching fronds with little leaflets
+  ctx.save(); ctx.strokeStyle = col; ctx.lineCap = 'round';
+  for (const [dx, dy] of [[-30, -14], [-20, -26], [-6, -32], [8, -31], [22, -24], [32, -12]]) {
+    const ex = x + dx * k, ey = y + dy * k, cx = x + dx * k * .35, cy = y + dy * k * 1.25;
+    ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); for (let t = .2; t < .95; t += .13) { const px = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * cx + t * t * ex, py = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * ey, L = 5 * k * (1 - t * .5); ctx.moveTo(px, py); ctx.lineTo(px - L * .4, py - L); ctx.moveTo(px, py); ctx.lineTo(px + L * .6, py - L * .7); } ctx.stroke(); }
+  ctx.restore();
+}
 function fir(x, base, h, w, col, trunk) {
   if (trunk) P('#7a4f2a', () => RR(x - w * .09, base - h * .3, w * .18, h * .3, 2));
   for (let t = 0; t < 3; t++) { const y0 = base - h * (.16 + t * .25), y1 = base - h * (.58 + t * .21), hw = w * (.5 - t * .12); P(col, () => { ctx.moveTo(x - hw, y0); ctx.lineTo(x, y1); ctx.lineTo(x + hw, y0); ctx.closePath(); }); }
@@ -1101,7 +1137,7 @@ function drawWorld(g) {
   if (wd) { // far wall of firs where the houses were
     const a = Math.max(-60, LB(WS[0], .3)), b = Math.min(W + 60, LB(WS[1], .3)), o = d * .3;
     ctx.save(); ctx.lineWidth = 2.5;
-    for (let i = Math.ceil((a + o) / 34); i * 34 - o <= b; i++) fir(i * 34 - o, HZ + 2, 120 + hsh(i) * 80, 62 + hsh(i + .5) * 20, i % 2 ? '#1f6f3f' : '#2a7d47', false);
+    for (let i = Math.ceil((a + o) / 34); i * 34 - o <= b; i++) bcTree([0, 2, 0, 1][i & 3], i * 34 - o, HZ + 2, 140 + hsh(i) * 90, 58 + hsh(i + .5) * 18, true, false);
     ctx.restore();
   }
   ctx.fillStyle = '#5cc93a'; ctx.fillRect(-60, HZ, W + 120, GY - 34 - HZ);
@@ -1124,7 +1160,7 @@ function drawWorld(g) {
   }
   if (wd) { // big firs along the trail
     const a = Math.max(-90, LB(WS[0], .55) + 40), b = Math.min(W + 90, LB(WS[1], .55) - 40), o = d * .55;
-    for (let i = Math.ceil((a + o) / 118); i * 118 - o <= b; i++) fir(i * 118 - o + hsh(i) * 50 - 25, HZ + 26, 215 + hsh(i + .3) * 70, 120 + hsh(i + .7) * 30, i % 3 ? '#2f9a4a' : '#267f3f', true);
+    for (let i = Math.ceil((a + o) / 118); i * 118 - o <= b; i++) { const kd = [0, 1, 2, 0, 3, 1, 2][((i % 7) + 7) % 7]; bcTree(kd, i * 118 - o + hsh(i) * 50 - 25, HZ + 26, (kd === 3 ? 190 : 270) + hsh(i + .3) * 80, (kd === 3 ? 150 : 118) + hsh(i + .7) * 30, false, true); }
   }
   // power poles and sagging wires
   { const PP = 460, off = (d * .7) % PP;
@@ -1147,7 +1183,7 @@ function drawWorld(g) {
     const a = Math.max(-40, LB(WS[0], .85) + 20), b = Math.min(W + 40, LB(WS[1], .85) - 20), o = d * .85, fy = GY - 35;
     ctx.save(); ctx.lineWidth = 2;
     for (let i = Math.ceil((a + o) / 58); i * 58 - o <= b; i++) { const x = i * 58 - o + hsh(i) * 26, k = .8 + hsh(i + .4) * .5;
-      P(i % 2 ? '#2f9a4a' : '#49b85a', () => { for (const [dx, dy] of [[-17, -9], [-9, -19], [0, -23], [9, -19], [17, -9]]) { ctx.moveTo(x - 3, fy); ctx.quadraticCurveTo(x + dx * k * .5, fy + dy * k * 1.05, x + dx * k, fy + dy * k); ctx.quadraticCurveTo(x + dx * k * .4, fy + dy * k * .5, x + 3, fy); } }); }
+      swordFern(x, fy, k * .8, i % 2 ? '#2f7a3e' : '#3e9150'); }
     ctx.restore();
   }
   // sidewalk, curb, road
@@ -1300,10 +1336,13 @@ function drawWorld(g) {
     g.fgA = (g.fgA ?? .84) + ((g.boss ? .38 : .84) - (g.fgA ?? .84)) * .06; // fainter during the raccoon fight so the flying trash is never hidden
     ctx.save(); ctx.globalAlpha = g.fgA; ctx.lineWidth = 3; ctx.strokeStyle = OL;
     for (let i = Math.ceil((a + o + 130) / SP); i * SP - o - 130 <= b; i++) { const x = i * SP - o + hsh(i + .9) * 260 - 130; if (x < a || x > b) continue;
-      P('#5b3a1e', () => RR(x - 22, -40, 44, H + 80, 6));
-      ctx.save(); ctx.strokeStyle = '#3f2814'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let k = 0; k < 6; k++) { const yy = 10 + k * 72 + hsh(i + k) * 20; ctx.moveTo(x - 12 + (k % 3) * 9, yy); ctx.lineTo(x - 9 + (k % 3) * 9, yy + 34); } ctx.stroke(); ctx.restore();
-      fir(x, 120 + hsh(i + .2) * 40, 300, 250, i % 2 ? '#1d5a30' : '#246a38', false);
-      P('#2f8a44', () => { for (const [dx, dy] of [[-40, -18], [-22, -34], [0, -40], [22, -34], [40, -18]]) { ctx.moveTo(x, H + 4); ctx.quadraticCurveTo(x + dx * .5, H + dy, x + dx * 1.6, H + dy * .9); ctx.quadraticCurveTo(x + dx * .6, H + dy * .4, x, H + 4); } });
+      const cedar = i % 2 === 0, tw = cedar ? 30 : 26; // a red cedar (stringy red bark, flared foot) or a Douglas fir (thick, deeply furrowed grey-brown bark)
+      P(cedar ? '#8b4a2b' : '#5d4a3a', () => { ctx.moveTo(x - tw, -40); ctx.lineTo(x + tw, -40); ctx.lineTo(x + tw + (cedar ? 4 : 2), H - 20); ctx.quadraticCurveTo(x + tw + (cedar ? 30 : 10), H + 10, x + tw + (cedar ? 46 : 16), H + 40); ctx.lineTo(x - tw - (cedar ? 46 : 16), H + 40); ctx.quadraticCurveTo(x - tw - (cedar ? 30 : 10), H + 10, x - tw - (cedar ? 4 : 2), H - 20); ctx.closePath(); });
+      ctx.save(); ctx.strokeStyle = cedar ? '#b56d45' : '#3a2d24'; ctx.lineWidth = cedar ? 2 : 3; ctx.beginPath();
+      for (let k = -2; k <= 2; k++) { let yy = -40; ctx.moveTo(x + k * tw * .38, yy); while (yy < H) { yy += 30 + hsh(i + k + yy) * 30; ctx.lineTo(x + k * tw * .38 + (hsh(yy + k) - .5) * (cedar ? 4 : 9), yy); } } ctx.stroke();
+      ctx.fillStyle = 'rgba(120,160,60,.75)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(x - tw * .5 + hsh(i + k * 3) * tw, 60 + k * 110 + hsh(i + k) * 40, 9, 16, 0, 0, 7); ctx.fill(); } ctx.restore();
+      bcTree(cedar ? 1 : 0, x, 210 + hsh(i + .2) * 40, 340, 270, true, false);
+      swordFern(x + 34, H + 2, 2, '#2f8a44'); swordFern(x - 40, H + 4, 1.6, '#3e9150');
     }
     ctx.restore();
   }
@@ -2565,7 +2604,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.2';
+const VERSION = '2.2.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
