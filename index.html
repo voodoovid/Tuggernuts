@@ -118,6 +118,16 @@ claude-share{display:inline-block;margin-top:10px}
 @media (max-height:480px){.titleFloat.hol{padding-top:2px}.titleFloat.hol h1{font-size:clamp(34px,11vh,48px)}.titleFloat.hol .ribWrap{margin:5px 0 11px}.titleFloat.hol .rib{font-size:clamp(14px,4.6vh,20px)}.titleFloat.hol .tag{font-size:14px}}
 .box .rib{background:#1f6fd1}.box .rib:before,.box .rib:after{background:#154d94}
 #closetOv .card{width:min(760px,100%)}
+.ctabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.ctabs button{font-size:19px;padding:8px 6px;background:#fff}
+.ctabs button.sel{background:var(--pink);color:#fff;-webkit-text-stroke:.5px var(--ink)}
+.shop.big6{grid-template-columns:repeat(6,1fr);gap:10px}
+.shop.big6 button{font-size:17px;padding:8px 6px;gap:4px;min-height:0}
+.shop.big6 button small{font-size:14.5px}
+.shop.big6 .perk{font-size:13.5px}
+.shop.big6 canvas.pv,.shop.big6 .rainIc{display:block;width:100%;max-width:150px;height:auto;aspect-ratio:7/5;margin:0 auto;box-shadow:none;border-radius:8px}
+#extraRow.big6{grid-template-columns:minmax(150px,1fr) 3fr}#extraRow.big6 .pIc{font-size:56px;line-height:1.2}#extraRow p.small{font-size:16px !important}
+.shop[hidden]{display:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .shop button small{font-weight:600;opacity:.8}
@@ -285,12 +295,10 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card">
     <h1>Tugg's closet</h1>
     <p class="tag">You have <b id="bank">0</b> treats. Earn more on walks: bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
-    <h2>Collars</h2>
-    <div id="collarRow" class="shop"></div>
-    <h2>Hats &amp; coats</h2>
-    <div id="hatRow" class="shop"></div>
-    <h2>Extras</h2>
-    <div id="extraRow" class="shop"></div>
+    <div class="ctabs"><button data-t="collar">Collars</button><button data-t="hat">Hats &amp; coats</button><button data-t="extra">Extras</button></div>
+    <div id="collarRow" class="shop big6" data-t="collar"></div>
+    <div id="hatRow" class="shop big6" data-t="hat"></div>
+    <div id="extraRow" class="shop big6" data-t="extra"></div>
     <p id="shopNote" class="small"></p>
     <div class="cBtns"><button id="toBadges" class="big alt">🏅 Badges</button><button id="cBack" class="big">Back</button></div>
   </div>
@@ -2557,7 +2565,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.1';
+const VERSION = '2.2.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2628,6 +2636,16 @@ const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b
 ghostLabel();
 document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', () => { ghostOn = !ghostOn; store.set('ghostOn', ghostOn ? '1' : '0'); ghostLabel(); }));
 const HATICON = { none: '🚫', cap: '🧢', bandana: '🟥', party: '🥳', raincoat: '🧥', crown: '👑' };
+// Thomas (v2.2.2: "Font way too small in Tugg's closet. Can't read or see the items"): one tab at a time, big tiles, each showing Tugg wearing the item
+let closetTab = 'collar';
+function previewTug(c, slot, id) {
+  const main = ctx, was = { collar: LOOK.collar, hat: LOOK.hat }; ctx = c.getContext('2d'); LOOK[slot] = id;
+  try { ctx.fillStyle = '#bfe9ff'; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(0, c.height * .82, c.width, c.height);
+    const k = slot === 'collar' ? 1.6 : 1.12; ctx.setTransform(k, 0, 0, k, c.width / 2 - k * (slot === 'collar' ? 126 : 112), c.height * (slot === 'collar' ? .6 : .97) + k * (slot === 'collar' ? 62 : 46));
+    drawTug(0, 0, { ph: .6, air: false, t: 0 }); }
+  finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; LOOK.collar = was.collar; LOOK.hat = was.hat; }
+}
+document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('click', () => { closetTab = b.dataset.t; renderCloset(); }));
 function renderCloset(note) {
   const bank = +store.get('bank', 0) || 0, own = owned();
   $('bank').textContent = bank.toLocaleString();
@@ -2638,7 +2656,8 @@ function renderCloset(note) {
       const afford = !have && it.cost <= bank;
       const b = document.createElement('button'); b.className = on ? 'on' : have ? 'own' : afford ? 'buy' : 'locked';
       const top = document.createElement('span');
-      if (slot === 'collar') { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
+      if (it.id !== 'raincoat') { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
+      else if (false) { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
       else if (it.id === 'raincoat') { // Thomas: the raincoat box shows Tugg in the coat, on a yellow stand-out tile
         b.classList.add('rain');
         for (const [l, t2, dx, dy, dl] of [[6, 8, -24, -26, 0], [86, 4, 26, -28, .4], [92, 68, 28, 22, .8], [2, 72, -26, 24, 1.2], [46, -8, 0, -32, .2], [26, -6, -12, -30, .95], [68, -6, 14, -30, .6], [48, 86, 0, 26, 1.05], [-4, 40, -30, 0, .7], [96, 36, 30, 0, .3]]) { const st = document.createElement('i'); st.className = 'rstar'; st.textContent = '★'; st.style.cssText = `left:${l}%;top:${t2}%;--dx:${dx}px;--dy:${dy}px;animation-delay:${dl}s`; b.append(st); }
@@ -2666,9 +2685,11 @@ function renderCloset(note) {
     }
   };
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
+  for (const r of ['collarRow', 'hatRow', 'extraRow']) $(r).hidden = $(r).dataset.t !== closetTab;
+  document.querySelectorAll('.ctabs button').forEach(b => b.classList.toggle('sel', b.dataset.t === closetTab));
   { const box = $('extraRow'), n = +store.get('paws', 0) || 0, full = n >= PAWMAX, afford = bank >= PAWCOST && !full; box.textContent = '';
     const b = document.createElement('button'); b.className = full ? 'own' : afford ? 'buy' : 'locked';
-    const top = document.createElement('span'); top.textContent = '🧼';
+    const top = document.createElement('span'); top.className = 'pIc'; top.textContent = '🧼';
     const nm = document.createElement('span'); nm.textContent = 'Paw cleaner (' + Math.min(n, PAWMAX) + ' of ' + PAWMAX + ')';
     const st = document.createElement('small'); st.textContent = full ? 'Bag is full' : afford ? 'Buy · 🦴 ' + PAWCOST : '🦴 ' + PAWCOST + ' · need ' + (PAWCOST - bank);
     b.append(top, nm, st);
