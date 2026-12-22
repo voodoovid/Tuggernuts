@@ -62,7 +62,26 @@ body.touch.playing #tbtns{display:flex}
 /* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
 #corner{position:fixed;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(14px,calc(env(safe-area-inset-right) + 10px));display:grid;grid-template-columns:auto;gap:10px;z-index:4}
 #bCloset{grid-column:2;justify-content:center}
+#bCloset .cl{display:flex;flex-direction:column;align-items:flex-start;gap:2px}#bGoal{font-size:.72em;color:#b3541e;font-weight:800}#bGoal:empty{display:none}
 .ready{animation:shopPulse 1s ease-in-out infinite}
+.cIc{width:1.5em;height:1.5em;vertical-align:-.38em;margin-right:.3em;flex:none}
+#bCloset .ic .cIc{width:30px;height:30px;margin:0;vertical-align:middle}
+h1 .cIc{width:1.1em;height:1.1em;vertical-align:-.12em;-webkit-text-stroke:0}
+button.wood{background:repeating-linear-gradient(90deg,#e9b877 0 22px,#dfa965 22px 24px);color:var(--ink)}
+button.wood.ready{background:repeating-linear-gradient(90deg,#ffd95e 0 22px,#f6c63c 22px 24px)}
+/* the Closet screen: a wooden wardrobe, the tiles hang from a rail */
+#closetOv .card{border-color:#16121a;box-shadow:inset 0 0 0 7px #b9793f,inset 0 0 0 9.5px #16121a,6px 8px 0 rgba(22,18,26,.9);padding:20px 22px}
+.shop.big6{position:relative;padding-top:13px}
+.shop.big6::before{content:'';position:absolute;left:-4px;right:-4px;top:1px;height:7px;background:#8a5a2b;border:2.5px solid #16121a;border-radius:6px}
+.shop.big6>button{position:relative}
+.shop.big6>button::before{content:'';position:absolute;left:50%;top:-13px;width:12px;height:13px;margin-left:-8px;border:3px solid #16121a;border-bottom:0;border-radius:8px 8px 0 0;box-sizing:content-box;pointer-events:none}
+.promo{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;margin:6px 0 2px;text-align:left;background:#fff8e7;border-radius:14px}
+.promo.buy{background:#c9f7c0}
+.promo canvas{width:84px;height:60px;border-radius:8px;flex:none}
+.promo .pt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.promo b{font-size:16px;line-height:1.1}.promo em{font-style:normal;font-size:13.5px;font-weight:800;color:#1d5fa8}.promo small{font-size:13px;font-weight:800}
+.promo .mBar{margin:1px 0}
+.promo[hidden]{display:none}
 /* Thomas (v2.0.2): at pauses and sign stops, a flashing hint to visit the Closet */
 .hint{position:relative;animation:shopPulse .8s ease-in-out infinite}
 #bCloset.hint::after{content:'▲ Check out the Closet!';position:absolute;top:calc(100% + 10px);right:0;white-space:nowrap;font:800 17px Nunito,system-ui,sans-serif;color:#ffd23f;text-shadow:0 0 3px #16121a,0 2px 0 #16121a,0 -1px 0 #16121a,2px 0 0 #16121a,-2px 0 0 #16121a;animation:hintBob .5s ease-in-out infinite alternate;pointer-events:none}
@@ -117,16 +136,19 @@ claude-share{display:inline-block;margin-top:10px}
 .rib:before{left:-.68em;transform:skewY(12deg)}.rib:after{right:-.68em;transform:skewY(-12deg)}
 @media (max-height:480px){.titleFloat.hol{padding-top:2px}.titleFloat.hol h1{font-size:clamp(34px,11vh,48px)}.titleFloat.hol .ribWrap{margin:5px 0 11px}.titleFloat.hol .rib{font-size:clamp(14px,4.6vh,20px)}.titleFloat.hol .tag{font-size:14px}}
 .box .rib{background:#1f6fd1}.box .rib:before,.box .rib:after{background:#154d94}
-#closetOv .card{width:min(760px,100%)}
+#closetOv .card{width:min(960px,100%)}
 .ctabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
 .ctabs button{font-size:19px;padding:8px 6px;background:#fff}
 .ctabs button.sel{background:var(--pink);color:#fff;-webkit-text-stroke:.5px var(--ink)}
 .shop.big6{grid-template-columns:repeat(6,1fr);gap:10px}
 .shop.big6 button{font-size:17px;padding:8px 6px;gap:4px;min-height:0}
 .shop.big6 button small{font-size:14.5px}
-.shop.big6 .perk{font-size:13.5px}
+.shop.big6 .perk{font-size:13.5px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:2.5em;line-height:1.2}.perk.none{color:#999;font-weight:600}
+.shop.big6 button{justify-content:flex-start}.shop.big6 button.rain{font-size:17px}#hatRow .rain .nm{font-size:.8em}
+@media (max-width:800px){.shop.big6 .perk{font-size:11.5px}.shop.big6 button{font-size:15.5px;padding:8px 3px}.shop.big6 button small{font-size:13px}}.shop.big6 button small{white-space:nowrap}.shop.big6 .nm{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}#hatRow .nm{min-height:2.2em}
+.shop.big6 .pvx{display:block;width:100%;max-width:150px;margin:0 auto}
 .shop.big6 canvas.pv,.shop.big6 .rainIc{display:block;width:100%;max-width:150px;height:auto;aspect-ratio:7/5;margin:0 auto;box-shadow:none;border-radius:8px}
-#extraRow.big6{grid-template-columns:minmax(150px,1fr) 3fr}#extraRow.big6 .pIc{font-size:56px;line-height:1.2}#extraRow p.small{font-size:16px !important}
+#extraRow.big6{grid-template-columns:1fr 1fr 2.2fr}#extraRow p.small{font-size:15px !important}
 .shop[hidden]{display:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .shop button{padding:6px 8px;line-height:1.2;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -171,7 +193,7 @@ claude-share{display:inline-block;margin-top:10px}
 .mRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;text-align:left}
 .mRow.done{background:#d9f7c8}
 .mRow b{font-size:16px}.mRow .rw{font-weight:800;white-space:nowrap}
-.perk{font-style:normal;font-size:.85em;color:#1d5fa8;font-weight:800}
+.perk{white-space:pre-line;font-style:normal;font-size:.85em;color:#1d5fa8;font-weight:800}
 .cBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cBtns .big{margin:0}.big.alt{background:#ffd23f;color:var(--ink)}
 .bgList{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .bg{background:#eee;border:3px solid var(--ink);border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.75}
@@ -249,7 +271,7 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 <div id="corner">
   <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic pz" aria-hidden="true"><i></i><i></i></span>Pause</button>
-  <button id="bCloset" aria-label="Tugg's closet"><span class="ic">🦴</span>Closet</button>
+  <button id="bCloset" aria-label="Tugg's closet"><span class="ic">🦴</span><span class="cl">Closet<small id="bGoal"></small></span></button>
 </div>
 
 <div id="tbtns">
@@ -294,7 +316,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="closetOv" class="ov" hidden>
   <div class="card">
     <h1>Tugg's closet</h1>
-    <p class="tag">You have <b id="bank">0</b> treats. Earn more on walks: bone 1 · bacon 2 · steak 3 · golden bone 10.</p>
+    <p class="tag">You have <b id="bank">0</b> treats. Everything here gives Tugg a power while he wears it.</p>
     <div class="ctabs"><button data-t="collar">Collars</button><button data-t="hat">Hats &amp; coats</button><button data-t="extra">Extras</button></div>
     <div id="collarRow" class="shop big6" data-t="collar"></div>
     <div id="hatRow" class="shop big6" data-t="hat"></div>
@@ -323,7 +345,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
-      <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
+      <div><b>Closet</b>Treats (bone 1, bacon 2, steak 3, golden bone 10) buy collars and hats. Each one gives Tugg a power while he wears it, one collar plus one hat; the pricier, the stronger. The power is on each tile. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec; the paw washer does it for 10 round trips.</div>
       <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number, then keep walking or call it a day. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
@@ -359,6 +381,7 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>Walk's over!</h1>
     <div class="score" id="finalScore">0</div>
     <p id="overNote" class="tag"></p>
+    <button id="oPromo" class="promo"><canvas id="oPv" width="210" height="150"></canvas><span class="pt"><b id="oPt"></b><em id="oPp"></em><span class="mBar"><i id="oPb"></i></span><small id="oPs"></small></span></button>
     <button id="again" class="big">Walk again</button>
     <div class="row mt"><button id="toMenu">Main menu</button></div>
     <p class="small">Version <span class="ver"></span></p>
@@ -459,8 +482,10 @@ function tugCoat(up) {
 }
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 let LOOK = { collar: store.get('collar', 'red'), hat: store.get('hat', 'none') };
+let PVONLY = null; // set while a Closet picture is drawn
 function collarFill(t) {
   const c = (COLLARS.find(x => x.id === LOOK.collar) || COLLARS[0]).c;
+  if (c === 'rainbow' && PVONLY) { const gr = ctx.createLinearGradient(96, -112, 128, -66); ['#f33', '#fc3', '#3c3', '#39f', '#c3f'].forEach((q, i) => gr.addColorStop(i / 4, q)); return gr; }
   return c === 'rainbow' ? `hsl(${((t || 0) * 120) % 360},90%,55%)` : c;
 }
 function drawSpikes(x, y, h) { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const sy = y + 6 + i * (h - 12) / 2; ctx.beginPath(); ctx.moveTo(x, sy - 4); ctx.lineTo(x + 9, sy); ctx.lineTo(x, sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
@@ -786,12 +811,12 @@ function drawTug(x, y, o) {
   P(BLK, () => E(70, -54, 60, 31));
   ctx.save(); ctx.strokeStyle = '#55556c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(66, -60, 42, 17, 0, Math.PI * 1.12, Math.PI * 1.7); ctx.stroke(); ctx.restore();
   legT(28, -36, o.air ? .9 : -a * .6, BLK); legT(110, -36, o.air ? -.9 : a * .6, BLK);
-  tugHarness(false);
+  if (!PVONLY) tugHarness(false);
   if (LOOK.hat === 'raincoat') tugCoat(false);
   // collar
   tugHead(o);
-  if (LOOK.hat !== 'raincoat') tugHarnessFront();
-  drawCollar(o.t);
+  if (LOOK.hat !== 'raincoat' && !PVONLY) tugHarnessFront();
+  if (PVONLY !== 'hat') drawCollar(o.t);
   ctx.restore();
   return [x + 124, y - 40]; // leash clips to the D-ring
 }
@@ -799,7 +824,7 @@ function drawTug(x, y, o) {
 /* ---------- obstacles and items ---------- */
 const SIZES = { can: { w: 30, h: 24 }, mud: { w: 92, h: 12 }, bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, fox: { w: 46, h: 36 }, coyote: { w: 56, h: 50 }, log: { w: 64, h: 26 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
 function drawObs(o, t) {
-  ctx.save(); ctx.translate(o.x, o.y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.save(); ctx.translate(o.x, o.y); if (o.fl) { ctx.translate(o.w || 40, 0); ctx.scale(-1, 1); } ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const bob = Math.sin(t * 20 + o.x * .05);
   if (o.k === 'squirrel') {
     P('#a07a58', () => { ctx.moveTo(24, -8); ctx.bezierCurveTo(44, -10, 46, -40, 32, -42); ctx.bezierCurveTo(24, -44, 22, -32, 30, -30); ctx.bezierCurveTo(36, -26, 30, -16, 20, -14); ctx.closePath(); });
@@ -1426,7 +1451,7 @@ function drawHUD(g) {
     ctx.save(); ctx.translate(0, Math.max(0, HUDR + 16 - 128));
     T('Wacky ' + Math.ceil(g.wacky) + ' sec', x, 128, 24, hue, 'right');
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(x - 130, 144, 130, 10, 5)); ctx.fillStyle = hue; ctx.beginPath(); RR(x - 130 + 2, 146, Math.max(0, 126 * f), 6, 3); ctx.fill(); ctx.restore();
-    T('Points ×2', x, 170, 16, '#fff', 'right');
+    T(wears('bandana') ? '🌿 Points ×3' : 'Points ×2', x, 170, 16, '#fff', 'right');
     g.fx.filter(e => e !== 'swap').forEach((e, i) => T(FXN[e], x, 192 + i * 20, 15, '#fff', 'right'));
     ctx.restore();
   }
@@ -1460,6 +1485,8 @@ function jumpWander(g, rdt) {
 }
 function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); shopAlert(g); } }
 // Thomas: Paw cleaner. No jump boost; each one bought waits in the bag and its 30 sec start at the first mud or water Tugg meets
+const WASHCOST = 2000, WASHTRIPS = 10; let WASH = Math.max(0, +store.get('washer', 0) || 0); // paw washer: round trips left
+const grips = g => g.paws > 0 || (WASH > 0 && !g.demo);
 const PAWCOST = 25, PAWSECS = 30, PAWMAX = 3; // Thomas: stackable, carry up to 3
 function usePaws(g) {
   const n = +store.get('paws', 0) || 0; if (!n || g.demo) return false;
@@ -1471,7 +1498,7 @@ function usePaws(g) {
 const coat = () => LOOK.hat === 'raincoat';
 function pawTrigger(g) {
   if (coat()) return; // the coat already keeps him dry, so the paw cleaner stays in the bag
-  if (g.demo || g.paws > 0) return;
+  if (g.demo || g.paws > 0 || WASH > 0) return; // the washer keeps the cleaners in the bag
   const n = +store.get('paws', 0) || 0; if (!n) return;
   store.set('paws', n - 1); g.paws = PAWSECS; sfx('life');
   pop(W / 2, H * .36, '🧼 Paw cleaner! No slipping for ' + PAWSECS + ' sec', '#8fd0ff', 22);
@@ -1560,7 +1587,8 @@ function renderMissions() {
 function shopAlert(g) {
   const can = canBuy();
   for (const id of ['bCloset', 'pCloset', 'toCloset']) { const e = document.getElementById(id); if (e) e.classList.toggle('ready', can); }
-  if (can && g && !g.demo && !g.shopTold) { g.shopTold = true; pop(W / 2, H * .3, 'New in the Closet! Tap 🦴 Closet', '#ffd23f', 22); }
+  closetLabels();
+  if (can && g && !g.demo && !g.shopTold) { g.shopTold = true; const gl = nextGoal(); pop(W / 2, H * .3, gl ? 'Tugg can buy the ' + itemName(gl.slot, gl.it) + '! Tap 🦴 Closet' : 'New in the Closet! Tap 🦴 Closet', '#ffd23f', 22); if (gl && PERK[gl.it.id]) pop(W / 2, H * .3 + 30, 'Power: ' + PERK[gl.it.id].replace('\n', ' · '), '#fff', 18); }
 }
 function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
 let GHOST = null;
@@ -1605,7 +1633,7 @@ function newGame(demo) {
     lap: 0, who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(14, 20), lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
     b: { y: GY, vy: 0, ground: true, slip: 0, hurt: 0, duckT: 0 }, d: { y: GY, vy: 0, ground: true, jumps: 0 },
     gap: 150, lunge: 0, sniff: 0, obs: [], walls: [], items: [], pops: [], parts: [],
-    smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: 25, got: {}, mud: 0, splats: [], pt: 0, rec: []
+    smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: wears('green') && !demo ? 20 : 25, got: {}, mud: 0, splats: [], pt: 0, rec: []
   };
 }
 // closet value of each pickup, counted in bones
@@ -1711,7 +1739,7 @@ const WX = {
   snow: { nm: 'Snow!', sub: 'Floaty jumps · Tugg hangs in the air', ic: '❄️', hud: 'floaty jumps', c: '#e8f6ff', j: 1, gv: .74, sp: .95 },
   wind: { nm: 'Tailwind!', sub: 'Faster walk · longer jumps', ic: '💨', hud: 'faster, longer jumps', c: '#c9f7d0', j: 1, gv: .9, sp: 1.14 } };
 // how much the weather changes a number right now (eases in and out with g.wxA)
-function wxMul(g, key) { const w = g.wx || g.wxLast; if (!w || !(g.wxA > 0)) return 1; const v = WX[w.k][key]; if (w.k === 'rain' && (coat() || ((key === 'j' || key === 'sp') && g.paws > 0))) return 1; return 1 + (v - 1) * g.wxA * (w.k === 'snow' && coat() ? .5 : 1); }
+function wxMul(g, key) { const w = g.wx || g.wxLast; if (!w || !(g.wxA > 0)) return 1; const v = WX[w.k][key]; if (w.k === 'rain' && (coat() || ((key === 'j' || key === 'sp') && grips(g)))) return 1; return 1 + (v - 1) * g.wxA * (w.k === 'snow' && coat() ? .5 : 1); }
 function weatherTick(g, rdt) {
   if (g.demo || g.tut) return;
   if (g.wxT === undefined) g.wxT = R(35, 55);
@@ -1757,13 +1785,32 @@ const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
 // Thomas (v2.0.3): combo meter. Every new wall Tugg lands on without getting hurt adds to his streak; 6 walls = x2 points, 12 = x3 (Thomas: 8 was too tough). A hit resets it
 // Thomas (v2.1.3): perks for the pricey items while Tugg wears them
-const PERK = { raincoat: '☔ Weatherproof', crown: '👑 Treats ×1.5', rainbow: '🌈 Zoomies ×2', gold: '🛡 1 free hit a walk', party: '🎉 Streak from 4' };
+// Thomas (v2.2.4): every item has a power, sized to its price (one collar + one hat are worn at a time)
+const PERK = { blue: '🧲 Treat magnet', green: '🍀 Extra lives sooner', spiked: '😼 Scares 1 in 4 critters', gold: '🛡 1 free hit a lap', rainbow: '🌈 Zoomies ×2',
+  cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: 'Weatherproof\n❤ +1 heart' };
+const itemName = (slot, it) => it.name.toLowerCase() + (slot === 'collar' ? ' collar' : '');
+const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
+// the cheapest thing Tugg does not own yet: what the treats are saving up for
+function nextGoal() { const own = owned(); let best = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id) && (!best || it.cost < best.it.cost)) best = { slot, it }; return best; }
+function buyItem(slot, it) { const bk = +store.get('bank', 0) || 0, own = owned(); if (own.includes(slot + ':' + it.id) || bk < it.cost) return false; store.set('bank', bk - it.cost); store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); return true; }
+function closetLabels() {
+  const gl = nextGoal(), bank = +store.get('bank', 0) || 0, t = !gl ? '' : bank >= gl.it.cost ? 'Buy!' : Math.min(bank, gl.it.cost) + '/' + gl.it.cost;
+  const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
+  set('bGoal', t); for (const id of ['toCloset', 'pCloset']) { const e = document.getElementById(id), l = e && e.querySelector('.cLbl'); if (l && l.textContent !== 'Closet' + (t ? ' ' + t : '')) l.textContent = 'Closet' + (t ? ' ' + t : ''); }
+}
+// Thomas (v2.2.4): the Closet buttons look like a dog closet: a little wooden wardrobe with a dog-house roof and a bone on the doors
+const CLOSET_IC = '<svg class="cIc" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13 16 3l13 10v16H3z" fill="#b9793f" stroke="#16121a" stroke-width="2.2" stroke-linejoin="round"/><path d="M3 13 16 3l13 10z" fill="#e0464a" stroke="#16121a" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 13v16" stroke="#16121a" stroke-width="2"/><circle cx="13" cy="22" r="1.5" fill="#ffd23f" stroke="#16121a"/><circle cx="19" cy="22" r="1.5" fill="#ffd23f" stroke="#16121a"/><g fill="#fff" stroke="#16121a" stroke-width="1"><rect x="12" y="7.2" width="8" height="2.6" rx="1.3"/><circle cx="12" cy="7.4" r="1.5"/><circle cx="12" cy="9.6" r="1.5"/><circle cx="20" cy="7.4" r="1.5"/><circle cx="20" cy="9.6" r="1.5"/></g><rect x="12.6" y="7.6" width="6.8" height="1.8" fill="#fff"/></svg>';
+function closetButtons() {
+  for (const id of ['toCloset', 'pCloset']) { const e = document.getElementById(id); if (e && !e.querySelector('.cIc')) { e.innerHTML = CLOSET_IC + '<span class="cLbl">Closet</span>'; e.classList.add('wood'); } }
+  const ic = document.querySelector('#bCloset .ic'); if (ic && !ic.querySelector('.cIc')) ic.innerHTML = CLOSET_IC; document.getElementById('bCloset').classList.add('wood');
+  const h = document.querySelector('#closetOv h1'); if (h && !h.querySelector('.cIc')) h.insertAdjacentHTML('afterbegin', CLOSET_IC);
+}
 const wears = id => LOOK.hat === id || LOOK.collar === id;
 let STK = [6, 12]; const stkSet = () => { STK = LOOK.hat === 'party' ? [4, 10] : [6, 12]; };
 const stkLvl = g => { stkSet(); return (g.streak || 0) >= STK[1] ? 2 : (g.streak || 0) >= STK[0] ? 1 : 0; };
 // treats with the crown on: worth 1.5x (the half treats add up)
 function addTreats(g, v) { if (wears('crown')) { g.tHalf = (g.tHalf || 0) + v * .5; const x = Math.floor(g.tHalf); g.tHalf -= x; v += x; } g.treats += v; return v; }
-const mult = g => (g.wacky > 0 ? 2 : 1) * (g.chase > 0 ? 2 : 1) * (g.zoom > 0 ? 2 : 1) * (1 + stkLvl(g));
+const mult = g => (g.wacky > 0 ? (wears('bandana') ? 3 : 2) : 1) * (g.chase > 0 ? 2 : 1) * (g.zoom > 0 ? 2 : 1) * (1 + stkLvl(g));
 function pop(x, y, text, c, size) { G.pops.push({ x, y, text, c, size, life: 1.2 }); }
 function banner(text, sub, c, t) { G.banner = { text, sub, c, t: t || 1.8, max: t || 1.8 }; }
 function sparks(x, y, n, c) { for (let i = 0; i < n; i++) G.parts.push({ k: 'spark', x, y, vx: R(-160, 160), vy: R(-260, -40), life: R(.4, .8), max: .8, r: R(2, 4.5), c: c || pick(['#ffd23f', '#ff5c8a', '#fff', '#7fe0ff']) }); }
@@ -1778,13 +1825,14 @@ function spawnObs() {
   const wk2 = inWoods(g.dist + W + 40) ? ({ cat: 'fox', dog: 'coyote', hydrant: 'log' })[k] || k : k;
   const o = { k: wk2, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[wk2] };
   if (!g.demo && !g.tut) { const vc = { cat: 'cat', fox: 'fox', coyote: 'coyote', dog: 'yap' }[wk2]; if (vc && Math.random() < (wk2 === 'coyote' ? .5 : .6)) setTimeout(() => critter(vc), 350); }
+  if (!g.demo && !g.tut && wears('spiked') && ['cat', 'dog', 'fox', 'coyote'].includes(wk2) && Math.random() < .25) o.sc = true; // spiked collar: this one will lose its nerve
   if (k === 'squirrel') o.vx = -90;
   if (k === 'trash') o.vx = -70;
   if (k === 'skate') o.vx = -170;
   if (k === 'bird') { o.vx = -70; o.y = GY - 98; }
   if (k === 'branch') o.y = GY - 98;
   g.obs.push(o);
-  const base = Math.max(.8, 1.85 - g.t * .008) * (!g.demo ? 1.25 : 1) * (g.chase > 0 ? 1.6 : 1);
+  const base = Math.max(.6, Math.max(.8, 1.85 - g.t * .008) - Math.max(0, g.t - 140) * .0012) * (!g.demo ? 1.25 : 1) * (g.chase > 0 ? 1.6 : 1);
   g.spawnT = base + R(0, 1.1);
 }
 const WSTY = ['brick', 'stone', 'block', 'hedge'];
@@ -1831,7 +1879,7 @@ function act(a) {
 }
 function doJump(g, who, ai) {
   if (who === 'brian') { const b = g.b; if (b.ground) { b.vy = -720; b.ground = false; if (!ai) sfx('jump'); } }
-  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !(g.paws > 0) ? (coat() ? .96 : .88) : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
+  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !grips(g) ? (coat() ? .96 : .88) : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
   if (ROT || LOCKED) return;
@@ -1867,7 +1915,7 @@ function mudSplat(g) {
 function hurt(g, o) {
   if (o.k === 'mud') { mudSplat(g); return; }
   if (o.bs && g.boss && g.boss.phase === 'fight') { g.boss.hp = Math.min(g.boss.max, g.boss.hp + 1); pop(g.boss.x, GY - 250, 'Raccoon cheers!', '#e0464a', 20); } // a hit lets it win back some bar
-  if (wears('gold') && !g.freeHit && !g.demo) { // gold collar: the first hit of the walk is free
+  if (wears('gold') && !g.freeHit && !g.demo) { // gold collar: the first hit of each lap is free
     g.freeHit = true; g.inv = 1.7; g.shake = .25; sfx('wall'); pop(posT(g) + 90, g.d.y - 170, '🛡 Gold collar saved you!', '#ffd23f', 22); sparks(posT(g) + 90, g.d.y - 60, 18, '#ffd23f'); return; }
   if (g.ev) g.ev.hit = true;
   g.lives--; g.inv = 1.7; g.shake = .4;
@@ -2195,7 +2243,7 @@ function update(dt) {
     if (st.y0 === undefined) { st.hint = closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
-    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tugg wants to go again!'; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
+    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tugg wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
@@ -2205,7 +2253,7 @@ function update(dt) {
   if (g.paws > 0 && !g.paused) { g.paws = Math.max(0, g.paws - rdt); if (Math.random() < rdt * 10 && !g.park) g.parts.push({ k: 'spark', x: posT(g) + R(30, 130), y: g.d.y - R(0, 8), vx: R(-60, 60), vy: R(-120, -30), life: .5, max: .5, r: R(2, 3.5), c: pick(['#fff', '#8fd0ff']) }); if (g.paws === 0) pop(W / 2, H * .3, 'Paws are dirty again', '#8fd0ff', 20); }
   if (g.joy > 0) g.joy = Math.max(0, g.joy - rdt);
   weatherTick(g, rdt); bossTick(g, rdt); turnTick(g, rdt);
-  const grip = g.paws > 0, ck = coat() ? 1 / 3 : 1; // Thomas (v2.1.2): with the raincoat mud and sprinklers still slow him a little (a third)
+  const grip = grips(g), ck = coat() ? 1 / 3 : 1; // Thomas (v2.1.2): with the raincoat mud and sprinklers still slow him a little (a third)
   let spd = g.speed * wxMul(g, 'sp') * (g.chase > 0 ? 1.3 : 1) * (g.wet && !grip ? 1 - .3 * ck : 1) * (g.mud > 1.8 && !grip ? 1 - .2 * ck : 1);
   if (g.smoke > 0) {
     g.smoke -= rdt; spd = 0;
@@ -2220,7 +2268,7 @@ function update(dt) {
   ghostTick(g, rdt);
   const playing = !g.demo && !g.over && g.smoke <= 0 && !g.tut;
   if (playing) {
-    g.speed = Math.min(640, g.speed + 4.5 * dt);
+    g.speed = g.speed < 640 ? Math.min(640, g.speed + 4.5 * dt) : Math.min(700, g.speed + .3 * dt); // v2.2.4: after the first ramp it keeps creeping up, gently
     g.score += dx * .04 * mult(g);
     if (g.chase <= 0 && inWoods(g.dist + W / 2) && Math.random() < rdt * .18) bark(1); // the odd happy woof in the woods
     // Thomas: signs are hard to read at speed, so the name also shows at the top for a few seconds
@@ -2231,7 +2279,7 @@ function update(dt) {
     if (!(g.lap >= 0)) g.lap = Math.max(0, Math.floor((g.dist + posT(g) + 100 - homeX(0)) / (XN * XS)) + 1); // a walk saved by an older version has no lap count yet: start from where it is
     const toHome = homeX(g.lap) - (g.dist + posT(g) + 100);
     if (toHome < W * .5 && !g.park && !g.boss && !g.stop && (anyFx(g) || g.smoke > 0)) { windDown(g); if (g.smoke > .05) g.smoke = .01; }
-    if (toHome < 0 && !g.park && !g.boss && !g.stop && !anyFx(g) && !(g.smoke > 0)) { g.lap++; g.stop = { k: 'home', t: 0 }; g.homeT = 4; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
+    if (toHome < 0 && !g.park && !g.boss && !g.stop && !anyFx(g) && !(g.smoke > 0)) { g.lap++; g.freeHit = false; if (WASH > 0) { WASH--; store.set('washer', WASH); g.washNote = WASH; } g.stop = { k: 'home', t: 0 }; g.homeT = 4; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
       if (g.lap > (+store.get('laps', 0) || 0)) store.set('laps', g.lap);
       banner('Made it home!', 'Lap ' + g.lap + ' done · +' + p.toLocaleString() + ' · 🦴 +20 · Tugg wants to go again', '#ffd23f', 3.2); sfx('life'); setTimeout(() => sfx('wall'), 350);
       for (let i = 0; i < 5; i++) sparks(W * (.15 + .175 * i), H * .3 + (i % 2) * 40, 14); g.evT = Math.max(g.evT, 3.5); }
@@ -2251,7 +2299,7 @@ function update(dt) {
     if ((g.itemT -= dt) <= 0) spawnItem();
     if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
-    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42); }
+    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
     if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !calmZone(g)) startChase(g);
     if ((g.carT -= dt) <= 0 && !inWoods(g.dist + W / 2)) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
@@ -2267,7 +2315,8 @@ function update(dt) {
   for (const o of g.obs) { o.x -= dx + (-o.vx) * dt * mv; if (o.fy) { o.vy += o.fy * dt; o.y += o.vy * dt; if (o.y >= GY && o.vy > 0) { o.y = GY; o.vy = -o.vy * o.bn; if (o.vy > -140) { o.vy = 0; o.fy = 0; } } } } // raccoon lobs fly and bounce
   for (const w of g.walls) w.x -= dx;
   for (const it of g.items) it.x -= dx;
-  g.obs = g.obs.filter(o => o.x + o.w > -80);
+  for (const o of g.obs) if (o.sc && !o.fl && o.x - posT(g) < 400) { o.fl = true; o.hit = true; o.passed = true; o.vx = spd + 380; const p = 10 * mult(g); g.score += p; pop(o.x, o.y - 80, pick(['Yikes, spikes!', 'Nope nope nope!', 'Tough dog! Run!']), '#cfd3e6', 20); }
+  g.obs = g.obs.filter(o => o.x + o.w > -80 && !(o.fl && o.x > W + 160));
   g.walls = g.walls.filter(w => w.x + w.w > -80);
   g.items = g.items.filter(it => it.x > -60 && !it.got);
   if (g.d.ground || g.b.ground) g.ph += spd * dt * (g.chase > 0 ? .07 : .045);
@@ -2348,8 +2397,9 @@ function update(dt) {
     }
   }
   if (!g.over) {
-    const bb = boxB(g), tb = boxT(g);
+    const bb = boxB(g), tb = boxT(g), mgn = wears('blue') && !g.demo && !g.park;
     for (const it of g.items) {
+      if (mgn && it.k !== 'plant') { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tugg
       const ib = [it.x - 14, it.y - 14, it.x + 14, it.y + 14];
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
@@ -2366,7 +2416,7 @@ function update(dt) {
       }
       if (it.k === 'gold') { pop(it.x, it.y - 30, 'Golden bone! +' + pts + ' · 🦴×10', '#ffd23f', 24); sparks(it.x, it.y, 14, '#ffd23f'); bark(1); }
       if (it.k === 'steak') pop(it.x, it.y - 50, '🦴×3', '#ffd9a0', 16);
-      while (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } }
+      while (g.treats >= g.nextLife) { g.lifeN = (g.lifeN || 0) + 1; g.nextLife += Math.round(Math.min(75, 25 + 10 * g.lifeN) * (wears('green') ? .8 : 1)); if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } }
     }
   }
   for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : p.k === 'dust' ? dx : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke' && p.k !== 'dust') p.vy += 900 * rdt; }
@@ -2604,7 +2654,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.3';
+const VERSION = '2.2.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2677,16 +2727,42 @@ document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', 
 const HATICON = { none: '🚫', cap: '🧢', bandana: '🟥', party: '🥳', raincoat: '🧥', crown: '👑' };
 // Thomas (v2.2.2: "Font way too small in Tugg's closet. Can't read or see the items"): one tab at a time, big tiles, each showing Tugg wearing the item
 let closetTab = 'collar';
+// Thomas (v2.2.4): in the Closet pictures Tugg wears only the item for sale (no hat on a collar tile, no collar or harness on a hat tile)
 function previewTug(c, slot, id) {
-  const main = ctx, was = { collar: LOOK.collar, hat: LOOK.hat }; ctx = c.getContext('2d'); LOOK[slot] = id;
+  const main = ctx, was = { collar: LOOK.collar, hat: LOOK.hat }; ctx = c.getContext('2d'); LOOK[slot] = id; if (slot === 'collar') LOOK.hat = 'none'; PVONLY = slot;
   try { ctx.fillStyle = '#bfe9ff'; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(0, c.height * .82, c.width, c.height);
     const k = slot === 'collar' ? 1.6 : 1.12; ctx.setTransform(k, 0, 0, k, c.width / 2 - k * (slot === 'collar' ? 126 : 112), c.height * (slot === 'collar' ? .6 : .97) + k * (slot === 'collar' ? 62 : 46));
     drawTug(0, 0, { ph: .6, air: false, t: 0 }); }
-  finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; LOOK.collar = was.collar; LOOK.hat = was.hat; }
+  finally { PVONLY = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; LOOK.collar = was.collar; LOOK.hat = was.hat; }
+}
+function addStars(b) {
+  for (const [l, t2, dx, dy, dl] of [[6, 8, -24, -26, 0], [86, 4, 26, -28, .4], [92, 68, 28, 22, .8], [2, 72, -26, 24, 1.2], [46, -8, 0, -32, .2], [26, -6, -12, -30, .95], [68, -6, 14, -30, .6], [48, 86, 0, 26, 1.05], [-4, 40, -30, 0, .7], [96, 36, 30, 0, .3]]) { const st = document.createElement('i'); st.className = 'rstar'; st.textContent = '★'; st.style.cssText = `left:${l}%;top:${t2}%;--dx:${dx}px;--dy:${dy}px;animation-delay:${dl}s`; b.append(st); }
+  for (const [l, t2, dl] of [[16, -10, 0], [58, -12, .35], [100, 16, .6], [102, 56, .15], [76, 92, .5], [22, 94, .75], [-8, 20, .25], [-9, 62, .55], [36, 2, .45], [80, 30, .7]]) { const st = document.createElement('i'); st.className = 'rstar sp'; st.textContent = '✦'; st.style.cssText = `left:${l}%;top:${t2}%;animation-delay:${dl}s`; b.append(st); }
+}
+// the paw washer: a tube with bristles inside, one paw goes in at a time
+function drawWasher(c, soap) {
+  const x = c.getContext('2d'), w = c.width, h = c.height; x.fillStyle = '#bfe9ff'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9dfcc'; x.fillRect(0, h * .82, w, h);
+  x.lineWidth = 4; x.strokeStyle = '#16121a'; x.lineJoin = 'round'; x.lineCap = 'round';
+  if (soap) { // the bar of soap
+    x.fillStyle = '#ff9ec4'; x.beginPath(); x.roundRect(58, 66, 94, 52, 16); x.fill(); x.stroke();
+    x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(74, 80); x.lineTo(110, 80); x.stroke(); x.strokeStyle = '#16121a'; x.lineWidth = 3;
+    for (const [bx, by, r] of [[150, 52, 13], [168, 78, 8], [46, 50, 9], [128, 36, 7]]) { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.stroke(); }
+    return; }
+  // paw coming down into the tube
+  x.fillStyle = '#16161e'; x.beginPath(); x.roundRect(88, -10, 34, 62, 14); x.fill(); x.stroke();
+  // tube body
+  x.fillStyle = '#2bb6c9'; x.beginPath(); x.moveTo(58, 46); x.lineTo(64, 128); x.quadraticCurveTo(105, 142, 146, 128); x.lineTo(152, 46); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#1a8ea0'; x.beginPath(); x.moveTo(126, 50); x.lineTo(122, 132); x.quadraticCurveTo(138, 132, 146, 128); x.lineTo(152, 46); x.closePath(); x.fill();
+  // opening with the bristles inside
+  x.fillStyle = '#0e5560'; x.beginPath(); x.ellipse(105, 46, 47, 15, 0, 0, 7); x.fill(); x.stroke();
+  x.strokeStyle = '#fff'; x.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, ex = 105 + Math.cos(a) * 44, ey = 46 + Math.sin(a) * 13; x.beginPath(); x.moveTo(ex, ey); x.lineTo(105 + Math.cos(a) * 22, 46 + Math.sin(a) * 6); x.stroke(); }
+  x.fillStyle = '#16161e'; x.strokeStyle = '#16121a'; x.lineWidth = 4; x.beginPath(); x.roundRect(90, 20, 30, 30, 10); x.fill();
+  x.fillStyle = '#ffd23f'; x.beginPath(); x.roundRect(60, 84, 90, 14, 4); x.fill(); x.lineWidth = 3; x.stroke();
+  for (const [bx, by, r] of [[40, 40, 10], [170, 30, 12], [176, 66, 7], [30, 76, 6]]) { x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.stroke(); }
 }
 document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('click', () => { closetTab = b.dataset.t; renderCloset(); }));
 function renderCloset(note) {
-  const bank = +store.get('bank', 0) || 0, own = owned();
+  const bank = +store.get('bank', 0) || 0, own = owned(); store.set('closetSeen', '1');
   $('bank').textContent = bank.toLocaleString();
   const mk = (box, list, slot) => {
     box.textContent = '';
@@ -2695,30 +2771,21 @@ function renderCloset(note) {
       const afford = !have && it.cost <= bank;
       const b = document.createElement('button'); b.className = on ? 'on' : have ? 'own' : afford ? 'buy' : 'locked';
       const top = document.createElement('span');
-      if (it.id !== 'raincoat') { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
-      else if (false) { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = it.c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fc3,#3c3,#39f,#c3f)' : it.c; top.append(sw); }
-      else if (it.id === 'raincoat') { // Thomas: the raincoat box shows Tugg in the coat, on a yellow stand-out tile
-        b.classList.add('rain');
-        for (const [l, t2, dx, dy, dl] of [[6, 8, -24, -26, 0], [86, 4, 26, -28, .4], [92, 68, 28, 22, .8], [2, 72, -26, 24, 1.2], [46, -8, 0, -32, .2], [26, -6, -12, -30, .95], [68, -6, 14, -30, .6], [48, 86, 0, 26, 1.05], [-4, 40, -30, 0, .7], [96, 36, 30, 0, .3]]) { const st = document.createElement('i'); st.className = 'rstar'; st.textContent = '★'; st.style.cssText = `left:${l}%;top:${t2}%;--dx:${dx}px;--dy:${dy}px;animation-delay:${dl}s`; b.append(st); }
-        for (const [l, t2, dl] of [[16, -10, 0], [58, -12, .35], [100, 16, .6], [102, 56, .15], [76, 92, .5], [22, 94, .75], [-8, 20, .25], [-9, 62, .55], [36, 2, .45], [80, 30, .7]]) { const st = document.createElement('i'); st.className = 'rstar sp'; st.textContent = '✦'; st.style.cssText = `left:${l}%;top:${t2}%;animation-delay:${dl}s`; b.append(st); }
-        const c = document.createElement('canvas'); c.width = 168; c.height = 120; c.className = 'rainIc'; top.append(c);
-        const main = ctx, was = LOOK.hat; ctx = c.getContext('2d'); LOOK.hat = 'raincoat';
-        try { ctx.setTransform(.92, 0, 0, .92, 0, 0); drawTug(22, 124, { ph: .6, air: false, t: 0 }); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; LOOK.hat = was; }
-      }
-      else top.textContent = HATICON[it.id];
-      const nm = document.createElement('span'); nm.textContent = it.name;
-      if (PERK[it.id]) { const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERK[it.id]; nm.append(document.createElement('br'), pk); }
-      const st = document.createElement('small'); st.textContent = on ? '✓ Wearing' : have ? 'Tap to wear' : afford ? 'Buy · 🦴 ' + it.cost : '🦴 ' + it.cost + ' · need ' + (it.cost - bank);
-      b.append(top, nm, st);
+      { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
+      if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name;
+      const pk = document.createElement('em'); pk.className = 'perk' + (PERK[it.id] ? '' : ' none'); pk.textContent = PERK[it.id] || 'No power';
+      const st = document.createElement('small'); st.textContent = on ? '✓ Wearing' : have ? 'Tap to wear' : afford ? 'Buy · 🦴 ' + it.cost : '🦴 ' + it.cost;
+      b.append(top, nm, pk, st);
       b.addEventListener('click', () => {
         if (!have) {
           const bk = +store.get('bank', 0) || 0;
-          if (bk < it.cost) { renderCloset('You need ' + (it.cost - bk) + ' more treats for the ' + it.name.toLowerCase() + '.'); return; }
-          store.set('bank', bk - it.cost); store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id)));
-          sfx('life'); bark(1);
+          if (bk < it.cost) { renderCloset('You need ' + (it.cost - bk) + ' more treats for the ' + itemName(slot, it) + '.'); return; }
+          buyItem(slot, it);
         }
         LOOK[slot] = it.id; store.set(slot, it.id);
-        renderCloset(have ? 'Tugg is wearing the ' + it.name.toLowerCase() + '.' : 'Bought! Tugg is wearing the ' + it.name.toLowerCase() + '.');
+        const pw = PERK[it.id] ? ' Power: ' + PERK[it.id] + '.' : '';
+        renderCloset((have ? 'Tugg is wearing the ' + itemName(slot, it) + '.' : 'Bought! Tugg is wearing the ' + itemName(slot, it) + '.') + pw.replace('\n', ' · '));
       });
       box.append(b);
     }
@@ -2728,10 +2795,11 @@ function renderCloset(note) {
   document.querySelectorAll('.ctabs button').forEach(b => b.classList.toggle('sel', b.dataset.t === closetTab));
   { const box = $('extraRow'), n = +store.get('paws', 0) || 0, full = n >= PAWMAX, afford = bank >= PAWCOST && !full; box.textContent = '';
     const b = document.createElement('button'); b.className = full ? 'own' : afford ? 'buy' : 'locked';
-    const top = document.createElement('span'); top.className = 'pIc'; top.textContent = '🧼';
-    const nm = document.createElement('span'); nm.textContent = 'Paw cleaner (' + Math.min(n, PAWMAX) + ' of ' + PAWMAX + ')';
+    const top = document.createElement('span'); { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); drawWasher(c, true); }
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = 'Paw cleaner (' + Math.min(n, PAWMAX) + ' of ' + PAWMAX + ')';
+    const pk0 = document.createElement('em'); pk0.className = 'perk'; pk0.textContent = '🧼 No slowing for ' + PAWSECS + ' sec';
     const st = document.createElement('small'); st.textContent = full ? 'Bag is full' : afford ? 'Buy · 🦴 ' + PAWCOST : '🦴 ' + PAWCOST + ' · need ' + (PAWCOST - bank);
-    b.append(top, nm, st);
+    b.append(top, nm, pk0, st);
     b.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
       if ((+store.get('paws', 0) || 0) >= PAWMAX) { renderCloset('Tugg can carry ' + PAWMAX + ' paw cleaners at most. Use one first.'); return; }
@@ -2740,13 +2808,27 @@ function renderCloset(note) {
       // Thomas: it waits in the bag (mid-walk too) and its 30 sec start at the first mud or water.
       store.set('paws', (+store.get('paws', 0) || 0) + 1); renderCloset('Bought! It kicks in at the first mud or water: no slipping for ' + PAWSECS + ' sec.');
     });
-    const info = document.createElement('p'); info.className = 'small'; info.style.margin = '0'; info.style.alignSelf = 'center'; info.style.gridColumn = '2 / -1'; info.style.textAlign = 'left';
-    info.textContent = 'Kicks in at the first mud or water Tugg meets, then mud and sprinklers don\'t slow him for 30 sec. Stackable: carry up to ' + PAWMAX + ', one is used each time.';
-    box.append(b, info); }
-  $('shopNote').textContent = note || (canBuy() ? 'Gold = wearing · blue = yours · green = you can buy it · white = not yet. Tap to buy or wear.' : 'Gold = wearing · blue = yours · white = not yet. Keep walking to earn treats.');
+    // Thomas (v2.2.4): the paw washer, 2000 treats, good for 10 round trips, sparkles like the raincoat
+    const w = document.createElement('button'), wOn = WASH > 0, wCan = !wOn && bank >= WASHCOST; w.className = (wOn ? 'on' : wCan ? 'buy' : 'locked') + ' rain'; addStars(w);
+    { const t2 = document.createElement('span'), c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; t2.append(c); drawWasher(c);
+      const n2 = document.createElement('span'); n2.className = 'nm'; n2.textContent = 'Paw washer';
+      const p2 = document.createElement('em'); p2.className = 'perk'; p2.textContent = '🫧 Mud & water never slow Tugg';
+      const s2 = document.createElement('small'); s2.textContent = wOn ? '✓ ' + WASH + ' round trip' + (WASH > 1 ? 's' : '') + ' left' : wCan ? 'Buy · 🦴 ' + WASHCOST : '🦴 ' + WASHCOST;
+      w.append(t2, n2, p2, s2); }
+    w.addEventListener('click', () => {
+      const bk = +store.get('bank', 0) || 0;
+      if (WASH > 0) { renderCloset('The paw washer is still good for ' + WASH + ' round trip' + (WASH > 1 ? 's' : '') + '.'); return; }
+      if (bk < WASHCOST) { renderCloset('You need ' + (WASHCOST - bk) + ' more treats for the paw washer.'); return; }
+      store.set('bank', bk - WASHCOST); WASH = WASHTRIPS; store.set('washer', WASH); sfx('life'); bark(1);
+      renderCloset('Bought! Clean paws for the next ' + WASHTRIPS + ' round trips: mud and water never slow Tugg.');
+    });
+    const info = document.createElement('p'); info.className = 'small'; info.style.margin = '0'; info.style.alignSelf = 'center'; info.style.textAlign = 'left';
+    info.textContent = 'Paw cleaner: kicks in at the first mud or water, then nothing slows Tugg for ' + PAWSECS + ' sec. Carry up to ' + PAWMAX + '. Paw washer: a tube with bristles inside, one paw at a time. Clean paws the whole walk, for ' + WASHTRIPS + ' round trips (out to Pacific Spirit and back home).';
+    box.append(b, w, info); }
+  $('shopNote').textContent = note || (canBuy() ? 'Green = you can buy it now. Tap to buy or wear. Tugg wears one collar and one hat, and gets both powers.' : 'Gold = wearing · blue = yours · white = not yet. One collar + one hat, both powers count.');
   shopAlert(null); renderBadges();
 }
-$('toCloset').addEventListener('click', () => { unlock(); renderCloset(); show('closetOv'); });
+$('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; renderCloset(); show('closetOv'); });
 $('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 $('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
@@ -2757,9 +2839,10 @@ $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || 
 $('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
 $('mBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
-shopAlert(null);
+closetButtons(); shopAlert(null);
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
-$('cBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
+let closetFrom = '';
+$('cBack').addEventListener('click', () => { const f = closetFrom; closetFrom = ''; if (f === 'over') { renderPromo(); show('over'); } else show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'); });
 $('toHow').addEventListener('click', () => show('howOv'));
 $('toBoard').addEventListener('click', () => show('boardOv'));
 $('bdBack').addEventListener('click', () => show('menu'));
@@ -2795,6 +2878,7 @@ function tutUpdate(g, dt) {
     tu.step++; tu.t = 0; tu.a = 0; tu.phase = 'demo';
     if (tu.step >= TUT.length) {
       g.tut = null; $('bJump').classList.remove('off'); store.set('tut', '1'); g.spawnT = 1.5; g.wallT = .6;
+      { const pk = wornPerks(); pop(W / 2, H * .2, pk.length ? 'Tugg\'s gear: ' + pk.join(' · ').replace('\n', ' · ') : '🦴 Tip: Closet gear gives Tugg powers', '#ffd23f', 20); }
       if (usePaws(g)) bark(2); else {
       banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap almost anywhere to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
       }
@@ -2826,6 +2910,8 @@ function startGame(practice) {
   const n = nick.value.trim().slice(0, 16); store.set('name', n);
   G = newGame(false); show(null); $('bJump').style.transform = '';
   { G.tut = { step: 0, phase: 'demo', t: 0, a: 0, did: null }; G.speed = 230; }
+  if (coat()) G.lives = 4; // the top prize also comes with an extra heart
+  closetLabels();
   bark(2);
 }
 function togglePause() {
@@ -2838,11 +2924,32 @@ function togglePause() {
   show(G.paused ? 'pauseOv' : null);
 }
 let g0treats = 0;
+// Thomas (v2.2.4): the end of a walk sells the Closet: what Tugg is saving for, how close he is, one tap to buy it
+let promoGoal = null;
+function renderPromo() {
+  const gl = promoGoal = nextGoal(), b = $('oPromo'), bank = +store.get('bank', 0) || 0;
+  b.hidden = !gl; if (!gl) return;
+  const can = bank >= gl.it.cost; b.className = 'promo' + (can ? ' buy ready' : '');
+  previewTug($('oPv'), gl.slot, gl.it.id);
+  const nm = gl.it.id === 'raincoat' ? gl.it.name : gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
+  $('oPt').textContent = (can ? 'Tugg can buy the ' : 'Saving up: ') + nm;
+  $('oPp').textContent = PERK[gl.it.id] ? 'Power: ' + PERK[gl.it.id].replace('\n', ' · ') : '';
+  $('oPb').style.width = Math.round(100 * Math.min(1, bank / gl.it.cost)) + '%';
+  $('oPs').textContent = can ? 'Tap to buy and wear · 🦴 ' + gl.it.cost + ' of your ' + bank.toLocaleString() : '🦴 ' + bank.toLocaleString() + ' of ' + gl.it.cost + ' treats · tap to see the Closet';
+}
+$('oPromo').addEventListener('click', () => {
+  const gl = promoGoal; if (!gl) return;
+  if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tugg is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); return; }
+  closetFrom = 'over'; closetTab = gl.slot; renderCloset(); show('closetOv');
+});
 function showOver(sc, best) {
   if (!G || !G.over) return;
   $('finalScore').textContent = sc.toLocaleString();
   $('overNote').textContent = (sc > best ? 'New personal best!' : 'Your best: ' + best.toLocaleString()) + (g0treats ? ' · 🦴 +' + g0treats + ' treats for the closet' : '') + (G.lap ? ' · 🏠 Made it home ' + (G.lap > 1 ? G.lap + ' times' : 'once') : '');
-  G = Object.assign(newGame(true), {}); show('over');
+  const first = !store.get('closetSeen', '') && canBuy();
+  G = Object.assign(newGame(true), {}); renderPromo(); show('over');
+  // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
+  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tugg earned treats on that walk! Green = he can buy it now. Every item gives him a power.'); show('closetOv'); }
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
