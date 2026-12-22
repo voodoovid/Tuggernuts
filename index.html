@@ -203,7 +203,7 @@ claude-share{display:inline-block;margin-top:10px}
 .bg b{font-size:14px;line-height:1.1}.bg small{font-size:11.5px;line-height:1.15;color:#444}
 .mBar{grid-column:1 / -1;height:10px;border:2px solid var(--ink);border-radius:6px;background:#eee;overflow:hidden}.mBar i{display:block;height:100%;background:#3fae45}
 .pmain{margin-top:10px}.pmain button{padding:8px 6px;font-size:16px}
-.psmall{justify-content:center;gap:6px;margin-top:10px}.psmall button{flex:0 1 auto;font-size:12px;padding:4px 9px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
+.psmall{justify-content:center;align-items:center;gap:6px;margin-top:10px}#betaRow[hidden]{display:none}#betaRow button{background:#d9c8ff}#betaRow button:disabled{opacity:.45}#betaRow .small{margin:0}.psmall button{flex:0 1 auto;font-size:12px;padding:4px 9px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
 #pauseOv #resume{margin-top:12px}
 .mTabs{margin:4px 0 8px}.mTabs button{padding:5px 8px;font-size:15px;min-height:0}.mTabs button.on{background:#b8f0ff}
 .mDay{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 10px;margin:5px 0;text-align:left;font-size:14px}.mDay b{margin-right:8px}.mDay .ok{color:#1f8a3a;font-weight:800}.mDay .no{color:#8a7f86}
@@ -407,7 +407,8 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag">Tugg is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
     <div class="row pmain"><button id="pCloset">🦴 Closet</button><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past missions</button></div>
-    <div class="row psmall"><button id="pMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
+    <div class="row psmall"><button id="pMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="pBeta"></button><button id="quit">Quit to menu</button></div>
+    <div class="row psmall" id="betaRow" hidden><span class="small">Play a mini game now:</span><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tugg-of-War</button></div>
     <button id="resume" class="big">Keep walking</button>
     <p class="small">Version <span class="ver"></span></p>
   </div>
@@ -1866,7 +1867,7 @@ function drawGhost(g) {
 function newGame(demo) {
   return {
     demo, over: false, paused: false, t: 0, dist: 0, speed: demo ? 300 : 265, cur: 0, score: 0, lives: 3, treats: 0, ph: 0,
-    lap: 0, who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(14, 20), lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
+    lap: 0, who: 'tug', switchT: 25, switchMax: 25, sw: 0, ev: null, evT: R(9, 13), sinceP: 1, lastEv: '', nightA: 0, wet: false, combo: 0, ride: 0, rideCool: 0, chase: 0, chaseT: R(14, 22), zoom: 0, ballT: R(20, 30), cars: [], carT: 2, spawnT: demo ? 1 : 2.2, wallT: 1.5, itemT: 1, plantT: R(16, 26), spawnCool: 0,
     b: { y: GY, vy: 0, ground: true, slip: 0, hurt: 0, duckT: 0 }, d: { y: GY, vy: 0, ground: true, jumps: 0 },
     gap: 150, lunge: 0, sniff: 0, obs: [], walls: [], items: [], pops: [], parts: [],
     smoke: 0, wacky: 0, fx: [], banner: null, shake: 0, inv: 0, overT: 0, lastWall: 0, nextLife: wears('green') && !demo ? 20 : 25, got: {}, mud: 0, splats: [], pt: 0, rec: []
@@ -2187,13 +2188,13 @@ function doSwitch(g) {
   else banner('Switch! You\'re Brian', 'Jump puddles and cats · duck branches and pigeons', '#7dff8a', 2.2);
   sfx('switch'); bark(1);
 }
-function startEvent(g) {
+function startEvent(g, force) { // force (beta switch in Pause): start this mini game now, whatever the turn order says
   const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tugg board
   const mg = e => MINI.includes(e);
   const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park', 'howl', 'tow'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && mg(e)) && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && mg(e)) && !(g.wx && (mg(e) || e === 'night')));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
   // v2.2.8: when a mini game is due but a passing effect (weather, zoomies, bacon joy) blocks all three, wait for it to pass (up to about 18 sec) instead of giving the turn away
-  if ((g.sinceP || 0) >= 1 && !opts.some(mg) && (g.miniWait = (g.miniWait || 0) + 1) <= 12) { g.evT = 1.5; return; }
+  if (!force && (g.sinceP || 0) >= 1 && !opts.some(mg) && (g.miniWait = (g.miniWait || 0) + 1) <= 12) { g.evT = 1.5; return; }
   g.miniWait = 0;
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
   // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first unless the dog park is due
@@ -2202,7 +2203,7 @@ function startEvent(g) {
   // v2.2.8: three mini games now (dog park, Howl-Along, Tugg-of-War). Every 2nd event is one of them, taking turns:
   // one this device has never shown comes first, then whichever has waited longest
   const mn = opts.filter(mg), rest = opts.filter(e => !mg(e)), seen = 'park,' + store.get('minis', ''), at = g.miniAt || (g.miniAt = {});
-  const k = mn.length && g.sinceP >= 2 ? mn.map(e => [e, (seen.includes(e) ? 1e6 : 0) + (at[e] || 0) + Math.random()]).sort((a, b) => a[1] - b[1])[0][0] : owe.length ? owe[0] : pick(rest.length ? rest : opts);
+  const k = force ? force : mn.length && g.sinceP >= 2 ? mn.map(e => [e, (seen.includes(e) ? 1e6 : 0) + (at[e] || 0) + Math.random()]).sort((a, b) => a[1] - b[1])[0][0] : owe.length ? owe[0] : pick(rest.length ? rest : opts);
   g.lapEv.seen.push(k); g.lastEv = k; if (mg(k)) { g.sinceP = 0; at[k] = g.evN; if (!seen.includes(k)) store.set('minis', store.get('minis', '') + k + ','); }
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tugg gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
@@ -3265,7 +3266,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.1';
+const VERSION = '2.3.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3536,6 +3537,7 @@ function togglePause() {
   $('pCloset').classList.toggle('hint', G.paused && closetHint(G));
   if (G.paused) { const c = G.got || {}, st = $('pauseStats'); st.textContent = '';
     for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['🏠 Laps ' + (G.lap || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); }
+    betaLabel();
     $('pMiss').textContent = '📋 Daily missions ' + missions().list.filter(x => x.done).length + '/3'; }
   show(G.paused ? 'pauseOv' : null);
 }
@@ -3571,6 +3573,18 @@ $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
 $('toMenu').addEventListener('click', () => show('menu'));
 $('resume').addEventListener('click', togglePause);
+// Thomas (v2.3.2): a beta switch in Pause. When it is on, any mini game can be started right from the Pause menu
+let betaOn = store.get('beta', '0') === '1';
+const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
+function betaLabel() { $('pBeta').textContent = '🧪 Beta: ' + (betaOn ? 'on' : 'off'); $('pBeta').setAttribute('aria-pressed', betaOn); $('betaRow').hidden = !betaOn; const ok = betaOK(G); $('betaRow').querySelectorAll('button').forEach(b => b.disabled = !ok); }
+betaLabel();
+$('pBeta').addEventListener('click', () => { betaOn = !betaOn; store.set('beta', betaOn ? '1' : '0'); betaLabel(); fitAll(); });
+$('betaRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const g = G; if (!betaOK(g) || !g.paused) return;
+  // clear the way: whatever is running winds down, then the game starts with its usual lead-in and the walk carries on after it
+  windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false;
+  startEvent(g, b.dataset.k); togglePause();
+}));
 $('quit').addEventListener('click', () => { if (G && !G.demo && !G.over) { G.paused = true; SAVED = G; } startDemo(); menuState(); });
 $('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); lockLandscape(); G = SAVED; SAVED = null; menuState(); G.paused = false; togglePause(); });
 // leaving mid-walk (closing the tab, switching apps) keeps the treats collected so far
