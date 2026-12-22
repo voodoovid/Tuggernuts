@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tuggernuts</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=5">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=5">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <meta name="apple-mobile-web-app-title" content="Tuggernuts">
 <meta name="theme-color" content="#ff7a3d">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tugg through a sunny suburb. One button: tap to jump and double-jump Tugg over cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
+<meta name="claude:search" content="Tuggernuts is a cartoon endless runner where you walk Brian and his huge black dog Tug through a sunny suburb. One button: tap to jump and double-jump Tug over cats, mud and other dogs, leap onto walls for treats and combos, and stumble on a plant that makes things go wacky. Three lives, barks and music, and a shared high-score leaderboard. Plays on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -174,7 +174,7 @@ claude-share{display:inline-block;margin-top:10px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
 .stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
 .stats .tot{background:#ffd23f}
-/* title screen (Thomas): logo floats centred over the walk; a small card sits clear of Brian and Tugg.
+/* title screen (Thomas): logo floats centred over the walk; a small card sits clear of Brian and Tug.
    Positions are set by menuZone()/menuPlace() so everything stays inset and balanced on every screen. */
 .menuOv{display:block;background:none;padding:0;pointer-events:none}
 .titleFloat{position:absolute;left:0;right:0;top:20px;text-align:center;pointer-events:none;padding:8px 16px 0}
@@ -306,7 +306,7 @@ claude-share{display:inline-block;margin-top:10px}
 #pzPop{position:absolute;inset:0;background:#fff3c4;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.8);z-index:6}
 #pzPop[hidden]{display:none}#pzPopC{height:44%;width:auto}#pzPopT{font-family:"Luckiest Guy","Arial Black",sans-serif;font-weight:400;font-size:calc(var(--u)*6)}#pzPopS{font-size:calc(var(--u)*2.6);font-weight:800;color:#1d5fa8}
 @media (max-aspect-ratio:3/2){.pchips{flex-wrap:wrap;justify-content:flex-end}}
-/* Thomas (v2.4.1): How to play is the one button itself: a Tugg you can make jump, one giant button, pictures with one word each */
+/* Thomas (v2.4.1): How to play is the one button itself: a Tug you can make jump, one giant button, pictures with one word each */
 #howOv{--vh:calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))/100);--u:min(1vw,var(--vh)*1.9);padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
 #howOv .c3{width:min(1120px,100%);overflow:hidden;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.3) calc(var(--u)*1.8) calc(var(--u)*1.7);touch-action:none;cursor:pointer}
 #howOv .c3>*{zoom:1 !important}
@@ -340,7 +340,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="lkHey">Hey Brian,</div>
     <h1>No Peeking Until <span>Christmas</span></h1>
     <div class="lkEmb">(We’re under Embargo)</div>
-    <div class="lkBub">Tugg says “See you then!”</div>
+    <div class="lkBub">Tug says “See you then!”</div>
     <div class="lkCount" id="lockCount"></div>
   </div>
 </div>
@@ -348,13 +348,13 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="rotIn">
     <canvas id="rotTug" width="600" height="480" aria-hidden="true"></canvas>
     <div class="rotPhone" aria-hidden="true"><i></i></div>
-    <h1 id="rotH">Tugg says turn your phone sideways</h1>
-    <p id="rotP">Tuggernuts plays in landscape. Tugg is waiting.</p>
+    <h1 id="rotH">Tug says turn your phone sideways</h1>
+    <p id="rotP">Tuggernuts plays in landscape. Tug is waiting.</p>
   </div>
 </div>
 <div id="corner">
   <button id="bPause" aria-label="Pause" title="Pause (P)"><span class="ic pz" aria-hidden="true"><i></i><i></i></span>Pause</button>
-  <button id="bCloset" aria-label="Tugg's closet"><span class="ic">🦴</span><span class="cl">Closet<small id="bGoal"></small></span></button>
+  <button id="bCloset" aria-label="Tug's closet"><span class="ic">🦴</span><span class="cl">Closet<small id="bGoal"></small></span></button>
 </div>
 
 <div id="tbtns">
@@ -365,7 +365,7 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="titleFloat">
     <h1 id="title">Tuggernuts</h1>
     <div id="xmasEd" class="ribWrap" hidden><span class="rib" id="ribTxt"></span></div>
-    <p class="tag">Brian takes Tugg for a walk. Tugg has other plans.</p>
+    <p class="tag">Brian takes Tug for a walk. Tug has other plans.</p>
   </div>
   <div class="card mini">
     <div class="nameRow"><label for="nick">Your name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian"></div>
@@ -410,7 +410,7 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 <div id="badgeOv" class="ov" hidden>
   <div class="card">
-    <h1>Tugg's badges</h1>
+    <h1>Tug's badges</h1>
     <p class="tag" id="bgTag">Earned on walks. They stay with you for good.</p>
     <div id="bgList" class="bgList"></div>
     <button id="bgBack" class="big">Back to the Closet</button>
@@ -420,7 +420,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="howOv" class="ov" hidden>
   <div class="card c3">
     <div class="hTop"><h1><small>How to play</small> One Button</h1><button id="hBack">Back</button></div>
-    <div class="hMid"><canvas id="hScene" role="img" aria-label="Tugg out for a walk. Tap to make him jump."></canvas><button id="hTap" aria-label="Tap to jump" data-l="Tap"></button></div>
+    <div class="hMid"><canvas id="hScene" role="img" aria-label="Tug out for a walk. Tap to make him jump."></canvas><button id="hTap" aria-label="Tap to jump" data-l="Tap"></button></div>
     <div class="hTiles">
       <div><canvas data-p="cat" width="240" height="150"></canvas><span>Cat?</span><b>Tap</b></div>
       <div><canvas data-p="wall" width="240" height="150"></canvas><span>Wall?</span><b>Tap</b></div>
@@ -436,7 +436,7 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card">
     <h1>Settings</h1>
     <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta"></button></div>
-    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tugg-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button></div>
+    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tug-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button></div>
     <p id="betaNote" class="small" style="margin:4px 0 0;text-align:center"></p>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
@@ -481,7 +481,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="pzTop"><h1>Paused</h1><span class="pzVer">v<span class="ver"></span></span><div id="pauseStats" class="pchips"></div></div>
     <div class="pzMid">
       <div class="pzLeft">
-        <div id="pShelf" class="shelf" role="button" aria-label="Tugg's closet"><i class="dr l"></i><div class="shIn"><div class="shRow" id="shA"></div><div class="shRow" id="shB"></div><div class="shRow" id="shC"></div></div><i class="dr r"></i></div>
+        <div id="pShelf" class="shelf" role="button" aria-label="Tug's closet"><i class="dr l"></i><div class="shIn"><div class="shRow" id="shA"></div><div class="shRow" id="shB"></div><div class="shRow" id="shC"></div></div><i class="dr r"></i></div>
         <button id="pCloset">🦴 Closet</button>
       </div>
       <div class="pzSide">
@@ -548,7 +548,7 @@ const HDAY = (() => {
   const n = new Date(); return n.getMonth() === 11 ? (n.getDate() === 25 ? 'xmas' : n.getDate() === 26 ? 'box' : null) : null;
 })();
 const XMAS = !!HDAY;
-/* ---------- Tugg's closet: collars and hats bought with banked treats ---------- */
+/* ---------- Tug's closet: collars and hats bought with banked treats ---------- */
 const COLLARS = [
   { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 50, c: '#3a7bff' },
   { id: 'green', name: 'Green', cost: 120, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 300, c: '#2a2a33' },
@@ -571,7 +571,7 @@ function tugCoat(up) {
 }
 // Thomas (v2.3.4): the top items are not bought with treats. Raincoat = golden bones, crown = steaks, rainbow collar = bacon (Thomas: steaks, not catches).
 // Thomas: about 2-3 round trips for the rainbow collar, 3-4 for the crown, 4-5 for the raincoat. A lap yields roughly 13 bacon, 16 steaks, 5 golden bones (bot, v2.3.4)
-// The wallet counts what Tugg has collected over all walks and not yet spent (cost stays as the item's rank in the shop)
+// The wallet counts what Tug has collected over all walks and not yet spent (cost stays as the item's rank in the shop)
 const CUR = { treat: { ic: '🦴', one: 'Treat', many: 'Treats', k: 'bone' }, bacon: { ic: '🥓', one: 'Bacon', many: 'Bacon', k: 'bacon' }, steak: { ic: '🥩', one: 'Steak', many: 'Steaks', k: 'steak' }, gold: { ic: '🌟', one: 'Golden bone', many: 'Golden bones', k: 'gold' } };
 let WAL = null;
 function wallet() {
@@ -656,7 +656,7 @@ function xStreet(d) { const k = Math.max(0, Math.round((d + W / 2 - XS0) / XS));
 // true when a stretch of the walk (world x) would sit in a crossing
 function xsBlocked(a, b) { for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - XW / 2 - 30 < b; k++) if (xsName(k) && k * XS + XS0 + XW / 2 + 30 > a) return true; return false; }
 // the woods of this lap, as [start, end] in world x: from a little past Blanca to a little before Blanca again
-// Thomas: walls must never hide a sign. True when a stretch (world x) would cover a street sign, the park sign or the real-Tugg board
+// Thomas: walls must never hide a sign. True when a stretch (world x) would cover a street sign, the park sign or the real-Tug board
 function signBlocked(a, b) {
   for (let k = Math.max(0, Math.floor((a - XS0) / XS)); k * XS + XS0 - 260 < b; k++) if (xsName(k) && k * XS + XS0 + XW / 2 + 30 > a) return true;
   for (const X of [a, b]) { const w = woodsSpan(X), m = (w[0] + w[1]) / 2; for (const [l, r] of [[w[0] - 250, w[0] + 30], [m - 130, m + 130]]) if (b > l && a < r) return true; }
@@ -717,19 +717,19 @@ function fir(x, base, h, w, col, trunk) {
   for (let t = 0; t < 3; t++) { const y0 = base - h * (.16 + t * .25), y1 = base - h * (.58 + t * .21), hw = w * (.5 - t * .12); P(col, () => { ctx.moveTo(x - hw, y0); ctx.lineTo(x, y1); ctx.lineTo(x + hw, y0); ctx.closePath(); }); }
 }
 
-// Thomas: a photo of the real Tugg, framed on a trail board at the turnaround in the middle of the woods
-const TUGG_PIC = new Image(); TUGG_PIC.src = 'tugg-photo.jpg';
+// Thomas: a photo of the real Tug, framed on a trail board at the turnaround in the middle of the woods
+const TUG_PIC = new Image(); TUG_PIC.src = 'tugg-photo.jpg';
 const photoX = X => { const w = woodsSpan(X); return (w[0] + w[1]) / 2; };
-function drawTuggPhoto(sx) {
+function drawTugPhoto(sx) {
   const sy = GY - 36, pw = 150, ph = 112, top = sy - 214;
   for (const px of [sx - 62, sx + 62]) P('#8a5a30', () => RR(px - 5, top + 20, 10, sy - top - 20, 2));
   P('#a86f3a', () => RR(sx - pw / 2 - 12, top, pw + 24, ph + 58, 7));
   ctx.save(); ctx.translate(sx, 0); if (MIR) ctx.scale(-1, 1);
   P('#f6e7b8', () => RR(-pw / 2 - 4, top + 8, pw + 8, ph + 8, 3));
-  if (TUGG_PIC.complete && TUGG_PIC.naturalWidth) ctx.drawImage(TUGG_PIC, -pw / 2, top + 12, pw, ph);
+  if (TUG_PIC.complete && TUG_PIC.naturalWidth) ctx.drawImage(TUG_PIC, -pw / 2, top + 12, pw, ph);
   else { ctx.fillStyle = '#333'; ctx.fillRect(-pw / 2, top + 12, pw, ph); }
   ctx.strokeRect(-pw / 2, top + 12, pw, ph);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f6e7b8'; ctx.font = '17px ' + FONT; ctx.fillText('🐾 The real Tugg 🐾', 0, top + ph + 38, pw + 10);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f6e7b8'; ctx.font = '17px ' + FONT; ctx.fillText('🐾 The real Tug 🐾', 0, top + ph + 38, pw + 10);
   ctx.restore();
 }
 
@@ -785,7 +785,7 @@ function drawBrian(cx, y, o) {
   const lean = o.lean || 0, kx = o.duck ? 1.12 : 1, ky = o.duck ? .55 : 1;
   ctx.rotate(lean); const spin = o.spin || 0; if (spin) { ctx.translate(0, -72); ctx.rotate(spin); ctx.translate(0, 72); } ctx.scale(kx, ky);
   ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  // rk (0..1) eases Brian into the "along for the ride" pose: flat out behind Tugg, both arms stretched
+  // rk (0..1) eases Brian into the "along for the ride" pose: flat out behind Tug, both arms stretched
   // to the leash, legs trailing and kicking gently, mouth wide open
   const rk = o.rk || 0, mix = (a, b2) => a + (b2 - a) * rk, kick = Math.sin(o.t * 11) * (.28 + .3 * Math.abs(Math.sin(spin / 2)));
   const sw = o.air && !rk ? .55 : Math.sin(o.ph) * .6, AL = 1 + .45 * rk;
@@ -802,7 +802,7 @@ function drawBrian(cx, y, o) {
   ctx.beginPath(); ctx.moveTo(-6, -86); ctx.lineTo(0, -78); ctx.lineTo(6, -86); ctx.stroke();
   P(PANTS, () => RR(-17, -48, 34, 9, 3));
   leg(4, mix(o.air ? .7 : sw, .16 - kick));
-  // head tips back so he looks ahead at Tugg instead of at the sidewalk
+  // head tips back so he looks ahead at Tug instead of at the sidewalk
   ctx.save(); ctx.translate(2, -94); ctx.rotate(-.95 * rk); ctx.translate(-2 - 5 * rk, 94 + 3 * rk); brianHead(rk > .4 ? { ...o, scream: true } : o); ctx.restore();
   const ar = mix(-.9, -2.62);
   arm(5, ar);
@@ -813,7 +813,7 @@ function drawBrian(cx, y, o) {
   return [cx + hx * Math.cos(lean) - hy * Math.sin(lean), y + hx * Math.sin(lean) + hy * Math.cos(lean)];
 }
 
-// Thomas: Tugg's navy padded harness, like the real one (saddle on the back, girth and chest straps, black buckles)
+// Thomas: Tug's navy padded harness, like the real one (saddle on the back, girth and chest straps, black buckles)
 const HAR = '#2c4580', HARD = '#1b2b55';
 function tugHarness(up) {
   ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL;
@@ -949,7 +949,7 @@ const SIZES = { can: { w: 30, h: 24 }, mud: { w: 92, h: 12 }, bag: { w: 34, h: 3
 // a speech bubble from a woods critter; (x, y) is the tip of its tail
 function drawSay(x, y, text, k) {
   ctx.save(); ctx.font = '19px ' + FONT; const tw = ctx.measureText(text).width + 26, bh = 36;
-  const cx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, x + tw / 2 - 4)), top = y - 22 - bh; // hangs out ahead, clear of Tugg
+  const cx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, x + tw / 2 - 4)), top = y - 22 - bh; // hangs out ahead, clear of Tug
   ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
   ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
   P('#fff', () => { RR(cx - tw / 2, top, tw, bh, 14); ctx.moveTo(x + 10, top + bh - 1); ctx.lineTo(x, y); ctx.lineTo(x + 26, top + bh - 1); });
@@ -994,7 +994,7 @@ function drawObs(o, t) {
     for (let i = 1; i <= 14; i++) { const k = i / 14, ang = -Math.PI / 2 + sw * 1.1; const px = 13 + Math.cos(ang) * 90 * k + sw * 40 * k * k, py = -16 - Math.sin(-ang) * 110 * k + 120 * k * k; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, 7); ctx.fill(); }
     ctx.restore();
     P('#5aa05a', () => RR(3, -10, 20, 10, 3)); P('#9aa4ad', () => E(13, -12, 7, 5));
-  } else if (o.k === 'can') { // a tin can the giant raccoon rolls at Tugg
+  } else if (o.k === 'can') { // a tin can the giant raccoon rolls at Tug
     ctx.save(); ctx.translate(15, -12); ctx.rotate(-t * 9 + o.x * .02);
     P('#c3cad3', () => RR(-14, -10, 28, 20, 5)); P('#e0464a', () => RR(-14, -4, 28, 8, 2));
     ctx.beginPath(); ctx.moveTo(-9, -10); ctx.lineTo(-9, 10); ctx.moveTo(9, -10); ctx.lineTo(9, 10); ctx.stroke(); ctx.restore();
@@ -1168,7 +1168,7 @@ function drawCarrier(x, y, t) {
   P(SKIN, () => { ctx.moveTo(-6, -112); ctx.quadraticCurveTo(30, -116, 29, -102); ctx.quadraticCurveTo(26, -90, 4, -92); ctx.quadraticCurveTo(-10, -96, -6, -112); });
   P('#5a1f1f', () => E(19, -97, 4.5, 4));
   ctx.beginPath(); ctx.moveTo(8, -103); ctx.quadraticCurveTo(13, -100, 15, -99); ctx.stroke();
-  // bulb nose and big joined eyes glancing back at Tugg
+  // bulb nose and big joined eyes glancing back at Tug
   P(SKIN, () => RR(16, -124, 16, 10, 5));
   P('#fff', () => E(9, -127, 9, 9)); P('#fff', () => E(24, -127, 9, 9));
   ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(5.5, -126, 2, 0, 7); ctx.arc(20.5, -126, 2, 0, 7); ctx.fill();
@@ -1369,7 +1369,7 @@ function* lilies(L, r, x, y, k) { // a cluster of pads with a few pink and white
   yield;
 }
 const pick2 = (r, a) => a[r() * a.length | 0];
-function* path(L, r, walk, edge, street, dash, still) { // the sidewalk Tugg and Brian use, kept pale so they stand out, and the street below it
+function* path(L, r, walk, edge, street, dash, still) { // the sidewalk Tug and Brian use, kept pale so they stand out, and the street below it
   ground(L, GY - 34, GY + 14, walk[0]); ground(L, GY + 14, 514, street[0]);
   yield* fillBand(L, r, GY + 20, 510, 900, 30, 7, street, x => .1 * Math.sin(x * TAU * 6 / L.w), still);
   yield* fillBand(L, r, GY - 30, GY + 11, 800, 24, 6, walk, x => .12 * Math.sin(x * TAU * 5 / L.w), still);
@@ -1540,7 +1540,7 @@ function drawWorld(g) {
       ctx.translate(sx, sy - 82); if (MIR) ctx.scale(-1, 1);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#4a2c12'; ctx.fillStyle = '#fff4cf';
       ctx.font = '25px ' + FONT; ctx.strokeText('Pacific Spirit', 0, -9, 176); ctx.fillText('Pacific Spirit', 0, -9, 176); ctx.font = '18px ' + FONT; ctx.strokeText('🌲 Park 🌲', 0, 14, 176); ctx.fillText('🌲 Park 🌲', 0, 14, 176); ctx.restore(); }
-    const tp = photoX(d + W / 2) - d; if (tp > -120 && tp < W + 120) drawTuggPhoto(tp);
+    const tp = photoX(d + W / 2) - d; if (tp > -120 && tp < W + 120) drawTugPhoto(tp);
   }
   ctx.fillStyle = '#b9b2a6'; ctx.fillRect(-60, GY + 14, W + 120, 8);
   ctx.fillStyle = '#6f727d'; ctx.fillRect(-60, GY + 22, W + 120, H - GY + 60);
@@ -1699,7 +1699,7 @@ function heart(x, y, s, fill) {
   P(fill, () => { ctx.moveTo(0, 6); ctx.bezierCurveTo(-14, -4, -8, -16, 0, -8); ctx.bezierCurveTo(8, -16, 14, -4, 0, 6); });
   ctx.restore();
 }
-// the close-up shown while the walk is stopped at the park sign or the real-Tugg board
+// the close-up shown while the walk is stopped at the park sign or the real-Tug board
 function drawStop(g) {
   const st = g.stop, a = Math.min(1, st.t * 4), cx = W / 2;
   ctx.save(); ctx.globalAlpha = a;
@@ -1709,19 +1709,19 @@ function drawStop(g) {
     const ph = 168, pw = 224, top = 16;
     P('#a86f3a', () => RR(cx - pw / 2 - 16, top, pw + 32, ph + 64, 10));
     P('#f6e7b8', () => RR(cx - pw / 2 - 5, top + 11, pw + 10, ph + 10, 4));
-    if (TUGG_PIC.complete && TUGG_PIC.naturalWidth) ctx.drawImage(TUGG_PIC, cx - pw / 2, top + 16, pw, ph);
+    if (TUG_PIC.complete && TUG_PIC.naturalWidth) ctx.drawImage(TUG_PIC, cx - pw / 2, top + 16, pw, ph);
     ctx.strokeRect(cx - pw / 2, top + 16, pw, ph);
-    T('🐾 The real Tugg 🐾', cx, top + ph + 44, 24, '#fff4cf', 'center', pw);
+    T('🐾 The real Tug 🐾', cx, top + ph + 44, 24, '#fff4cf', 'center', pw);
   } else {
     const sw = 380, sh = 150, top = 40;
     P('#a86f3a', () => RR(cx - sw / 2, top, sw, sh, 12));
     ctx.save(); ctx.strokeStyle = '#f6e7b8'; ctx.lineWidth = 3; ctx.beginPath(); RR(cx - sw / 2 + 10, top + 10, sw - 20, sh - 20, 7); ctx.stroke(); ctx.restore();
     T('Pacific Spirit', cx, top + 56, 44, '#fff4cf', 'center', sw - 40);
     T('🌲 Park 🌲', cx, top + 104, 30, '#fff4cf', 'center', sw - 40);
-    // Thomas: Tugg gets excited waiting at the park sign (he bounces in place, see update); exclamation marks over him
+    // Thomas: Tug gets excited waiting at the park sign (he bounces in place, see update); exclamation marks over him
     if (Math.sin(st.t * 7) > .3) { const x = posT(g) + (swp(g) ? 110 : 160), y = g.d.y - (swp(g) ? 200 : 140); T('!', x, y, 36, '#ffd23f', 'center'); T('!', x + 22, y + 14, 28, '#ffd23f', 'center'); }
   }
-  if (st.t > .6) T(st.k === 'photo' ? 'Tugg wants to head home! Tap to turn around' : 'Tap to continue', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
+  if (st.t > .6) T(st.k === 'photo' ? 'Tug wants to head home! Tap to turn around' : 'Tap to continue', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
   ctx.restore();
 }
 function drawHUD(g) {
@@ -1780,11 +1780,11 @@ function drawHUD(g) {
 }
 
 /* ---------- game state ---------- */
-const FXN = { swap: 'Tugg walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', paint: 'Living painting', flip: 'Walking backwards' };
+const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', paint: 'Living painting', flip: 'Walking backwards' };
 let G = null;
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
 // Thomas: treats go into the closet the moment they're grabbed
-// Thomas: when Tugg is high, the Jump button now and then wanders off (tapping almost anywhere still jumps).
+// Thomas: when Tug is high, the Jump button now and then wanders off (tapping almost anywhere still jumps).
 // v1.8.7 (Thomas: "not nearly as often"): only in about 1 high spell out of 3, and then just one trip away and back.
 function jumpWander(g, rdt) {
   const el = document.getElementById('bJump'), on = g.wacky > 0 && !g.demo && !g.over && !g.paused;
@@ -1798,7 +1798,7 @@ function jumpWander(g, rdt) {
   g.jmOff = true; pl.t = R(2.5, 4); el.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.round(R(-25, 25))}deg)`;
 }
 function earn(g) { if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); shopAlert(g); } }
-// Thomas: Paw cleaner. No jump boost; each one bought waits in the bag and its 30 sec start at the first mud or water Tugg meets
+// Thomas: Paw cleaner. No jump boost; each one bought waits in the bag and its 30 sec start at the first mud or water Tug meets
 const WASHCOST = 2000, WASHTRIPS = 10; let WASH = Math.max(0, +store.get('washer', 0) || 0); // paw washer: round trips left
 const grips = g => g.paws > 0 || (WASH > 0 && !g.demo);
 const PAWCOST = 25, PAWSECS = 30, PAWMAX = 3; // Thomas: stackable, carry up to 3
@@ -1831,7 +1831,7 @@ const MISSIONS = [
   { id: 'fetch', n: [3, 6], r: [40, 70], t: n => 'Catch ' + n + ' fetch balls' },
   { id: 'dogpark', n: [1, 2], r: [50, 90], t: n => 'Run through the dog park' + (n > 1 ? ' ' + n + ' times' : '') },
   { id: 'howl', n: [1, 2], r: [50, 90], t: n => 'Howl along with a busker' + (n > 1 ? ' ' + n + ' times' : '') },
-  { id: 'tow', n: [1, 2], r: [50, 90], t: n => 'Win ' + (n > 1 ? n + ' Tugg-of-Wars' : 'a Tugg-of-War') },
+  { id: 'tow', n: [1, 2], r: [50, 90], t: n => 'Win ' + (n > 1 ? n + ' Tug-of-Wars' : 'a Tug-of-War') },
   { id: 'spirit', n: [1], r: [80], t: () => 'Reach Pacific Spirit Park' },
   { id: 'streak', n: [6, 12], r: [50, 100], t: n => 'Build a streak of ' + n + ' walls' },
   { id: 'gold', n: [1, 2], r: [40, 70], t: n => 'Find ' + (n > 1 ? n + ' golden bones' : 'a golden bone') },
@@ -1870,13 +1870,13 @@ function mprog(id, by, set) {
 /* ---------- achievements (Thomas, v2.0.5): lifetime badges, shown from the Closet ---------- */
 const BADGES = [
   { id: 'spirit', i: '🌲', nm: 'Trail regular', n: 10, t: 'Visit Pacific Spirit 10 times' },
-  { id: 'photo', i: '📸', nm: 'Hi, real Tugg', n: 1, t: 'Meet the real Tugg' },
+  { id: 'photo', i: '📸', nm: 'Hi, real Tug', n: 1, t: 'Meet the real Tug' },
   { id: 'walls', i: '🧱', nm: 'Wall walker', n: 500, t: 'Land on 500 walls' },
   { id: 'streak', i: '🔥', nm: 'On fire', n: 12, set: 1, t: 'Reach a ×3 streak' },
   { id: 'chase', i: '🐿️', nm: 'Squirrel hunter', n: 10, t: 'Chase 10 squirrels' },
   { id: 'dogpark', i: '🐕', nm: 'Dog park pro', n: 5, t: 'Run the dog park 5 times' },
   { id: 'howlp', i: '🎵', nm: 'Street singer', n: 1, t: 'Hit every beat of a Howl-Along' },
-  { id: 'tow', i: '🪵', nm: 'Tugg-of-War champ', n: 5, t: 'Win 5 Tugg-of-Wars' },
+  { id: 'tow', i: '🪵', nm: 'Tug-of-War champ', n: 5, t: 'Win 5 Tug-of-Wars' },
   { id: 'fetch', i: '⚾', nm: 'Good catch', n: 25, t: 'Catch 25 fetch balls' },
   { id: 'gold', i: '🌟', nm: 'Gold digger', n: 10, t: 'Find 10 golden bones' },
   { id: 'bacon', i: '🥓', nm: 'Bacon lover', n: 50, t: 'Eat 50 bacon' },
@@ -1928,7 +1928,7 @@ function shopAlert(g) {
   const can = canBuy();
   for (const id of ['bCloset', 'pCloset', 'toCloset']) { const e = document.getElementById(id); if (e) e.classList.toggle('ready', can); }
   closetLabels();
-  if (can && g && !g.demo && !g.shopTold) { g.shopTold = true; const gl = nextGoal(); pop(W / 2, H * .3, gl ? 'Tugg can buy the ' + itemName(gl.slot, gl.it) + '! Tap 🦴 Closet' : 'New in the Closet! Tap 🦴 Closet', '#ffd23f', 22); if (gl && PERK[gl.it.id]) pop(W / 2, H * .3 + 30, 'Power: ' + PERK[gl.it.id].replace('\n', ' · '), '#fff', 18); }
+  if (can && g && !g.demo && !g.shopTold) { g.shopTold = true; const gl = nextGoal(); pop(W / 2, H * .3, gl ? 'Tug can buy the ' + itemName(gl.slot, gl.it) + '! Tap 🦴 Closet' : 'New in the Closet! Tap 🦴 Closet', '#ffd23f', 22); if (gl && PERK[gl.it.id]) pop(W / 2, H * .3 + 30, 'Power: ' + PERK[gl.it.id].replace('\n', ' · '), '#fff', 18); }
 }
 function bankTreats(g) { g0treats = g.demo ? 0 : g.treats; if (g.demo) return; const add = g.treats - (g.bankedN || 0); if (add > 0) { g.bankedN = g.treats; store.set('bank', (+store.get('bank', 0) || 0) + add); } }
 let GHOST = null;
@@ -1954,7 +1954,7 @@ function drawGhost(g) {
   const tx = px + Math.max(-px + 10, Math.min(W - px - 200, diff * .45));
   g.ghx = g.ghx == null ? tx : g.ghx + (tx - g.ghx) * Math.min(1, 6 * (1 / 60));
   const x = g.ghx;
-  // Tugg is drawn into a small buffer and washed pale there, so the ghost looks the same in every browser
+  // Tug is drawn into a small buffer and washed pale there, so the ghost looks the same in every browser
   const k = S * DPR, gw = Math.ceil(240 * k), gh = Math.ceil(200 * k), main = ctx;
   if (!ghostCv) ghostCv = document.createElement('canvas');
   if (ghostCv.width !== gw || ghostCv.height !== gh) { ghostCv.width = gw; ghostCv.height = gh; }
@@ -1982,14 +1982,14 @@ const TREATVAL = { bone: 1, bacon: 2, steak: 3, gold: 10 };
 const swp = g => g.sw > .5;
 // where lap n ends (world x): Wallace St. on the way back from the park
 const homeX = n => XS0 + (n * XN + 2 * STREETS.length + 1) * XS;
-// Thomas (v2.1.8): the walk turns around at the real-Tugg board halfway through Pacific Spirit and heads home, to the left, back to the HOME arch.
-// After that photo stop the whole world is shown mirrored (Tugg runs left) until the lap ends at home; the Jump button swaps sides with it.
+// Thomas (v2.1.8): the walk turns around at the real-Tug board halfway through Pacific Spirit and heads home, to the left, back to the HOME arch.
+// After that photo stop the whole world is shown mirrored (Tug runs left) until the lap ends at home; the Jump button swaps sides with it.
 let HOMEM = false;
 const homeward = g => !g.demo && !g.stop && Math.abs((g.photoAt ?? -1e9) - photoX(XS0 + ((g.lap || 0) * XN + STREETS.length) * XS)) < 1;
 function applyJumpSide() { document.body.classList.toggle('leftJump', jumpLeft !== !!(G && !G.demo && !G.over && (G.dirK || 0) > .5)); }
 function turnTick(g, rdt) {
   const want = homeward(g) ? 1 : 0, k0 = g.dirK || 0;
-  if (want !== (g.dirW ?? want)) { g.dirIn = !!want; if (want) { banner('Heading home!', 'Tugg turned around · the HOME arch at Wallace St. is the finish', '#ffd23f', 2.4); bark(2); } }
+  if (want !== (g.dirW ?? want)) { g.dirIn = !!want; if (want) { banner('Heading home!', 'Tug turned around · the HOME arch at Wallace St. is the finish', '#ffd23f', 2.4); bark(2); } }
   g.dirW = want;
   g.dirK = Math.max(0, Math.min(1, k0 + (want ? 1 : -1) * rdt / .9));
   if ((k0 > .5) !== (g.dirK > .5)) applyJumpSide();
@@ -1997,11 +1997,11 @@ function turnTick(g, rdt) {
 // Thomas (revised): the night walk (flashlight) can't START during zoomies or plant mode,
 // but zoomies or the plant may start during a night walk. Role swap and night walk never overlap.
 const noNight = g => g.zoom > 0 || g.smoke > 0 || g.wacky > 0;
-// Thomas: the dog park, the Pacific Spirit stop and the real-Tugg stop never start while any effect is running
+// Thomas: the dog park, the Pacific Spirit stop and the real-Tug stop never start while any effect is running
 const anyFx = g => g.wacky > 0 || g.smoke > 0 || g.zoom > 0 || g.chase > 0 || !!g.ev || g.joy > 0 || !!g.wx || !!g.boss;
-/* ---------- boss (Thomas, v2.0.8): a giant raccoon blocks the trail after the real-Tugg board, at the Pacific Spirit turnaround.
+/* ---------- boss (Thomas, v2.0.8): a giant raccoon blocks the trail after the real-Tug board, at the Pacific Spirit turnaround.
    Only starts with no effect running (any still running is wound down, like the sign stops); the walk slows to a crawl, nothing else spawns,
-   and Tugg must jump the trash it throws until its bar is empty. */
+   and Tug must jump the trash it throws until its bar is empty. */
 // Thomas (v2.0.8): while high (plant smoke, wacky spell or a role swap) nothing else starts: no events, balls, chases, weather or raccoon
 const high = g => g.wacky > 0 || g.smoke > 0;
 function windDown(g) { if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && !g.park) endEvent(g); }
@@ -2016,7 +2016,7 @@ function bossTick(g, rdt) {
     banner('Giant raccoon!', 'It won\'t share the trail · jump the trash it throws', '#d6dbe0', 2.4); critter('growl'); bark(2);
     return;
   }
-  const bs = g.boss, home = Math.max(W - 300, Math.min(W - 84, posT(g) + 354)); bs.t += rdt; // on narrow screens (iPad, Duo) W - 300 put the raccoon right on top of Tugg bs.hop = Math.max(0, bs.hop - rdt);
+  const bs = g.boss, home = Math.max(W - 300, Math.min(W - 84, posT(g) + 354)); bs.t += rdt; // on narrow screens (iPad, Duo) W - 300 put the raccoon right on top of Tug bs.hop = Math.max(0, bs.hop - rdt);
   if (bs.phase === 'in') { bs.x += (home - bs.x) * Math.min(1, rdt * 2.4); if (bs.t > 1.8) { bs.phase = 'fight'; bs.t = 0; } }
   else if (bs.phase === 'fight') {
     bs.x += (home + Math.sin(bs.t * 1.3) * 14 - bs.x) * Math.min(1, rdt * 4);
@@ -2032,7 +2032,7 @@ function bossTick(g, rdt) {
 }
 function bossThrow(g, bs) {
   // Thomas (v2.2.0: "way too easy"): throws come at different heights. roll = along the ground, lob = thrown high and bouncing,
-  // mid = flies flat at body height (a grounded Tugg gets hit), volley = three in a row (double jump), tower = trash can with a can on top
+  // mid = flies flat at body height (a grounded Tug gets hit), volley = three in a row (double jump), tower = trash can with a can on top
   bs.n++; bs.hop = .3; const hard = bs.hp <= bs.max / 2, v = -R(250, 340) * (hard ? 1.08 : 1);
   const mk = (dx, k, o2) => { const o = { k, t: 'tug', x: bs.x - 70 + dx, vx: v * (k === 'trash' ? .85 : 1), y: GY, hit: false, passed: false, bs: 1, ...SIZES[k], ...(o2 || {}) }; g.obs.push(o); return o; };
   const opts = ['roll', 'lob', 'mid', 'volley', 'tower'].concat(hard ? ['lob', 'mid'] : []);
@@ -2077,7 +2077,7 @@ function drawBoss(g) {
    counts as an effect: never starts with another effect running, in the calm zone around the woods stops, or in the dark */
 const WX = {
   rain: { nm: 'Rain!', sub: 'Heavy wet paws · lower jumps, a bit slower', ic: '🌧', hud: 'lower jumps', c: '#8fd0ff', j: .9, gv: 1, sp: .92 },
-  snow: { nm: 'Snow!', sub: 'Floaty jumps · Tugg hangs in the air', ic: '❄️', hud: 'floaty jumps', c: '#e8f6ff', j: 1, gv: .74, sp: .95 },
+  snow: { nm: 'Snow!', sub: 'Floaty jumps · Tug hangs in the air', ic: '❄️', hud: 'floaty jumps', c: '#e8f6ff', j: 1, gv: .74, sp: .95 },
   wind: { nm: 'Tailwind!', sub: 'Faster walk · longer jumps', ic: '💨', hud: 'faster, longer jumps', c: '#c9f7d0', j: 1, gv: .9, sp: 1.14 } };
 // how much the weather changes a number right now (eases in and out with g.wxA)
 function wxMul(g, key) { const w = g.wx || g.wxLast; if (!w || !(g.wxA > 0)) return 1; const v = WX[w.k][key]; if (w.k === 'rain' && (coat() || ((key === 'j' || key === 'sp') && grips(g)))) return 1; return 1 + (v - 1) * g.wxA * (w.k === 'snow' && coat() ? .5 : 1); }
@@ -2088,7 +2088,7 @@ function weatherTick(g, rdt) {
   else if (!g.park && (g.wxT -= rdt) <= 0) {
     if (anyFx(g) || g.nightA > .02 || calmZone(g) || g.who !== 'tug') g.wxT = R(3, 6);
     else { const ks = Object.keys(WX).filter(k => k !== (g.wxLast && g.wxLast.k)), k = pick(ks), w = WX[k];
-      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, coat() && k !== 'wind' ? (k === 'rain' ? '☔ Tugg\'s raincoat keeps him dry · no effect' : '☔ The raincoat helps · only half as floaty') : w.sub, w.c, 2.2); mprog('weather'); }
+      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, coat() && k !== 'wind' ? (k === 'rain' ? '☔ Tug\'s raincoat keeps him dry · no effect' : '☔ The raincoat helps · only half as floaty') : w.sub, w.c, 2.2); mprog('weather'); }
   }
   g.wxA = (g.wxA || 0) + ((g.wx && g.wx.t < g.wx.dur - 1.2 ? 1 : 0) - (g.wxA || 0)) * Math.min(1, rdt * 1.6);
 }
@@ -2118,14 +2118,14 @@ function drawWeather(g) {
   }
   ctx.restore();
 }
-// the stretch from well before the park sign to just past the real-Tugg board: no new effects start here, so both stops come in the clear
+// the stretch from well before the park sign to just past the real-Tug board: no new effects start here, so both stops come in the clear
 function calmZone(g) { const hm = homeX(g.lap || 0) - g.dist; if (!g.demo && hm > -200 && hm < 9000 + W) return true; // Thomas (v2.2.1): nothing (no weed) runs into the Home arch
   const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500, tq = photoX(g.dist + W / 2), b = tq + (g.bossAt === tq ? 300 : 1300), x = g.dist + W; return x > a && g.dist < b; }
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
-// Thomas (v2.0.3): combo meter. Every new wall Tugg lands on without getting hurt adds to his streak; 6 walls = x2 points, 12 = x3 (Thomas: 8 was too tough). A hit resets it
-// Thomas (v2.1.3): perks for the pricey items while Tugg wears them
+// Thomas (v2.0.3): combo meter. Every new wall Tug lands on without getting hurt adds to his streak; 6 walls = x2 points, 12 = x3 (Thomas: 8 was too tough). A hit resets it
+// Thomas (v2.1.3): perks for the pricey items while Tug wears them
 // Thomas (v2.3.1): every item has a power, sized to its price (one collar + one hat are worn at a time)
 const PERK = { blue: '🧲 Treat magnet', green: '🍀 Extra lives sooner', spiked: '😼 Scares 1 in 4 critters', gold: '🛡 1 free hit a lap', rainbow: '🌈 Zoomies ×2',
   cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: 'Weatherproof\n❤️ +1 heart' };
@@ -2133,7 +2133,7 @@ const itemName = (slot, it) => it.name.toLowerCase() + (slot === 'collar' ? ' co
 const PERKS = { blue: '🧲 Treat\nmagnet', green: '🍀 Lives\nsooner', spiked: '😼 Scares\ncritters', gold: '🛡 Free hit\neach lap', rainbow: '🌈 Zoomies\n×2',
   cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: 'Rainproof\n❤️ +1 heart' }; // the few big words on a Closet tile
 const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
-// the cheapest thing Tugg does not own yet: what the treats are saving up for
+// the cheapest thing Tug does not own yet: what the treats are saving up for
 function nextGoal() { const own = owned(); let best = null, buy = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id)) { if (!best || it.cost < best.it.cost) best = { slot, it }; if (canPay(it) && (!buy || it.cost < buy.it.cost)) buy = { slot, it }; } return buy || best; }
 function buyItem(slot, it) { const own = owned(); if (own.includes(slot + ':' + it.id) || !pay(it)) return false; store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); return true; }
 function closetLabels() {
@@ -2164,7 +2164,7 @@ function spawnObs() {
   // Thomas: squirrels only show up for a chase, never as plain obstacles
   const k = pick(who === 'tug' ? ['cat', 'dog', 'cat', 'hydrant', 'dog', 'mud'] : ['puddle', 'cat', 'branch', 'bird', 'puddle', 'branch', 'trash', 'skate']);
   if ((k === 'hydrant' || k === 'mud') && xsBlocked(g.dist + W - 20, g.dist + W + 160)) { g.spawnT = .3; return; } // nothing parked in the crosswalk
-  // Thomas: in Pacific Spirit Park the critters are foxes and coyotes and Tugg jumps logs, not hydrants
+  // Thomas: in Pacific Spirit Park the critters are foxes and coyotes and Tug jumps logs, not hydrants
   const wk2 = inWoods(g.dist + W + 40) ? ({ cat: 'fox', dog: 'coyote', hydrant: 'log' })[k] || k : k;
   const o = { k: wk2, t: who, x: W + 40, vx: 0, y: GY, hit: false, passed: false, ...SIZES[wk2] };
   if (!g.demo && !g.tut) { const vc = { cat: 'cat', fox: 'fox', coyote: 'coyote', dog: 'yap' }[wk2]; if (vc && Math.random() < (wk2 === 'coyote' ? .5 : .6)) setTimeout(() => critter(vc), 350); }
@@ -2214,9 +2214,9 @@ function act(a) {
   if (g.stop && g.stop.k === 'home') return; // the choice at home is made with the two buttons
   if (g.stop) { if (g.stop.t > .6) { if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); } return; }
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
-  if (isMini(g.park) && g.park.phase !== 'gate') { miniTap(g, g.park); return; } // Howl-Along and Tugg-of-War: every tap is a howl or a pull
+  if (isMini(g.park) && g.park.phase !== 'gate') { miniTap(g, g.park); return; } // Howl-Along and Tug-of-War: every tap is a howl or a pull
   if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
-  if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tugg
+  if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tug
   if (a === 'jump') { const was = g.d.ground; doJump(g, g.who, false); if (g.tut) g.tut.did = was ? 'jump' : 'double'; }
   else if (g.who === 'brian') g.b.duckT = .5;
   else if (!g.d.ground) { g.d.vy = Math.max(g.d.vy, 950); if (g.tut) g.tut.did = 'drop'; }
@@ -2242,7 +2242,7 @@ hold($('bJump'), () => act('jump'));
 /* ---------- update ---------- */
 function mudSplat(g) {
   pawTrigger(g);
-  g.mud = coat() ? 1.4 : 2.8; g.splats = []; if (coat()) pop(W / 2, H * .36, '☔ Raincoat! Mud barely slows Tugg', '#ffd23f', 22);
+  g.mud = coat() ? 1.4 : 2.8; g.splats = []; if (coat()) pop(W / 2, H * .36, '☔ Raincoat! Mud barely slows Tug', '#ffd23f', 22);
   for (let i = 0; i < 8; i++) {
     const r = R(26, 56), sp = { x: R(50, W - 50), y: R(40, H - 80), r, lobes: [], drops: [], drips: [] };
     const n = 6 + (Math.random() * 4 | 0);
@@ -2280,7 +2280,7 @@ function hurt(g, o) {
   if (g.lives <= 0) gameOver(g);
 }
 function gameOver(g, home) {
-  g.over = true; g.overT = 0; if (home) { banner('Home sweet home!', 'Tugg flops on his bed · walk done', '#ffd23f', 1.6); sfx('life'); } else { banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over'); }
+  g.over = true; g.overT = 0; if (home) { banner('Home sweet home!', 'Tug flops on his bed · walk done', '#ffd23f', 1.6); sfx('life'); } else { banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over'); }
   const sc = Math.floor(g.score), best = +store.get('best', 0);
   if (!g.demo) ach('score', sc, true);
   if (sc > best) store.set('best', sc);
@@ -2290,12 +2290,12 @@ function gameOver(g, home) {
 }
 function doSwitch(g) {
   g.chase = 0; g.ride = 0; g.who = g.who === 'tug' ? 'brian' : 'tug'; g.switchT = g.switchMax = g.who === 'tug' ? 25 : 14; g.spawnT = Math.max(g.spawnT, 1.6);
-  if (g.who === 'tug') banner('Switch! You\'re Tugg', 'Find walls · double-jump the tall ones · chain combos', '#ffd23f', 2.2);
+  if (g.who === 'tug') banner('Switch! You\'re Tug', 'Find walls · double-jump the tall ones · chain combos', '#ffd23f', 2.2);
   else banner('Switch! You\'re Brian', 'Jump puddles and cats · duck branches and pigeons', '#7dff8a', 2.2);
   sfx('switch'); bark(1);
 }
 function startEvent(g, force) { // force (beta switch in Pause): start this mini game now, whatever the turn order says
-  const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tugg board
+  const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tug board
   const mg = e => MINI.includes(e);
   const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park', 'howl', 'tow'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && mg(e)) && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && mg(e)) && !(g.wx && (mg(e) || e === 'night')));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
@@ -2306,13 +2306,13 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first unless the dog park is due
   if (!g.lapEv || g.lapEv.lap !== (g.lap || 0)) g.lapEv = { lap: g.lap || 0, seen: [] };
   const owe = ['truck', 'mail'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
-  // v2.2.8: three mini games now (dog park, Howl-Along, Tugg-of-War). Every 2nd event is one of them, taking turns:
+  // v2.2.8: three mini games now (dog park, Howl-Along, Tug-of-War). Every 2nd event is one of them, taking turns:
   // one this device has never shown comes first, then whichever has waited longest
   const mn = opts.filter(mg), rest = opts.filter(e => !mg(e)), seen = 'park,' + store.get('minis', ''), at = g.miniAt || (g.miniAt = {});
   const k = force ? force : mn.length && g.sinceP >= 2 ? mn.map(e => [e, (seen.includes(e) ? 1e6 : 0) + (at[e] || 0) + Math.random()]).sort((a, b) => a[1] - b[1])[0][0] : owe.length ? owe[0] : pick(rest.length ? rest : opts);
   g.lapEv.seen.push(k); g.lastEv = k; if (mg(k)) { g.sinceP = 0; at[k] = g.evN; if (!seen.includes(k)) store.set('minis', store.get('minis', '') + k + ','); }
   const ev = { k, t: 0, hit: false };
-  if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tugg gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
+  if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
     ev.x = W + 60; ev.w = Math.max(760, g.speed * 3.4); ev.dur = 99;
     const n = Math.max(2, Math.floor(ev.w / 300));
@@ -2321,7 +2321,7 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   }
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
   if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
-  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15, lv: mgLevelUp('park') }); g.park = ev; banner('Dog park ahead!', 'Tugg spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
+  if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15, lv: mgLevelUp('park') }); g.park = ev; banner('Dog park ahead!', 'Tug spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
   if (k === 'howl' || k === 'tow' || MGX[k]) miniStart(g, k, ev);
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
@@ -2358,13 +2358,13 @@ function evUpdate(g, dt, dx, rdt) {
   else if (ev.k === 'park') parkUpdate(g, ev, dt, rdt);
   else if (isMini(ev)) miniUpdate(g, ev, dt, rdt);
 }
-// fetch: the kid throws 3 balls that arc over Tugg's head; catch them in the air
-// where the kid stands: well clear of Tugg, and left of the Jump button when it overlaps the street
+// fetch: the kid throws 3 balls that arc over Tug's head; catch them in the air
+// where the kid stands: well clear of Tug, and left of the Jump button when it overlaps the street
 function kidSpot(g) {
   let x = W - 280;
   const btn = $('bJump'), cr = cv.getBoundingClientRect();
   if (btn && btn.offsetParent && !jumpLeft) { const br = btn.getBoundingClientRect(); if (br.top < cr.bottom && br.left < cr.right) x = Math.min(x, (br.left - cr.left) / S - 50); }
-  // Thomas: when Tugg walks Brian, Brian the dog is out in front, so the kid stays clear of him too, near the front of the screen
+  // Thomas: when Tug walks Brian, Brian the dog is out in front, so the kid stays clear of him too, near the front of the screen
   x += Math.max(0, W - 110 - x) * g.sw;
   return Math.min(W - 45, Math.max(Math.max(posT(g), posB(g)) + 330, x));
 }
@@ -2459,7 +2459,7 @@ function drawParkTopDown(g, ev) {
     if (XMAS) { P('#e0262b', () => E(9, 0, 9, 10)); P('#fff', () => E(18, 0, 3.5, 3.5)); }
     ctx.restore();
   }
-  // Brian and Tugg from above
+  // Brian and Tug from above
   const ty = PK.lane[0] + (PK.lane[1] - PK.lane[0]) * ev.ly, by = PK.lane[0] + (PK.lane[1] - PK.lane[0]) * ev.by, wag = Math.sin(g.t * 16) * .5;
   ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(PK.bx + 18, by + 10); ctx.quadraticCurveTo((PK.bx + PK.tx) / 2, (by + ty) / 2 + 22, PK.tx - 30, ty); ctx.stroke();
   ctx.strokeStyle = OL; ctx.lineWidth = 3;
@@ -2486,8 +2486,8 @@ function drawParkTopDown(g, ev) {
   if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + ' sec', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
 }
 function drawParkGate(g, ev) {
-  // side view: the gate rolls in, Tugg lunges for it
-  // sign enters from the right and reaches Tugg just as the view flips (3.8s)
+  // side view: the gate rolls in, Tug lunges for it
+  // sign enters from the right and reaches Tug just as the view flips (3.8s)
   const x = W + 40 - Math.min(1, ev.pt / 3.8) * (W + 40 - (posT(g) + 120));
   ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = OL;
   P('#7a4a2a', () => RR(x - 8, GY - 150, 16, 150, 3)); P('#7a4a2a', () => RR(x + 112, GY - 150, 16, 150, 3));
@@ -2495,7 +2495,7 @@ function drawParkGate(g, ev) {
   ctx.restore();
   T('DOG PARK', x + 60, GY - 174, 24, '#fff', 'center');
 }
-/* ---------- Mini games (Thomas, v2.2.8): Howl-Along (tap on the beat) and Tugg-of-War (tap fast) ----------
+/* ---------- Mini games (Thomas, v2.2.8): Howl-Along (tap on the beat) and Tug-of-War (tap fast) ----------
    Both run like the dog park: a lead-in on the street (gate), a white flash to a close-up scene, a 3-2-1 with the
    instructions (count), the game (run) and the result (exit). They share g.park with the dog park, so everything
    that waits for the dog park (spawns, stops, laps, the raccoon, plants) waits for them too. The walk stands still
@@ -2522,7 +2522,7 @@ function miniStart(g, k, ev) {
   if (k === 'howl') {
     const bpm = 100 + 4 * ev.lv; // 100 to 132 beats a minute
     Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, bt: 0, beat: 60 / bpm, step: -1, notes: howlNotes(), hits: 0, miss: 0, combo: 0, choir: 0, choirK: 0, sing: 0, wince: 0, strum: 0, fb: null, res: null, fx: [] });
-    banner('A busker!', 'Tugg loves this song · tap on the beat to howl along', '#ffb86b', 3);
+    banner('A busker!', 'Tug loves this song · tap on the beat to howl along', '#ffb86b', 3);
   } else {
     const rv = pick(RIVALS.filter(r => r.id !== g.lastRival)); g.lastRival = rv.id;
     Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, rv: rv.id, p: 0, sh: 0, run: 10, taps: 0, yank: 0, surge: 0, surgeT: R(1.6, 2.4), pull: rv.pull * (1 + .04 * ev.lv), win: false, res: null, fx: [] });
@@ -2603,7 +2603,7 @@ function muttHead(o) {
   ctx.restore();
 }
 const MUTTS = [{ c: '#e8b266', c2: '#b9793a', ear: 'up' }, { c: '#fbf7ff', c2: '#e6dcf5', ear: 'pom' }, { c: '#a9a39b', c2: '#6f6a64', ear: 'flop' }, { c: '#c8955a', c2: '#7a4a24', ear: 'flop' }, { c: '#f2f2f2', c2: '#333', ear: 'up' }, { c: '#8c6a4a', c2: '#5a3a22', ear: 'flop' }];
-// the other dog in Tugg-of-War, whole body, facing right (the caller mirrors it)
+// the other dog in Tug-of-War, whole body, facing right (the caller mirrors it)
 const RIVALS = [
   { id: 'biscuit', nm: 'Biscuit', s: .8, pull: .15, sg: [1.3, 2], sk: 1.5, c: '#e8b266', c2: '#b9793a', ear: 'up', col: '#e23b3b' },
   { id: 'duchess', nm: 'Duchess', s: 1, pull: .18, sg: [2, 3], sk: 1.1, c: '#fbf7ff', c2: '#e6dcf5', ear: 'pom', col: '#ff7fb3' },
@@ -2623,7 +2623,7 @@ function drawRival(rv, o) {
   ctx.restore(); ctx.restore();
 }
 // the busker, in the same style as Brian and the mail carrier (yellow skin, tall head, joined eyes, overbite), with a beanie,
-// a beard and a guitar. Drawn facing right, then mirrored so he faces Tugg
+// a beard and a guitar. Drawn facing right, then mirrored so he faces Tug
 function drawBusker(x, y, s, t, strum, sing) {
   ctx.save(); ctx.translate(x, y); ctx.scale(-s, s); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const JN = '#4b5f8a', GRN = '#3fae45', tap = Math.max(0, strum) * .35;
@@ -2659,7 +2659,7 @@ function drawGuitarCase(x, y, s, n) {
   P('#3a2412', () => { ctx.moveTo(-44, 0); ctx.lineTo(-36, -38); ctx.lineTo(40, -44); ctx.lineTo(46, 0); ctx.closePath(); });
   P('#b82a2a', () => { ctx.moveTo(-36, -4); ctx.lineTo(-30, -32); ctx.lineTo(34, -37); ctx.lineTo(39, -4); ctx.closePath(); });
   P('#3a2412', () => RR(-48, -4, 98, 12, 4)); P('#b82a2a', () => RR(-42, -2, 86, 6, 3));
-  // tips: bones, of course. One more for every beat Tugg hits
+  // tips: bones, of course. One more for every beat Tug hits
   for (let i = 0; i < Math.min(n, 9); i++) { ctx.save(); ctx.translate(-26 + (i % 5) * 13, -6 - Math.floor(i / 5) * 9 - (i % 2) * 3); ctx.rotate((i * 1.7) % 1.2 - .6); ctx.scale(.55, .55); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore(); }
   ctx.restore();
 }
@@ -2668,13 +2668,13 @@ function pawIcon(x, y, r, fill, rot) {
   blob(fill, () => { E(0, r * .28, r * .56, r * .46); E(-r * .64, -r * .16, r * .22, r * .28, -.45); E(-r * .23, -r * .58, r * .22, r * .29, -.12); E(r * .23, -r * .58, r * .22, r * .29, .12); E(r * .64, -r * .16, r * .22, r * .28, .45); }, 5);
   ctx.restore();
 }
-// Tugg in the close-ups: scaled, and tipped about his back paws (negative = front end up)
+// Tug in the close-ups: scaled, and tipped about his back paws (negative = front end up)
 function miniTug(x, y, s, rot, o) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(40, 0); ctx.rotate(rot); ctx.translate(-40, 0); drawTug(0, 0, o); ctx.restore(); }
 const tugPt = (x, y, s, rot, lx, ly) => { const dx = lx - 40, c = Math.cos(rot), n = Math.sin(rot); return [x + s * (40 + dx * c - ly * n), y + s * (dx * n + ly * c)]; };
 function miniLeash(a, b, sag) { ctx.save(); ctx.lineCap = 'round'; for (const [lw, c] of [[7, OL], [3.5, '#d6402f']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + sag, b[0], b[1]); ctx.stroke(); } ctx.restore(); }
 function miniBrian(x, y, s, o) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const h = drawBrian(0, 0, o); ctx.restore(); return [x + h[0] * s, y + h[1] * s]; }
 
-/* ----- Howl-Along: paw prints slide along a track to a ring over Tugg's head; tap as each one lands and he howls the tune ----- */
+/* ----- Howl-Along: paw prints slide along a track to a ring over Tug's head; tap as each one lands and he howls the tune ----- */
 const HOWL_W = .17, HOWL_P = .075, HOWL_PPB = 150; // good and perfect windows (sec), track speed (px per beat)
 const HOWL_CH = [[48, [60, 64, 67]], [43, [59, 62, 67]], [45, [60, 64, 69]], [41, [60, 65, 69]], [48, [60, 64, 67]]]; // C G Am F C: bass, chord
 const HOWL_PAT = [
@@ -2715,7 +2715,7 @@ function howlTick(g, ev, rdt, go) {
     const all = ev.notes.length, ok = ev.hits >= all * .6;
     if (ev.miss === 0) { const p = 500 * mult(g); g.score += p; miniTreats(g, 5); ev.choir = 99; ev.res = { t: 'The whole street is singing!', s: 'Every beat! +' + p + ' · 🦴 +5', c: '#ffd23f' }; ach('howlp'); sfx('life'); setTimeout(() => sfx('wall'), 300); miniFx(ev, W / 2, 230, 14, ['♪', '♫'], ['#ffd23f', '#ff9ec4', '#7fe0ff', '#fff']); }
     else if (ok) { const p = 200 * mult(g); g.score += p; ev.res = { t: 'Nice duet!', s: ev.hits + ' of ' + all + ' beats · +' + p, c: '#7dff8a' }; sfx('life'); }
-    else ev.res = { t: 'Tugg needs practice', s: ev.hits + ' of ' + all + ' beats · the busker plays again soon', c: '#fff' };
+    else ev.res = { t: 'Tug needs practice', s: ev.hits + ' of ' + all + ' beats · the busker plays again soon', c: '#fff' };
     if (ok) mprog('howl');
     go('exit');
   }
@@ -2778,7 +2778,7 @@ function drawHowl(g, ev) {
   miniResult(ev);
 }
 
-/* ----- Tugg-of-War: another dog has the other end of Tugg's stick. Every tap is a pull; drag it over before the time runs out ----- */
+/* ----- Tug-of-War: another dog has the other end of Tug's stick. Every tap is a pull; drag it over before the time runs out ----- */
 const TOW_TAP = .07;
 function towTick(g, ev, rdt, go) {
   ev.yank = Math.max(0, ev.yank - rdt * 7); ev.surge = Math.max(0, ev.surge - rdt); ev.sh += (ev.p - ev.sh) * Math.min(1, rdt * 10);
@@ -2789,7 +2789,7 @@ function towTick(g, ev, rdt, go) {
   if ((ev.surgeT -= rdt) <= 0) { ev.surge = .6; ev.surgeT = R(rv.sg[0], rv.sg[1]); critter('growl'); g.shake = .12; ev.fb = { text: rv.nm + ' yanks back!', c: '#ff9a9a', t: .7 }; }
   if (ev.p >= 1) {
     ev.p = 1; ev.win = true; g.towW = (g.towW || 0) + 1; const left = Math.max(0, Math.ceil(ev.run)), p = (400 + 40 * left) * mult(g); g.score += p; miniTreats(g, 8); mprog('tow');
-    ev.res = { t: 'Tugg wins the stick!', s: '+' + p + ' · 🦴 +8' + (left ? ' · ' + left + ' sec to spare' : ''), c: '#ffd23f' }; sfx('life'); setTimeout(() => sfx('wall'), 300); const L = towLay(ev); miniFx(ev, L.cx - 80, GS - 130, 12, ['★', '✦'], ['#ffd23f', '#ff9ec4', '#7fe0ff', '#fff']); go('exit');
+    ev.res = { t: 'Tug wins the stick!', s: '+' + p + ' · 🦴 +8' + (left ? ' · ' + left + ' sec to spare' : ''), c: '#ffd23f' }; sfx('life'); setTimeout(() => sfx('wall'), 300); const L = towLay(ev); miniFx(ev, L.cx - 80, GS - 130, 12, ['★', '✦'], ['#ffd23f', '#ff9ec4', '#7fe0ff', '#fff']); go('exit');
   } else if (ev.p <= -1 || ev.run <= 0) {
     ev.win = false; ev.res = { t: rv.nm + ' gets the stick', s: ev.run <= 0 ? 'Out of time · tap faster next time!' : 'Dragged over the line · tap faster next time!', c: '#fff' }; critter('yap'); go('exit');
   }
@@ -2803,7 +2803,7 @@ function towLay(ev) {
   const s = W < 760 ? 1 : 1.18, rv = RIVALS.find(r => r.id === ev.rv), cx = Math.max(292, Math.min(W * .47, btnLeft() - 200 * s)), sh = -ev.sh * 58 * s;
   return { s, rv, cx, sh, tx: cx - 205 * s + sh, rx: cx + (45 + 62 * rv.s) * s + sh };
 }
-// Thomas (v2.4.3): a shop in the row of houses behind Tugg-of-War, with a "Little Kitchen Academy" sign
+// Thomas (v2.4.3): a shop in the row of houses behind Tug-of-War, with a "Little Kitchen Academy" sign
 function drawShop(cx) {
   const w = 330, x = cx - w / 2, top = 150 + Math.min(HUDY, 60) * .75; // lower on narrow screens, where the top lines sit below the pills
   ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
@@ -2839,10 +2839,10 @@ function drawTow(g, ev) {
   const hop = won ? Math.abs(Math.sin(ev.pt * 9)) * 16 : 0;
   const trot = lost ? ev.pt * 150 : 0, rx = L.rx + trot + (sg ? -4 * s : 0) + yk * -5 * s, tx = L.tx - yk * 5 * s + sg * 7 * s;
   const rot = won ? -.14 : lost ? .02 : -(.1 * strain + .05 * yk) + sg * .05;
-  // Brian hangs on to the leash behind Tugg
+  // Brian hangs on to the leash behind Tug
   const bx = Math.max(36, tx - 62 * s), hand = miniBrian(bx, GS + 8, s, { t: g.t, ph: run ? Math.sin(g.t * 20) * .3 : 0, air: false, lean: run ? -.16 - yk * .05 : 0, scream: sg || won, hurt: lost });
   miniLeash(hand, tugPt(tx, ty - hop, s, rot, 107, -62), run ? 8 : 24);
-  // the rival, mirrored to face Tugg
+  // the rival, mirrored to face Tug
   const rs = s * rv.s, dizzy = won ? Math.min(1, ev.pt * 3) : 0;
   ctx.save(); ctx.translate(rx, GS + 8); ctx.scale(-s, s);
   drawRival(rv, { t: g.t, ph: lost ? g.t * 22 : 0, brace: lost ? 0 : won ? 0 : strain, lean: won ? -dizzy * .42 : -(.1 * strain) - sg * .08, mad: run, shut: won, wag: lost ? 22 : 12, hy: 0, hr: won ? 0 : .1 * strain });
@@ -2861,9 +2861,9 @@ function drawTow(g, ev) {
   if (sg && run) { T('!', rx - 20 * rs, GS - 96 * rs, 34, '#ff5c5c', 'center'); T('!', rx - 2 * rs, GS - 86 * rs, 26, '#ff5c5c', 'center'); }
   if (won) for (let i = 0; i < 3; i++) { const a = g.t * 5 + i * 2.1; T('★', rx - 20 * rs + Math.cos(a) * 30, GS - 82 * rs + Math.sin(a) * 9, 18, '#ffd23f', 'center'); }
   miniFxDraw(ev);
-  // the pull meter: Tugg's end on the left, the rival's on the right
+  // the pull meter: Tug's end on the left, the rival's on the right
   if (run || ex) { const py = Math.min(HUDY, 60), bw = Math.min(330, HUDW - 70), mx = W / 2, my = 66 + py, k = Math.max(-1, Math.min(1, ev.sh));
-    T('Tugg-of-War', mx, 26 + py, 24, '#ffd23f', 'center', HUDW);
+    T('Tug-of-War', mx, 26 + py, 24, '#ffd23f', 'center', HUDW);
     ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
     P('rgba(22,18,26,.6)', () => RR(mx - bw / 2, my - 10, bw, 20, 10));
     P('#7dff8a', () => RR(mx - bw / 2, my - 10, 26, 20, [10, 0, 0, 10])); P('#ff7a7a', () => RR(mx + bw / 2 - 26, my - 10, 26, 20, [0, 10, 10, 0]));
@@ -2876,10 +2876,10 @@ function drawTow(g, ev) {
     if (run) { T(Math.max(0, Math.ceil(ev.run)) + ' sec', mx, my + 28, 19, ev.run < 3.5 ? '#ff9a9a' : '#fff', 'center');
       const f = Math.floor(g.t * 8) % 2, z = 1 + Math.sin(g.t * 18) * .06; ctx.save(); ctx.translate(mx, my + 62); ctx.scale(z, z); T('TAP! TAP! TAP!', 0, 0, 30, f ? '#ffd23f' : '#ff5c8a', 'center', HUDW); ctx.restore();
       if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 4); T(ev.fb.text, mx, my + 94, 18, ev.fb.c, 'center', HUDW); ctx.restore(); } } }
-  miniCount(ev, 'TUGG-OF-WAR', '#ffd23f', 'TAP AS FAST AS YOU CAN', 'Drag ' + rv.nm + ' over the line before the time runs out');
+  miniCount(ev, 'TUG-OF-WAR', '#ffd23f', 'TAP AS FAST AS YOU CAN', 'Drag ' + rv.nm + ' over the line before the time runs out');
   miniResult(ev);
 }
-// the lead-in on the street: the busker, or the other dog with the stick, rolls in from the right and reaches Tugg as the view cuts in
+// the lead-in on the street: the busker, or the other dog with the stick, rolls in from the right and reaches Tug as the view cuts in
 function drawMiniGate(g, ev) {
   const x = W + 70 - Math.min(1, ev.pt / ev.gateT) * (W + 70 - (posT(g) + 250));
   if (MGX[ev.k]) { drawMiniGate2(g, ev, x); return; }
@@ -2888,7 +2888,7 @@ function drawMiniGate(g, ev) {
     ctx.save(); ctx.lineCap = 'round'; const sx = x - 56 * rv.s, sy = GY - 46 * rv.s; for (const [lw, c] of [[12, OL], [7, '#8a5a2a']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(sx - 34, sy + 3); ctx.lineTo(sx + 26, sy - 3); ctx.stroke(); } ctx.restore(); }
 }
 /* ---------- Three more mini games for testing (Thomas, v2.4.0: "Build them all for testing"): Dig!, Shake It Off and Hydrant Hero ----------
-   They use the same frame as Howl-Along and Tugg-of-War (gate, count, run, exit; g.park; no hearts lost), but they are NOT in the
+   They use the same frame as Howl-Along and Tug-of-War (gate, count, run, exit; g.park; no hearts lost), but they are NOT in the
    turn order of a normal walk yet: only the Beta buttons in Settings start them. To release one, add its key to MINI. */
 const MGX = {
   dig: { start: digStart, tick: digTick, tap: digTap, draw: drawDig, btn: 'Dig!' },
@@ -2906,13 +2906,13 @@ function mgBar(title, c, f, fill, label) { // title, a bar and a line under it, 
 function tapTapTap(g, y) { const f = Math.floor(g.t * 8) % 2, z = 1 + Math.sin(g.t * 18) * .06; ctx.save(); ctx.translate(W / 2, y); ctx.scale(z, z); T('TAP! TAP! TAP!', 0, 0, 28, f ? '#ffd23f' : '#ff5c8a', 'center', HUDW); ctx.restore(); }
 
 /* ----- Dig! (quick tapping): something is buried. Every tap digs deeper, past an old boot and a can to bones and, at the bottom,
-   a golden bone, until Brian's patience runs out and he pulls Tugg away ----- */
+   a golden bone, until Brian's patience runs out and he pulls Tug away ----- */
 const DIG_ITEMS = [[.14, 'boot'], [.28, 'bone'], [.4, 'can'], [.54, 'bone'], [.68, 'bone'], [.84, 'bone'], [1, 'gold']], DIG_TAP = 1 / 50, DIG_SY = 252;
 function digStart(g, ev) { Object.assign(ev, miniBase(), { depth: 0, dk: 0, run: 9, taps: 0, yank: 0, got: 0, bones: 0, dirt: [] }); banner('Sniff, sniff…', 'Something is buried here · tap fast to dig it up', '#e0a868', 3); }
 function digLay() { const s = W < 760 ? .86 : .95, hx = Math.max(300, Math.min(W * .5, btnLeft() - 190)); return { s, hx, x0: hx - 22 - 118 * s, bot: H - DIG_SY - 36 }; }
 function digEnd(g, ev, go) {
   const gold = ev.depth >= 1, p = gold ? 300 * mult(g) : 0; if (p) g.score += p;
-  ev.res = gold ? { t: 'Tugg struck gold!', s: 'Golden bone +' + p + ' · ' + ev.bones + ' bones on the way down', c: '#ffd23f' } : { t: 'Brian pulls him away', s: ev.bones ? ev.bones + (ev.bones > 1 ? ' bones' : ' bone') + ' dug up · the good stuff is deeper' : 'Nothing but dirt · tap faster next time!', c: '#fff' };
+  ev.res = gold ? { t: 'Tug struck gold!', s: 'Golden bone +' + p + ' · ' + ev.bones + ' bones on the way down', c: '#ffd23f' } : { t: 'Brian pulls him away', s: ev.bones ? ev.bones + (ev.bones > 1 ? ' bones' : ' bone') + ' dug up · the good stuff is deeper' : 'Nothing but dirt · tap faster next time!', c: '#fff' };
   if (gold) { sfx('life'); setTimeout(() => sfx('wall'), 300); } go('exit');
 }
 function digTick(g, ev, rdt, go) {
@@ -2957,7 +2957,7 @@ function drawDig(g, ev) {
     digThing(k, hx + (i % 2 ? 14 : -14) * (glow ? 0 : 1), y, 1, glow ? 1 : .8); });
   // the hole
   ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; P('#2a1a10', () => { ctx.moveTo(hx - 50, SY - 8); ctx.lineTo(hx + 50, SY - 8); ctx.lineTo(hx + 40, SY + hd); ctx.quadraticCurveTo(hx, SY + hd + 14, hx - 40, SY + hd); ctx.closePath(); }); ctx.restore();
-  // dirt pile behind Tugg, growing; Brian leans on the leash harder as his patience goes
+  // dirt pile behind Tug, growing; Brian leans on the leash harder as his patience goes
   const pile = 10 + ev.dk * 46, late = run ? Math.max(0, 1 - ev.run / 9) : ev.phase === 'exit' ? 1 : 0;
   P('#7d5433', () => { ctx.moveTo(L.x0 - 80 * s - pile, SY - 6); ctx.quadraticCurveTo(L.x0 - 50 * s, SY - 10 - pile * 1.5, L.x0 - 20 * s + pile * .5, SY - 6); ctx.closePath(); });
   const bx = Math.max(140, L.x0 - 120 * s), hand = miniBrian(bx, SY - 2, s, { t: g.t, ph: 0, air: false, lean: -.08 - late * .22, hurt: ev.yank > .5 && late > .3, scream: late > .85 });
@@ -2972,23 +2972,23 @@ function drawDig(g, ev) {
   if (run) { const my = mgBar('Dig!', '#e0a868', ev.run / 9, ev.run < 3 ? '#ff7a7a' : '#7dff8a', 'Brian\'s patience · ' + Math.max(0, Math.ceil(ev.run)) + ' sec'); ctx.save(); ctx.translate(Math.max(150, hx - 250) - W / 2, 0); tapTapTap(g, SY + 70); ctx.restore();
     if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 4); T(ev.fb.text, hx + 150, SY - 62 - (1 - ev.fb.t) * 10, 22, ev.fb.c, 'center'); ctx.restore(); }
     T(Math.round(ev.dk * 100) + '% deep', hx, Math.min(H - 14, SY + hd + 30), 16, '#fff', 'center'); }
-  miniCount(ev, 'DIG!', '#e0a868', 'TAP AS FAST AS YOU CAN', 'Dig down to the golden bone before Brian pulls Tugg away');
+  miniCount(ev, 'DIG!', '#e0a868', 'TAP AS FAST AS YOU CAN', 'Dig down to the golden bone before Brian pulls Tug away');
   miniResult(ev);
 }
 
-/* ----- Shake It Off (beat): Tugg is covered in mud. A ring closes on him in time with his wiggle; tap as it lands and he
+/* ----- Shake It Off (beat): Tug is covered in mud. A ring closes on him in time with his wiggle; tap as it lands and he
    shakes a load of mud off, all over Brian. The wiggle gets faster ----- */
 const SHK_W = .15, SHK_P = .07;
 function shakeStart(g, ev) {
   const bts = []; const lv = ev.lv || 0; let t = 1.5, iv = .66 * (1 - .028 * lv); for (let i = 0; i < 16; i++) { bts.push({ t, st: 0 }); t += iv; iv = Math.max(.42 * (1 - .022 * lv), iv * .965); }
   Object.assign(ev, miniBase(), { bt: 0, bts, mud: 100, mudK: 100, hits: 0, miss: 0, shk: 0, splat: 0, wince: 0, tick: -1 });
-  banner('SPLASH!', 'Tugg is covered in mud · tap in time to shake it off', '#c9a070', 3);
+  banner('SPLASH!', 'Tug is covered in mud · tap in time to shake it off', '#c9a070', 3);
 }
 function shakeEnd(g, ev, go) {
   const clean = ev.mud <= 0;
   if (clean) { const p = 400 * mult(g); g.score += p; miniTreats(g, 6); ev.res = { t: 'Squeaky clean!', s: '+' + p + ' · 🦴 +6 · Brian needs a bath now', c: '#7fe0ff' }; sfx('life'); setTimeout(() => sfx('wall'), 300); }
   else if (ev.mud <= 40) { const p = 150 * mult(g); g.score += p; ev.res = { t: 'Mostly clean', s: Math.round(ev.mud) + '% mud left · +' + p, c: '#7dff8a' }; sfx('life'); }
-  else ev.res = { t: 'Still a mud monster', s: Math.round(ev.mud) + '% mud left · tap as the ring lands on Tugg', c: '#fff' };
+  else ev.res = { t: 'Still a mud monster', s: Math.round(ev.mud) + '% mud left · tap as the ring lands on Tug', c: '#fff' };
   go('exit');
 }
 function shakeTick(g, ev, rdt, go) {
@@ -3016,7 +3016,7 @@ function drawShake(g, ev) {
   miniStreet(g, ['#7fc8f0', '#e4f6ff'], 176); miniGround(g);
   // the puddle he came out of
   ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#8a6a48', () => E(L.x0 - 10 * s, GS + 30, 74 * s, 13)); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(L.x0 - 24 * s, GS + 27, 26 * s, 4, 0, 0, 7); ctx.fill(); ctx.restore();
-  // Brian, facing Tugg, takes all of it
+  // Brian, facing Tug, takes all of it
   ctx.save(); ctx.translate(L.bx, GS + 8); ctx.scale(-s * .92, s * .92); const hl = drawBrian(0, 0, { t: g.t, ph: 0, air: false, lean: ev.wince > 0 ? -.14 : 0, hurt: ev.wince > 0, scream: ev.phase === 'exit' && ev.mud <= 0 });
   ctx.lineWidth = 2.5; ctx.strokeStyle = OL; for (let i = 0; i < Math.min(ev.splat, 14); i++) { const px = ((i * 37) % 30) - 14, py = -22 - ((i * 53) % 112); P(i % 2 ? '#8a6a48' : '#6f5236', () => { E(px, py, 5 + i % 3 * 2, 4 + i % 2 * 2, i); E(px + 4, py + 6, 2.5, 3.5); }); }
   ctx.restore(); const hand = [L.bx - hl[0] * s * .92, GS + 8 + hl[1] * s * .92];
@@ -3036,16 +3036,16 @@ function drawShake(g, ev) {
     ctx.restore();
     const my = mgBar('💦 Shake It Off', '#7fe0ff', ev.mudK / 100, '#8a6a48', 'Mud ' + Math.round(Math.max(0, ev.mudK)) + '% · tap as the ring lands');
     if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, L.cx, L.cy - RT * .8 - 18 - (.55 - ev.fb.t) * 12, 22, ev.fb.c, 'center'); ctx.restore(); } }
-  if (ev.wince > 0 && run) T(pick(['Hey!', 'Tugg!', 'Not on me!'].slice(ev.splat % 3, ev.splat % 3 + 1)), L.bx, GS - 172 * s, 20, '#fff', 'center');
-  miniCount(ev, 'SHAKE IT OFF', '#7fe0ff', 'TAP IN TIME', '💦  tap each time the ring lands on Tugg');
+  if (ev.wince > 0 && run) T(pick(['Hey!', 'Tug!', 'Not on me!'].slice(ev.splat % 3, ev.splat % 3 + 1)), L.bx, GS - 172 * s, 20, '#fff', 'center');
+  miniCount(ev, 'SHAKE IT OFF', '#7fe0ff', 'TAP IN TIME', '💦  tap each time the ring lands on Tug');
   miniResult(ev);
 }
 
-/* ----- Hydrant Hero (timing): a needle swings across a meter. Tap while it is in the green and Tugg hits the hydrant.
+/* ----- Hydrant Hero (timing): a needle swings across a meter. Tap while it is in the green and Tug hits the hydrant.
    Five rounds: the hydrant moves farther off, the needle gets faster and the green gets smaller ----- */
 const HYD_N = 5;
 function hydRound(ev) { ev.gc = R(.3, .78); ev.gw = Math.max(.045, .13 - .014 * ev.rd - .003 * (ev.lv || 0)); ev.sp = .95 + .16 * ev.rd + .035 * (ev.lv || 0); ev.nt = R(0, 2); ev.st = 'aim'; ev.stT = 0; }
-function hydStart(g, ev) { Object.assign(ev, miniBase(), { rd: 0, hits: 0, v: 0, ok: false, bull: false, off: 0, rs: [] }); hydRound(ev); banner('A hydrant!', 'Tugg has a message to leave · tap when the needle is in the green', '#ff6b5c', 3); }
+function hydStart(g, ev) { Object.assign(ev, miniBase(), { rd: 0, hits: 0, v: 0, ok: false, bull: false, off: 0, rs: [] }); hydRound(ev); banner('A hydrant!', 'Tug has a message to leave · tap when the needle is in the green', '#ff6b5c', 3); }
 const hydV = ev => { const x = ev.nt % 2; return x < 1 ? x : 2 - x; };
 function hydTick(g, ev, rdt, go) {
   if (ev.phase !== 'run') return;
@@ -3084,7 +3084,7 @@ function drawHyd(g, ev) {
   ctx.save(); ctx.translate(Math.max(40, L.r0 - 236 * s), ty); ctx.scale(-s, s); const hl = drawBrian(0, 0, { t: g.t, ph: 0, air: false, lean: 0 }); ctx.restore();
   const bxx = Math.max(40, L.r0 - 236 * s), hand = [bxx - hl[0] * s, ty + hl[1] * s];
   if (run) T('♪', bxx - 44 * s + Math.sin(g.t * 3) * 5, GS - 150 * s - (g.t * 22 % 22), 20, '#fff', 'center');
-  // Tugg, facing away from the hydrant, one back leg up
+  // Tug, facing away from the hydrant, one back leg up
   const tx = L.r0 + 40 * s, col = [tx - 107 * s, ty - 62 * s];
   miniLeash(hand, col, 20);
   ctx.save(); ctx.translate(tx, ty); ctx.scale(-s, s); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
@@ -3125,7 +3125,7 @@ function drawMiniGate2(g, ev, x) { // lead-ins on the street for the three test 
 function drawKid(x, y, t, arm) {
   // the fetch kid in the same style as Brian and the mail carrier: yellow skin, tall rounded head, big joined
   // eyes, overbite and bulb nose; backwards red cap, striped tee, shorts, socks and sneakers. Drawn facing
-  // right, then mirrored so he faces Tugg.
+  // right, then mirrored so he faces Tug.
   const wind = typeof arm === 'object' ? arm.wind : false; arm = typeof arm === 'object' ? arm.arm : arm;
   ctx.save(); ctx.translate(x, y + Math.abs(Math.sin(t * 8)) * -2); ctx.scale(-1, 1);
   ctx.lineWidth = 3.2; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -3177,7 +3177,7 @@ function drawFetchBall(b) {
 }
 function startChase(g) {
   g.chase = 7; g.chaseT = R(20, 32); g.wallT = Math.min(g.wallT, .4); g.spawnT = Math.max(g.spawnT, 1.2);
-  banner('SQUIRREL!!', 'Tugg gives chase · double points · walls everywhere', '#ff9a1f', 2); bark(2);
+  banner('SQUIRREL!!', 'Tug gives chase · double points · walls everywhere', '#ff9a1f', 2); bark(2);
 }
 function endChase(g) {
   g.chase = 0; if (!g.over) mprog('chase');
@@ -3220,13 +3220,13 @@ function update(dt) {
   if (wk && g.fx.includes('slow')) dt *= .55;
   g.t += rdt;
   { const on = g.wacky > 0 && g.fx.includes('flip') ? 1 : 0, fk = g.flipK || 0; if (on !== (fk >= .5 ? 1 : 0) || (fk > 0 && fk < 1)) { g.flipIn = !!on; g.flipK = Math.max(0, Math.min(1, fk + (on ? 1 : -1) * rdt / .9)); } }
-  if (g.stop) { // stopped at a sign until a tap; at the park sign Tugg bounces in place, excited
+  if (g.stop) { // stopped at a sign until a tap; at the park sign Tug bounces in place, excited
     const st = g.stop, b0 = Math.floor(st.t / .45); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0; g.pops = []; g.banner = null; g.place = null;
-    // Thomas: Tugg stands on the ground below the pop-up and hops, excited, at both stops
+    // Thomas: Tug stands on the ground below the pop-up and hops, excited, at both stops
     if (st.y0 === undefined) { st.hint = closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
-    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tugg wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
+    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
@@ -3243,7 +3243,7 @@ function update(dt) {
     if (Math.random() < rdt * 14) g.parts.push({ k: 'smoke', x: BX + 54 + R(-4, 4), y: g.b.y - 86, vx: R(10, 50), vy: R(-50, -25), life: 1.6, max: 1.6, r: R(6, 11) });
     if (g.smoke <= 0) startWacky(g);
   }
-  if (isMini(g.park) && g.park.phase !== 'gate') spd = 0; // Howl-Along and Tugg-of-War: the walk stands still
+  if (isMini(g.park) && g.park.phase !== 'gate') spd = 0; // Howl-Along and Tug-of-War: the walk stands still
   if (g.boss) spd = Math.min(spd, 45); // a standoff with the raccoon: the walk barely moves
   if (g.over) { g.overT += rdt; spd *= Math.max(0, 1 - g.overT); }
   g.cur = spd;
@@ -3258,16 +3258,16 @@ function update(dt) {
     { const xs = xStreet(g.dist), nm = xsName(xs.k), sx = xs.x - XW / 2 - 22; if (nm && g.placeK !== xs.k && sx < W - 40 && sx > 0) { g.placeK = xs.k; g.place = { text: nm, t: 3, park: false }; }
 }
     if (g.place && (g.place.t -= dt) <= 0) g.place = null;
-    // Thomas (v2.1.5): a goal beyond the high score. The route loops from Wallace St. out to Pacific Spirit and back; every time Tugg gets back to Wallace he has made it home: one lap
+    // Thomas (v2.1.5): a goal beyond the high score. The route loops from Wallace St. out to Pacific Spirit and back; every time Tug gets back to Wallace he has made it home: one lap
     if (!(g.lap >= 0)) g.lap = Math.max(0, Math.floor((g.dist + posT(g) + 100 - homeX(0)) / (XN * XS)) + 1); // a walk saved by an older version has no lap count yet: start from where it is
     const toHome = homeX(g.lap) - (g.dist + posT(g) + 100);
     if (toHome < W * .5 && !g.park && !g.boss && !g.stop && (anyFx(g) || g.smoke > 0)) { windDown(g); if (g.smoke > .05) g.smoke = .01; }
     if (toHome < 0 && !g.park && !g.boss && !g.stop && !anyFx(g) && !(g.smoke > 0)) { g.lap++; g.freeHit = false; if (WASH > 0) { WASH--; store.set('washer', WASH); g.washNote = WASH; } g.stop = { k: 'home', t: 0 }; g.homeT = 4; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
       if (g.lap > (+store.get('laps', 0) || 0)) store.set('laps', g.lap);
-      banner('Made it home!', 'Lap ' + g.lap + ' done · +' + p.toLocaleString() + ' · 🦴 +20 · Tugg wants to go again', '#ffd23f', 3.2); sfx('life'); setTimeout(() => sfx('wall'), 350);
+      banner('Made it home!', 'Lap ' + g.lap + ' done · +' + p.toLocaleString() + ' · 🦴 +20 · Tug wants to go again', '#ffd23f', 3.2); sfx('life'); setTimeout(() => sfx('wall'), 350);
       for (let i = 0; i < 5; i++) sparks(W * (.15 + .175 * i), H * .3 + (i % 2) * 40, 14); g.evT = Math.max(g.evT, 3.5); }
   }
-  // Thomas: the walk stops at the park sign and at the real-Tugg board until you tap
+  // Thomas: the walk stops at the park sign and at the real-Tug board until you tap
   if (!g.demo && !g.over && !g.tut && !g.park && g.smoke <= 0) { const ws = woodsSpan(g.dist + W / 2), px = ws[0] - 110 - g.dist, tp = photoX(g.dist + W / 2), qx = tp - g.dist;
     // an effect still running as a stop comes up: let it wind down early so the stop can happen in the clear
     // v1.9.6 (Thomas got into the woods without the sign stop): a stop that was missed still happens later, anywhere inside the woods
@@ -3275,7 +3275,7 @@ function update(dt) {
     if (anyFx(g) && ((dueP && px < W * .45) || (dueT && qx < W * .45))) {
       if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && !g.park) endEvent(g); }
     if (anyFx(g)) {} else if (dueP) { g.placeW = ws[0]; mprog('spirit'); g.stop = { k: 'park', t: 0 }; bark(1); }
-    else if (dueT) { g.photoAt = tp; mprog('photo'); const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
+    else if (dueT) { g.photoAt = tp; mprog('photo'); const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tug! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park && !g.boss) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
@@ -3337,7 +3337,7 @@ function update(dt) {
         d.y = top; d.vy = 0; d.ground = true; d.jumps = 0;
         if (g.lastWall !== w.id) {
           g.lastWall = w.id; g.combo++;
-          if (!g.demo && !g.over) { mprog('walls'); const l0 = stkLvl(g); g.streak = (g.streak || 0) + 1; mprog('streak', g.streak, true); if (stkLvl(g) > l0) { banner('Streak ×' + (1 + stkLvl(g)) + '!', 'Tugg is glowing · all points ×' + (1 + stkLvl(g)) + ' until he gets hit', stkLvl(g) > 1 ? '#ffd23f' : '#7fe0ff', 2); sfx('life'); } }
+          if (!g.demo && !g.over) { mprog('walls'); const l0 = stkLvl(g); g.streak = (g.streak || 0) + 1; mprog('streak', g.streak, true); if (stkLvl(g) > l0) { banner('Streak ×' + (1 + stkLvl(g)) + '!', 'Tug is glowing · all points ×' + (1 + stkLvl(g)) + ' until he gets hit', stkLvl(g) > 1 ? '#ffd23f' : '#7fe0ff', 2); sfx('life'); } }
           const big = w.h >= 112;
           if (!g.demo && !g.over) {
             const base = w.h < 60 ? 25 : w.h < 100 ? 50 : 100, pts = base * Math.min(g.combo, 6) * mult(g);
@@ -3384,7 +3384,7 @@ function update(dt) {
   if (!g.over) {
     const bb = boxB(g), tb = boxT(g), mgn = wears('blue') && !g.demo && !g.park;
     for (const it of g.items) {
-      if (mgn && it.k !== 'plant') { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tugg
+      if (mgn && it.k !== 'plant') { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tug
       const ib = [it.x - 14, it.y - 14, it.x + 14, it.y + 14];
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
@@ -3499,7 +3499,7 @@ function loadWoof() {
 let barkCurve = null;
 function bark(n) {
   if (!AC) return; if (AC.state !== 'running') AC.resume();
-  // Thomas (v1.9.7): Tugg only barks while chasing a squirrel, and in Pacific Spirit Park (stops included)
+  // Thomas (v1.9.7): Tug only barks while chasing a squirrel, and in Pacific Spirit Park (stops included)
   if (!G || G.demo || !(G.chase > 0 || G.stop || inWoods(G.dist + W / 2))) return;
   if (woofBuf) { const t0 = AC.currentTime + .01; let last = -1;
     for (let i = 0; i < n; i++) { let v = Math.random() * 3 | 0; if (v === last) v = (v + 1) % 3; last = v;
@@ -3640,7 +3640,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.5';
+const VERSION = '2.4.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3701,7 +3701,7 @@ $('pSet').addEventListener('click', () => { sMuteLabel(); betaLabel(); show('set
   });
   $('sBack').addEventListener('click', disarm); }
 $('xmasEd').hidden = !XMAS;
-if (HDAY) { $('xmasEd').classList.add(HDAY); $('xmasEd').parentNode.classList.add('hol'); $('ribTxt').textContent = HDAY === 'box' ? '🎁 Oh, and Happy Boxing Day too!! 🎁' : '🎄 Merry Christmas Brian and Tugg! 🎄'; }
+if (HDAY) { $('xmasEd').classList.add(HDAY); $('xmasEd').parentNode.classList.add('hol'); $('ribTxt').textContent = HDAY === 'box' ? '🎁 Oh, and Happy Boxing Day too!! 🎁' : '🎄 Merry Christmas Brian and Tug! 🎄'; }
 { let n = 0, tm = 0; $('title').addEventListener('click', () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500);
   if (++n >= 5) { try { sessionStorage.setItem('tug.xmas', XMAS ? '0' : '1'); } catch (e) {} location.reload(); } }); }
 let jumpLeft = store.get('jumpSide', 'right') === 'left';
@@ -3712,9 +3712,9 @@ const ghostLabel = () => document.querySelectorAll('.ghostBtn').forEach(b => { b
 ghostLabel();
 document.querySelectorAll('.ghostBtn').forEach(b => b.addEventListener('click', () => { ghostOn = !ghostOn; store.set('ghostOn', ghostOn ? '1' : '0'); ghostLabel(); }));
 const HATICON = { none: '🚫', cap: '🧢', bandana: '🟥', party: '🥳', raincoat: '🧥', crown: '👑' };
-// Thomas (v2.2.2: "Font way too small in Tugg's closet. Can't read or see the items"): one tab at a time, big tiles, each showing Tugg wearing the item
+// Thomas (v2.2.2: "Font way too small in Tug's closet. Can't read or see the items"): one tab at a time, big tiles, each showing Tug wearing the item
 let closetTab = 'collar';
-// Thomas (v2.3.1): in the Closet pictures Tugg wears only the item for sale (no hat on a collar tile, no collar or harness on a hat tile)
+// Thomas (v2.3.1): in the Closet pictures Tug wears only the item for sale (no hat on a collar tile, no collar or harness on a hat tile)
 function previewTug(c, slot, id) {
   const main = ctx, was = { collar: LOOK.collar, hat: LOOK.hat }; ctx = c.getContext('2d'); LOOK[slot] = id; if (slot === 'collar') LOOK.hat = 'none'; PVONLY = slot;
   try { ctx.fillStyle = '#bfe9ff'; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(0, c.height * .82, c.width, c.height);
@@ -3739,7 +3739,7 @@ function drawWasher(c, soap) {
     x.fillStyle = '#e0649a'; x.beginPath(); x.ellipse(105, 104, 13, 10, 0, 0, 7); x.fill(); for (const [tx, ty] of [[88, 90], [99, 82], [111, 82], [122, 90]]) { x.beginPath(); x.ellipse(tx, ty, 5, 6, 0, 0, 7); x.fill(); }
     bub(160, 50, 14); bub(180, 78, 8); bub(40, 46, 10); bub(134, 34, 8); bub(26, 80, 6);
     return; }
-  // a tall see-through tube: bristles all the way down the inside, Tugg's leg in it up to the elbow
+  // a tall see-through tube: bristles all the way down the inside, Tug's leg in it up to the elbow
   x.fillStyle = 'rgba(22,18,26,.15)'; x.beginPath(); x.ellipse(105, 136, 54, 7, 0, 0, 7); x.fill();
   x.fillStyle = '#16161e'; x.beginPath(); x.moveTo(150, -6); x.quadraticCurveTo(120, -2, 118, 22); x.lineTo(118, 96); x.quadraticCurveTo(105, 112, 92, 96); x.lineTo(92, 22); x.quadraticCurveTo(92, -10, 120, -14); x.closePath(); x.fill(); x.stroke(); // leg
   x.fillStyle = '#16161e'; x.beginPath(); x.ellipse(105, 100, 19, 13, 0, 0, 7); x.fill(); x.stroke(); // paw
@@ -3875,8 +3875,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) awayA
 // the real start of a walk: straight away, or when the training ends
 function walkOff(g) {
   g.tut = null; $('bJump').classList.remove('off'); g.spawnT = 1.5; g.wallT = .6;
-  const pk = wornPerks(); pop(W / 2, H * .2, pk.length ? 'Tugg\'s gear: ' + pk.join(' · ').replace('\n', ' · ') : '🦴 Tip: Closet gear gives Tugg powers', '#ffd23f', 20);
-  if (!usePaws(g)) banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap screen to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6);
+  const pk = wornPerks(); pop(W / 2, H * .2, pk.length ? 'Tug\'s gear: ' + pk.join(' · ').replace('\n', ' · ') : '🦴 Tip: Closet gear gives Tug powers', '#ffd23f', 20);
+  if (!usePaws(g)) banner('Let\'s go, Tug!', document.body.classList.contains('touch') ? 'Tap screen to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6);
   bark(2);
 }
 function tutUpdate(g, dt) {
@@ -3911,7 +3911,7 @@ function drawTut(g) {
   T('Move ' + (tu.step + 1) + ' of ' + TUT.length, cx, 20 + ty, 15, '#fff', 'center');
   ctx.save(); ctx.translate(cx, 60 + ty); ctx.scale(pulse, pulse);
   T(st.name, 0, 0, 46, '#ffd23f', 'center', HUDW - 20); ctx.restore();
-  const line = tu.phase === 'demo' ? 'Watch Tugg…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
+  const line = tu.phase === 'demo' ? 'Watch Tug…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
   const ly = Math.max(98, 60 + ty + 40);
   if (line) T(line, cx, ly + 4, 32, tu.phase === 'try' ? '#7fe0ff' : '#fff', 'center', W - 40); // Thomas (v2.2.5): bigger
   // Thomas (v1.9.1): back just under the "Your turn" line: a big flashing "One Button", then "(Games don't get easier than this!)" below
@@ -3944,7 +3944,7 @@ function renderPause() {
     b.addEventListener('click', e => { e.stopPropagation(); itemPic($('pzPopC'), cu.k); $('pzPopT').textContent = n.toLocaleString() + ' ' + (n === 1 ? cu.one : cu.many); const it = buys(cur); $('pzPopS').textContent = it ? it.n + ' buys the ' + (it.id === 'raincoat' ? 'raincoat' : it.name.toLowerCase() + (COLLARS.includes(it) ? ' collar' : '')) : 'Treats buy most of the Closet'; $('pzPop').hidden = false; });
     st.append(b); }
   $('pzPop').hidden = true;
-  // shelves: three of the things Tugg does not own yet, the items themselves (Thomas: not Tugg wearing them)
+  // shelves: three of the things Tug does not own yet, the items themselves (Thomas: not Tug wearing them)
   const own = owned(); let pool = [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].filter(([sl, i]) => i.cost > 0);
   const not = pool.filter(([sl, i]) => !own.includes(sl + ':' + i.id)); if (not.length >= 3) pool = not;
   pool = pool.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 3);
@@ -3982,7 +3982,7 @@ function togglePause() {
   show(G.paused ? 'pauseOv' : null);
 }
 let g0treats = 0;
-// Thomas (v2.3.1): the end of a walk sells the Closet: what Tugg is saving for, how close he is, one tap to buy it
+// Thomas (v2.3.1): the end of a walk sells the Closet: what Tug is saving for, how close he is, one tap to buy it
 let promoGoal = null;
 function renderPromo() {
   const gl = promoGoal = nextGoal(), b = $('oPromo');
@@ -3997,7 +3997,7 @@ function renderPromo() {
 }
 $('oPromo').addEventListener('click', () => {
   const gl = promoGoal; if (!gl) return;
-  if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tugg is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); return; }
+  if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); return; }
   closetFrom = 'over'; closetTab = gl.slot; renderCloset(); show('closetOv');
 });
 function showOver(sc, best) {
@@ -4007,7 +4007,7 @@ function showOver(sc, best) {
   const first = !store.get('closetSeen', '') && canBuy();
   G = Object.assign(newGame(true), {}); renderPromo(); show('over');
   // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
-  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tugg earned treats! Green = he can buy it'); show('closetOv'); }
+  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tug earned treats! Green = he can buy it'); show('closetOv'); }
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
@@ -4016,7 +4016,7 @@ $('resume').addEventListener('click', togglePause);
 // Thomas (v2.3.2): a beta switch in Pause. When it is on, any mini game can be started right from the Pause menu
 let betaOn = store.get('beta', '0') === '1';
 let BETAQ = null;
-const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tugg-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero' };
+const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero' };
 const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
 function betaLabel() { $('pBeta').textContent = '🧪 Beta: ' + (betaOn ? 'on' : 'off'); $('pBeta').setAttribute('aria-pressed', betaOn); $('betaRow').hidden = !betaOn; $('betaRow').querySelectorAll('button').forEach(b => b.disabled = false); $('betaNote').textContent = BETAQ && betaOn ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
 betaLabel();
@@ -4082,7 +4082,7 @@ function fitCard(card) {
   for (let z = 1, i = 0; over() && i < 14; i++) { z *= .94; kids.forEach(k => k.style.zoom = z); }
 }
 /* Title screen layout. Landscape: logo centred in the sky, card centred in the free space to the right of
-   Tugg. Portrait: the scene slides so the logo sits above it and the card below, each centred in its band. */
+   Tug. Portrait: the scene slides so the logo sits above it and the card below, each centred in its band. */
 let MZ = null;
 function menuZone() {
   const menu = $('menu');
@@ -4213,14 +4213,14 @@ function checkRot() {
   if (p) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const walk = G && !G.demo && !G.over;
-    $('rotH').textContent = document.body.classList.contains('touch') ? 'Tugg says turn your phone sideways' : 'Tugg says make the window wider';
-    $('rotP').textContent = 'Tuggernuts plays in landscape. ' + (walk ? 'Your walk is paused until you turn.' : 'Tugg is waiting.');
+    $('rotH').textContent = document.body.classList.contains('touch') ? 'Tug says turn your phone sideways' : 'Tug says make the window wider';
+    $('rotP').textContent = 'Tuggernuts plays in landscape. ' + (walk ? 'Your walk is paused until you turn.' : 'Tug is waiting.');
   } else { last = performance.now(); relayout(); fitAll(); }
 }
 function drawRotTug(now) {
   const c = $('rotTug'), main = ctx; ctx = c.getContext('2d');
   try {
-    // Tugg trots on the spot in whatever he has on (LOOK), and hops every couple of seconds
+    // Tug trots on the spot in whatever he has on (LOOK), and hops every couple of seconds
     const t = now / 1000, c2 = t % 2.6, j = c2 < .62 ? Math.sin(c2 / .62 * Math.PI) * 62 : 0;
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 300, 240);
     ctx.fillStyle = '#5cc93a'; ctx.fillRect(0, 196, 300, 44); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(0, 204, 300, 36);
@@ -4327,10 +4327,10 @@ function drawLock(now, dt) {
   if (ov.style.filter !== ps) ov.style.filter = ps;
 }
 
-/* ---------- How to play (Thomas, v2.4.1): one button. A little walk where every tap, anywhere on the card, makes Tugg jump ---------- */
+/* ---------- How to play (Thomas, v2.4.1): one button. A little walk where every tap, anywhere on the card, makes Tug jump ---------- */
 const HOWSEQ = [ // what comes along, and what the screen says about it
   { k: 'cat', q: 'Cat? Tap.' }, { k: 'wall', q: 'Wall? Tap.' }, { k: 'ball', q: 'Ball? Tap.' }, { k: 'steak', q: 'Steak? Tap tap.' } ];
-const HGY = 268, HTX = 60; // ground line and Tugg's place in the scene, which is 300 units tall
+const HGY = 268, HTX = 60; // ground line and Tug's place in the scene, which is 300 units tall
 let HOW = null;
 function paintOn(c, fn) { const main = ctx; ctx = c.getContext('2d'); try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; fn(c); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; } }
 function howTile(c) {
@@ -4360,7 +4360,7 @@ function howTick(dt) {
   const v = 330; h.x += v * dt;
   if (!h.ob && h.t > 1.2) { const s = HOWSEQ[h.n++ % HOWSEQ.length], wall = s.k === 'wall';
     h.ob = { ...s, x: w + 40, w: wall ? 190 : s.k === 'cat' ? 44 : 36, y: s.k === 'ball' ? 112 : s.k === 'steak' ? 42 : HGY, done: false }; howSay(s.q); }
-  const o = h.ob, L = HTX + 50, F = HTX + 110; // Tugg's back and front feet
+  const o = h.ob, L = HTX + 50, F = HTX + 110; // Tug's back and front feet
   let floor = HGY;
   if (o) {
     o.x -= v * dt;
