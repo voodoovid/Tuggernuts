@@ -321,7 +321,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Tennis ball</b>Zoomies for 8 sec: super jumps, double points, steaks and golden bones up in the sky.</div>
       <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird (even a Van Gogh or a Monet) and points double.</div>
       <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
-      <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
+      <div><b>Mini games</b>Dog park: tap to switch sides, dodge the Dogparkers, grab the bones. Howl-Along: tap as each paw print lands in the ring. Tugg-of-War: tap as fast as you can. No hearts lost in the last two.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
       <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
       <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number, then keep walking or call it a day. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
@@ -733,8 +733,10 @@ function tugHead(o) {
   // head
   P(BLK, () => E(124, -90, 29, 27));
   // overbite muzzle: big upper snout over a small lower jaw
-  P(BLK, () => E(146, -66, 13, 8));
-  const tg = o.tongue === false ? 0 : 14 + Math.sin(o.t * 12) * 3;
+  const hw = o.howl || 0;
+  P(BLK, () => E(146, -66 + hw * 9, 13, 8));
+  if (hw > .05) P('#5a1420', () => E(153, -65 + hw * 3, 11, 2 + hw * 6));
+  const tg = o.tongue === false || hw > .05 ? 0 : 14 + Math.sin(o.t * 12) * 3;
   if (tg) P('#ff6f91', () => RR(140, -68, 11, tg, 5));
   P(BLK, () => { ctx.moveTo(128, -90); ctx.quadraticCurveTo(170, -96, 172, -80); ctx.quadraticCurveTo(172, -68, 156, -70); ctx.quadraticCurveTo(140, -70, 130, -74); ctx.closePath(); });
   P('#000', () => E(170, -86, 7, 5.5));
@@ -799,7 +801,7 @@ function drawTug(x, y, o) {
   tugHarness(false);
   if (LOOK.hat === 'raincoat') tugCoat(false);
   // collar
-  tugHead(o);
+  if (o.hr) { ctx.save(); ctx.translate(108, -70); ctx.rotate(o.hr); ctx.translate(-108, 70); tugHead(o); ctx.restore(); } else tugHead(o);
   if (LOOK.hat !== 'raincoat') tugHarnessFront();
   drawCollar(o.t);
   ctx.restore();
@@ -1690,6 +1692,8 @@ const MISSIONS = [
   { id: 'chase', n: [1, 3], r: [35, 70], t: n => 'Chase ' + n + (n > 1 ? ' squirrels' : ' squirrel') },
   { id: 'fetch', n: [3, 6], r: [40, 70], t: n => 'Catch ' + n + ' fetch balls' },
   { id: 'dogpark', n: [1, 2], r: [50, 90], t: n => 'Run through the dog park' + (n > 1 ? ' ' + n + ' times' : '') },
+  { id: 'howl', n: [1, 2], r: [50, 90], t: n => 'Howl along with a busker' + (n > 1 ? ' ' + n + ' times' : '') },
+  { id: 'tow', n: [1, 2], r: [50, 90], t: n => 'Win ' + (n > 1 ? n + ' Tugg-of-Wars' : 'a Tugg-of-War') },
   { id: 'spirit', n: [1], r: [80], t: () => 'Reach Pacific Spirit Park' },
   { id: 'streak', n: [6, 12], r: [50, 100], t: n => 'Build a streak of ' + n + ' walls' },
   { id: 'gold', n: [1, 2], r: [40, 70], t: n => 'Find ' + (n > 1 ? n + ' golden bones' : 'a golden bone') },
@@ -1724,6 +1728,8 @@ const BADGES = [
   { id: 'streak', i: '🔥', nm: 'On fire', n: 12, set: 1, t: 'Reach a ×3 streak' },
   { id: 'chase', i: '🐿️', nm: 'Squirrel hunter', n: 10, t: 'Chase 10 squirrels' },
   { id: 'dogpark', i: '🐕', nm: 'Dog park pro', n: 5, t: 'Run the dog park 5 times' },
+  { id: 'howlp', i: '🎵', nm: 'Street singer', n: 1, t: 'Hit every beat of a Howl-Along' },
+  { id: 'tow', i: '🪵', nm: 'Tugg-of-War champ', n: 5, t: 'Win 5 Tugg-of-Wars' },
   { id: 'fetch', i: '⚾', nm: 'Good catch', n: 25, t: 'Catch 25 fetch balls' },
   { id: 'gold', i: '🌟', nm: 'Gold digger', n: 10, t: 'Find 10 golden bones' },
   { id: 'bacon', i: '🥓', nm: 'Bacon lover', n: 50, t: 'Eat 50 bacon' },
@@ -1836,7 +1842,7 @@ const anyFx = g => g.wacky > 0 || g.smoke > 0 || g.zoom > 0 || g.chase > 0 || !!
    and Tugg must jump the trash it throws until its bar is empty. */
 // Thomas (v2.0.8): while high (plant smoke, wacky spell or a role swap) nothing else starts: no events, balls, chases, weather or raccoon
 const high = g => g.wacky > 0 || g.smoke > 0;
-function windDown(g) { if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && g.ev.k !== 'park') endEvent(g); }
+function windDown(g) { if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && !g.park) endEvent(g); }
 function bossTick(g, rdt) {
   if (g.demo || g.over || g.tut || g.park || g.stop) return;
   if (!g.boss) {
@@ -2024,6 +2030,7 @@ function act(a) {
   if (g.stop && g.stop.k === 'home') return; // the choice at home is made with the two buttons
   if (g.stop) { if (g.stop.t > .6) { if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); } return; }
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
+  if (isMini(g.park) && g.park.phase !== 'gate') { miniTap(g, g.park); return; } // Howl-Along and Tugg-of-War: every tap is a howl or a pull
   if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
   if (g.tut && g.tut.phase !== 'try') return; // Thomas: no jumping in the tutorial until it's your turn to copy Tugg
   if (a === 'jump') { const was = g.d.ground; doJump(g, g.who, false); if (g.tut) g.tut.did = was ? 'jump' : 'double'; }
@@ -2105,13 +2112,21 @@ function doSwitch(g) {
 }
 function startEvent(g) {
   const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tugg board
-  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && e === 'park') && !(g.wx && (e === 'park' || e === 'night')));
+  const mg = e => MINI.includes(e);
+  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park', 'howl', 'tow'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && mg(e)) && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && mg(e)) && !(g.wx && (mg(e) || e === 'night')));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
+  // v2.2.8: when a mini game is due but a passing effect (weather, zoomies, bacon joy) blocks all three, wait for it to pass (up to about 18 sec) instead of giving the turn away
+  if ((g.sinceP || 0) >= 1 && !opts.some(mg) && (g.miniWait = (g.miniWait || 0) + 1) <= 12) { g.evT = 1.5; return; }
+  g.miniWait = 0;
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
   // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first unless the dog park is due
   if (!g.lapEv || g.lapEv.lap !== (g.lap || 0)) g.lapEv = { lap: g.lap || 0, seen: [] };
   const owe = ['truck', 'mail'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
-  const k = opts.includes('park') && g.sinceP >= 3 ? 'park' : owe.length ? owe[0] : pick(opts); g.lapEv.seen.push(k); g.lastEv = k; if (k === 'park') g.sinceP = 0;
+  // v2.2.8: three mini games now (dog park, Howl-Along, Tugg-of-War). Every 2nd event is one of them, taking turns:
+  // one this device has never shown comes first, then whichever has waited longest
+  const mn = opts.filter(mg), rest = opts.filter(e => !mg(e)), seen = 'park,' + store.get('minis', ''), at = g.miniAt || (g.miniAt = {});
+  const k = mn.length && g.sinceP >= 2 ? mn.map(e => [e, (seen.includes(e) ? 1e6 : 0) + (at[e] || 0) + Math.random()]).sort((a, b) => a[1] - b[1])[0][0] : owe.length ? owe[0] : pick(rest.length ? rest : opts);
+  g.lapEv.seen.push(k); g.lastEv = k; if (mg(k)) { g.sinceP = 0; at[k] = g.evN; if (!seen.includes(k)) store.set('minis', store.get('minis', '') + k + ','); }
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tugg gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
@@ -2123,13 +2138,14 @@ function startEvent(g) {
   if (k === 'truck') { ev.dur = 99; ev.x = W + 40; ev.dropT = .6; banner('Bacon truck!', 'Grab the bacon · 50 points each', '#ff7a8a', 2.2); sfx('honk'); }
   if (k === 'fetch') { ev.dur = 99; ev.x = W + 60; ev.thrown = 0; ev.caught = 0; ev.throwT = 2.2; ev.arm = 0; ev.balls = []; banner('Fetch!', 'A kid wants to play · jump and catch the ball mid-air', '#d8f03a', 2.4); bark(2); }
   if (k === 'park') { Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, lane: 1, ly: 1, by: 1, walkers: [], spawnT: .6, sqT: 2.5, scroll: 0, run: 15 }); g.park = ev; banner('Dog park ahead!', 'Tugg spots the gate · inside, tap to switch sides', '#7dff8a', 3); bark(3); }
+  if (k === 'howl' || k === 'tow') miniStart(g, k, ev);
   if (k === 'night') { ev.dur = 15; banner('Night walk', 'Stay in the flashlight', '#c9d6ff', 2.2); }
   g.ev = ev;
 }
 function endEvent(g) {
   const ev = g.ev; g.ev = null; g.evT = R(16, 24);
   if (!g.over && !g.demo) { if (ev.k === 'park' && ev.phase !== 'gate') mprog('dogpark'); if (ev.k === 'mail' && !ev.hit) mprog('mail'); }
-  if (ev.k === 'park') { g.park = null; jumpLabel(); g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
+  if (ev.k === 'park' || isMini(ev)) { g.park = null; jumpLabel(); g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
   const bonus = { mail: 150, sprinkler: 100, night: 200, park: 250 }[ev.k];
   if (bonus && !ev.hit) { const p = bonus * mult(g); g.score += p; pop(W / 2, H * .25, (ev.k === 'mail' ? 'Mail dodged!' : ev.k === 'night' ? 'Made it through the dark!' : ev.k === 'park' ? 'Clean run through the park!' : 'Stayed on your feet!') + ' +' + p, '#ffd23f', 24); sfx('life'); }
   else if (ev.k === 'truck') pop(W / 2, H * .25, 'Bacon run over!', '#ff7a8a', 22);
@@ -2156,6 +2172,7 @@ function evUpdate(g, dt, dx, rdt) {
   } else if (ev.k === 'night') { if (ev.t > ev.dur) endEvent(g); }
   else if (ev.k === 'fetch') fetchUpdate(g, ev, dt, rdt);
   else if (ev.k === 'park') parkUpdate(g, ev, dt, rdt);
+  else if (isMini(ev)) miniUpdate(g, ev, dt, rdt);
 }
 // fetch: the kid throws 3 balls that arc over Tugg's head; catch them in the air
 // where the kid stands: well clear of Tugg, and left of the Jump button when it overlaps the street
@@ -2294,6 +2311,364 @@ function drawParkGate(g, ev) {
   ctx.restore();
   T('DOG PARK', x + 60, GY - 174, 24, '#fff', 'center');
 }
+/* ---------- Mini games (Thomas, v2.2.8): Howl-Along (tap on the beat) and Tugg-of-War (tap fast) ----------
+   Both run like the dog park: a lead-in on the street (gate), a white flash to a close-up scene, a 3-2-1 with the
+   instructions (count), the game (run) and the result (exit). They share g.park with the dog park, so everything
+   that waits for the dog park (spawns, stops, laps, the raccoon, plants) waits for them too. The walk stands still
+   during the close-up and nobody loses a heart. All state is plain data so a saved walk can carry it. */
+const MINI = ['park', 'howl', 'tow'], GS = 378; // GS: the sidewalk line in the close-up scenes
+const isMini = ev => !!ev && (ev.k === 'howl' || ev.k === 'tow');
+// canvas x of the Jump button's left edge, in the picture's own (possibly mirrored) space; W when it is not on that side
+function btnLeft() {
+  const btn = $('bJump'); if (!btn || !btn.offsetParent) return W;
+  const cr = cv.getBoundingClientRect(), br = btn.getBoundingClientRect(); if (br.top > cr.bottom || br.bottom < cr.top) return W;
+  let a = (br.left - cr.left) / S, b = (br.right - cr.left) / S; if (G && !G.demo && (G.dirK || 0) > .5) [a, b] = [W - b, W - a];
+  return a < W / 2 ? W : Math.min(W, a);
+}
+function miniTreats(g, n) { addTreats(g, n); earn(g); g.got.bone = (g.got.bone || 0) + n; mprog('bone', n); while (g.treats >= g.nextLife) { g.nextLife += 25; if (g.lives < 5) { g.lives++; pop(W / 2, H * .25, 'Extra life!', '#ff5c8a', 28); sfx('life'); } } }
+function miniFx(ev, x, y, n, ch, c) { for (let i = 0; i < n; i++) ev.fx.push({ x: x + R(-8, 8), y: y + R(-6, 6), vx: R(-70, 70), vy: R(-150, -60), t: 0, max: R(.7, 1.1), ch: Array.isArray(ch) ? pick(ch) : ch, c: Array.isArray(c) ? pick(c) : c }); }
+function miniStart(g, k, ev) {
+  if (k === 'howl') {
+    const bpm = Math.min(126, 100 + 6 * (g.howlN || 0)); g.howlN = (g.howlN || 0) + 1;
+    Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, bt: 0, beat: 60 / bpm, step: -1, notes: howlNotes(), hits: 0, miss: 0, combo: 0, choir: 0, choirK: 0, sing: 0, wince: 0, strum: 0, fb: null, res: null, fx: [] });
+    banner('A busker!', 'Tugg loves this song · tap on the beat to howl along', '#ffb86b', 3);
+  } else {
+    const rv = pick(RIVALS.filter(r => r.id !== g.lastRival)); g.lastRival = rv.id;
+    Object.assign(ev, { dur: 99, phase: 'gate', pt: 0, gateT: 3, exitT: 2.8, rv: rv.id, p: 0, sh: 0, run: 10, taps: 0, yank: 0, surge: 0, surgeT: R(1.6, 2.4), pull: rv.pull * (1 + .09 * Math.min(5, g.towW || 0)), win: false, res: null, fx: [] });
+    banner('A stick!', rv.nm + ' wants it too · tap as fast as you can', '#ffd23f', 3); critter('yap');
+  }
+  g.park = ev;
+}
+function miniUpdate(g, ev, dt, rdt) {
+  ev.pt += rdt;
+  const go = ph => { ev.phase = ph; ev.pt = 0; jumpLabel(); };
+  if (ev.phase === 'gate') { if (ev.pt > ev.gateT) { go('count'); g.obs = []; g.items = []; g.walls = []; g.d.y = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.combo = 0; g.jbuf = 0; } return; }
+  if (ev.phase === 'count' && ev.pt > 3) go('run');
+  if (ev.phase === 'exit' && ev.pt > ev.exitT) { endEvent(g); return; }
+  for (const f of ev.fx) { f.t += rdt; f.x += f.vx * rdt; f.y += f.vy * rdt; f.vy += 60 * rdt; }
+  ev.fx = ev.fx.filter(f => f.t < f.max);
+  if (ev.fb && (ev.fb.t -= rdt) <= 0) ev.fb = null;
+  (ev.k === 'howl' ? howlTick : towTick)(g, ev, rdt, go);
+}
+function miniTap(g, ev) { if (ev.phase === 'run') (ev.k === 'howl' ? howlTap : towTap)(g, ev); }
+function miniResult(ev) { // big result words over the scene
+  const r = ev.res; if (!r || ev.phase !== 'exit') return; const a = Math.min(1, ev.pt * 4), k = 1 + Math.max(0, .25 - ev.pt) * 1.6;
+  ctx.save(); ctx.globalAlpha = a * .3; ctx.fillStyle = '#16121a'; ctx.fillRect(-60, -60, W + 120, H + 120); ctx.globalAlpha = a;
+  ctx.translate(W / 2, 150); ctx.scale(k, k); T(r.t, 0, 0, 44, r.c, 'center', W - 60); if (r.s) T(r.s, 0, 44, 21, '#fff', 'center', W - 60); ctx.restore();
+}
+function miniCount(ev, title, c, line, hint) {
+  if (ev.phase !== 'count') return;
+  ctx.fillStyle = 'rgba(22,18,26,.4)'; ctx.fillRect(-60, -60, W + 120, H + 120);
+  const py = Math.min(HUDY, 60);
+  T(title, W / 2, 50 + py, 40, c, 'center', HUDW);
+  T(line, W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
+  T(hint, W / 2, 128 + py, 18, '#fff', 'center', HUDW);
+  T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 186 + py, 70, '#fff', 'center');
+}
+function miniFxDraw(ev) { for (const f of ev.fx) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / f.max); T(f.ch, f.x, f.y, 26, f.c, 'center'); ctx.restore(); } }
+// the street behind both close-ups: a row of house fronts with big windows, a fence and the sidewalk. Returns the windows
+function miniStreet(g, sky, wy) {
+  const gr = ctx.createLinearGradient(0, 0, 0, GS); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]);
+  ctx.fillStyle = gr; ctx.fillRect(-60, -60, W + 120, H + 120);
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.6)'; for (const [cx, cy, r] of [[W * .2, 46, 30], [W * .62, 30, 24], [W * .86, 70, 28]]) { ctx.beginPath(); ctx.ellipse(cx + Math.sin(g.t * .2 + cx) * 8, cy, r * 1.9, r * .6, 0, 0, 7); ctx.ellipse(cx + r * .6, cy - r * .35, r, r * .55, 0, 0, 7); ctx.fill(); } ctx.restore();
+  const wins = [], HW2 = 236, n = Math.ceil((W + 80) / HW2), x0 = (W - n * HW2) / 2;
+  ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * HW2, top = wy - 34, c = HOUSE[(i * 2 + 1) % HOUSE.length], rc = ROOF[i % ROOF.length];
+    P(rc, () => { ctx.moveTo(x - 6, top + 4); ctx.lineTo(x + HW2 / 2, top - 74); ctx.lineTo(x + HW2 + 6, top + 4); ctx.closePath(); });
+    P(c, () => ctx.rect(x + 6, top, HW2 - 12, GS - top));
+    P('#fff8e7', () => ctx.rect(x + 6, top, HW2 - 12, 10));
+    for (const wx of [x + 30, x + 136]) {
+      P('#fff8e7', () => RR(wx - 6, wy - 6, 82, 76, 6)); P('#8fc9ef', () => ctx.rect(wx, wy, 70, 64));
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.moveTo(wx + 8, wy + 2); ctx.lineTo(wx + 26, wy + 2); ctx.lineTo(wx + 6, wy + 40); ctx.lineTo(wx + 2, wy + 40); ctx.lineTo(wx + 2, wy + 14); ctx.closePath(); ctx.fill(); ctx.restore();
+      P('#fff8e7', () => ctx.rect(wx - 8, wy + 64, 86, 8));
+      wins.push({ x: wx + 35, y: wy, w: 70, h: 64 });
+    }
+  }
+  return wins;
+}
+function miniGround(g) {
+  // picket fence, then the sidewalk and curb
+  ctx.lineWidth = 3; ctx.strokeStyle = OL;
+  for (let x = -20; x < W + 30; x += 30) P('#fff8e7', () => { ctx.moveTo(x, GS - 8); ctx.lineTo(x, GS - 58); ctx.lineTo(x + 12, GS - 70); ctx.lineTo(x + 24, GS - 58); ctx.lineTo(x + 24, GS - 8); ctx.closePath(); });
+  P('#e9dfc8', () => ctx.rect(-60, GS - 40, W + 120, 9));
+  P('#d9d4c7', () => ctx.rect(-60, GS - 12, W + 120, H - GS + 80));
+  ctx.save(); ctx.strokeStyle = 'rgba(22,18,26,.25)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 40; x < W + 60; x += 150) { ctx.moveTo(x, GS - 12); ctx.lineTo(x - 26, H + 10); } ctx.stroke(); ctx.restore();
+}
+// a dog's head, facing right, about 18 px in radius. Used for the neighbours in the windows and for the rival dogs
+function muttHead(o) {
+  const hw = o.howl || 0;
+  ctx.save(); ctx.rotate(-hw * .75);
+  if (o.ear === 'flop') P(o.c2, () => E(-9, 5, 8, 15, .3));
+  if (o.ear === 'up') P(o.c2, () => { ctx.moveTo(-13, -8); ctx.lineTo(-12, -33); ctx.lineTo(3, -15); ctx.closePath(); });
+  P(o.c, () => E(0, 0, 18, 17));
+  P(o.c, () => E(8, 9 + hw * 7, 13, 6));
+  if (hw > .05) P('#5a1420', () => E(18, 7 + hw * 3, 9, 2 + hw * 5));
+  P(o.c, () => { ctx.moveTo(2, -4); ctx.quadraticCurveTo(30, -8, 32, 3); ctx.quadraticCurveTo(28, 10, 4, 8); ctx.closePath(); });
+  P('#000', () => E(30, -1, 4.5, 3.5));
+  if (o.ear === 'pom') { P(o.c, () => { E(-4, -17, 12, 10); E(-14, -2, 8, 11); }); P('#ff7fb3', () => { ctx.moveTo(-2, -26); ctx.lineTo(-11, -32); ctx.lineTo(-11, -20); ctx.closePath(); ctx.moveTo(-2, -26); ctx.lineTo(7, -32); ctx.lineTo(7, -20); ctx.closePath(); }); }
+  if (hw > .5 || o.shut) { ctx.beginPath(); ctx.arc(7, -6, 4.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+  else { P('#fff', () => E(7, -7, 6, 6)); ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(9 + (o.look || 0), -7, 2.2, 0, 7); ctx.fill(); if (o.mad) { ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(14, -10); ctx.stroke(); } }
+  ctx.restore();
+}
+const MUTTS = [{ c: '#e8b266', c2: '#b9793a', ear: 'up' }, { c: '#fbf7ff', c2: '#e6dcf5', ear: 'pom' }, { c: '#a9a39b', c2: '#6f6a64', ear: 'flop' }, { c: '#c8955a', c2: '#7a4a24', ear: 'flop' }, { c: '#f2f2f2', c2: '#333', ear: 'up' }, { c: '#8c6a4a', c2: '#5a3a22', ear: 'flop' }];
+// the other dog in Tugg-of-War, whole body, facing right (the caller mirrors it)
+const RIVALS = [
+  { id: 'biscuit', nm: 'Biscuit', s: .8, pull: .15, sg: [1.3, 2], sk: 1.5, c: '#e8b266', c2: '#b9793a', ear: 'up', col: '#e23b3b' },
+  { id: 'duchess', nm: 'Duchess', s: 1, pull: .18, sg: [2, 3], sk: 1.1, c: '#fbf7ff', c2: '#e6dcf5', ear: 'pom', col: '#ff7fb3' },
+  { id: 'tank', nm: 'Tank', s: 1.12, pull: .21, sg: [2.8, 4], sk: .8, c: '#a9a39b', c2: '#6f6a64', ear: 'flop', col: '#2a2a2a', wide: 1 }];
+function drawRival(rv, o) {
+  ctx.save(); ctx.scale(rv.s, rv.s); ctx.rotate(o.lean || 0); ctx.lineWidth = 3.5 / rv.s; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const bw = rv.wide ? 37 : 31, bh = rv.wide ? 22 : 18, br = o.brace || 0, a = Math.sin(o.ph || 0) * .5 * (1 - br);
+  const leg = (lx, r, c) => { ctx.save(); ctx.translate(lx, -24); ctx.rotate(r); P(c, () => RR(-5.5, 0, 11, 25, 4)); if (rv.ear === 'pom') P(c, () => E(0, 19, 8, 6)); else P(c, () => E(3, 25, 8, 4)); ctx.restore(); };
+  ctx.save(); ctx.translate(-bw + 3, -42); ctx.rotate(-.9 + Math.sin(o.t * (o.wag || 12)) * .35); P(rv.c, () => RR(-4, -22, 8, 24, 4)); if (rv.ear === 'pom') P(rv.c, () => E(0, -24, 8, 8)); ctx.restore();
+  leg(-bw + 12, -br * .3 + a, rv.c2); leg(bw - 14, -br * .34 - a, rv.c2);
+  P(rv.c, () => E(0, -36, bw, bh));
+  if (rv.ear === 'pom') P(rv.c, () => { E(-bw + 10, -40, 13, 14); E(bw - 12, -40, 14, 15); });
+  leg(-bw + 22, -br * .3 - a, rv.c); leg(bw - 5, -br * .34 + a, rv.c);
+  ctx.save(); ctx.translate(bw + 2, -58 + (o.hy || 0)); ctx.rotate(o.hr || 0);
+  P(rv.col, () => RR(-17, 2, 9, 20, 4)); if (rv.id === 'tank') { ctx.save(); ctx.fillStyle = '#ddd'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-12.5, 6 + i * 6, 1.8, 0, 7); ctx.fill(); } ctx.restore(); }
+  ctx.scale(rv.wide ? 1.2 : 1.05, rv.wide ? 1.2 : 1.05); muttHead({ c: rv.c, c2: rv.c2, ear: rv.ear, mad: o.mad, shut: o.shut, howl: o.open || 0 });
+  ctx.restore(); ctx.restore();
+}
+// the busker, in the same style as Brian and the mail carrier (yellow skin, tall head, joined eyes, overbite), with a beanie,
+// a beard and a guitar. Drawn facing right, then mirrored so he faces Tugg
+function drawBusker(x, y, s, t, strum, sing) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(-s, s); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const JN = '#4b5f8a', GRN = '#3fae45', tap = Math.max(0, strum) * .35;
+  P(JN, () => RR(-13, -46, 12, 44, 4)); P('#2a2a2a', () => E(-4, 0, 12, 5.5));
+  ctx.save(); ctx.translate(4, -46); P(JN, () => RR(0, 0, 12, 44, 4)); ctx.translate(4, 44); ctx.rotate(-tap); P('#2a2a2a', () => E(8, 0, 12, 5.5)); ctx.restore();
+  P(GRN, () => RR(-17, -92, 34, 52, 12));
+  ctx.save(); ctx.strokeStyle = '#2f8f3f'; ctx.lineWidth = 2; ctx.beginPath(); for (const lx of [-8, 0, 8]) { ctx.moveTo(lx, -90); ctx.lineTo(lx, -42); } ctx.moveTo(-16, -74); ctx.lineTo(16, -74); ctx.moveTo(-16, -58); ctx.lineTo(16, -58); ctx.stroke(); ctx.restore();
+  // guitar: neck up and forward, body on the hip
+  ctx.save(); ctx.translate(6, -60); ctx.rotate(-.42); P('#7a4a24', () => RR(8, -5, 64, 9, 3)); P('#3a2412', () => RR(70, -9, 17, 16, 4)); ctx.restore();
+  blob('#e0a050', () => { E(-8, -54, 21, 18); E(12, -60, 15, 13); }, 6);
+  P('#3a2412', () => E(4, -58, 6.5, 6.5));
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (const d of [-2.5, 0, 2.5]) { ctx.moveTo(-14, -52 + d); ctx.lineTo(70, -90 + d); } ctx.stroke(); ctx.restore();
+  // fretting arm out along the neck, strumming arm over the sound hole
+  ctx.save(); ctx.translate(12, -84); ctx.rotate(-1.25); P(GRN, () => RR(-6, 0, 12, 18, 5)); P(SKIN, () => RR(-4.5, 15, 9, 18, 4.5)); P(SKIN, () => E(0, 36, 6.5, 6.5)); ctx.restore();
+  ctx.save(); ctx.translate(-12, -84); ctx.rotate(-.25 + strum * .32); P(GRN, () => RR(-6, 0, 12, 18, 5)); ctx.translate(0, 16); ctx.rotate(-.95); P(SKIN, () => RR(-4.5, 0, 9, 17, 4.5)); P(SKIN, () => E(0, 20, 6.5, 6.5)); ctx.restore();
+  // head: neck, beard, tall head, overbite, bulb nose, joined eyes, beanie
+  const bob = Math.max(0, strum) * 2; ctx.translate(0, bob);
+  P(SKIN, () => RR(-6, -100, 13, 12, 4));
+  P('#8a5a2a', () => { ctx.moveTo(-15, -118); ctx.quadraticCurveTo(-14, -84, 8, -84); ctx.quadraticCurveTo(30, -86, 30, -106); ctx.closePath(); });
+  P(SKIN, () => RR(-14, -144, 30, 46, 14));
+  P(SKIN, () => E(-13, -114, 5.5, 7.5)); ctx.beginPath(); ctx.arc(-13, -114, 3, -1.2, 1.6); ctx.stroke();
+  P(SKIN, () => { ctx.moveTo(-4, -114); ctx.quadraticCurveTo(30, -118, 29, -106); ctx.quadraticCurveTo(26, -97, 4, -98); ctx.quadraticCurveTo(-8, -100, -4, -114); });
+  if (sing > .05) P('#5a1f1f', () => E(18, -103, 6, 2 + sing * 3.5)); else { ctx.beginPath(); ctx.moveTo(8, -104); ctx.quadraticCurveTo(18, -99, 27, -105); ctx.stroke(); }
+  P(SKIN, () => RR(16, -127, 16, 10, 5));
+  P('#fff', () => E(9, -130, 9, 9)); P('#fff', () => E(24, -130, 9, 9));
+  ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(11.5, -129, 2, 0, 7); ctx.arc(26.5, -129, 2, 0, 7); ctx.fill();
+  if (XMAS) santaHat(-17, -140, 36, -30, -174);
+  else { P('#e23b3b', () => { ctx.moveTo(-16, -138); ctx.quadraticCurveTo(-18, -166, 2, -166); ctx.quadraticCurveTo(22, -166, 19, -138); ctx.closePath(); }); P('#b82a2a', () => RR(-17, -144, 37, 9, 4)); P('#fff8e7', () => E(1, -168, 5.5, 5.5)); }
+  ctx.restore();
+}
+function drawGuitarCase(x, y, s, n) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+  P('#3a2412', () => { ctx.moveTo(-44, 0); ctx.lineTo(-36, -38); ctx.lineTo(40, -44); ctx.lineTo(46, 0); ctx.closePath(); });
+  P('#b82a2a', () => { ctx.moveTo(-36, -4); ctx.lineTo(-30, -32); ctx.lineTo(34, -37); ctx.lineTo(39, -4); ctx.closePath(); });
+  P('#3a2412', () => RR(-48, -4, 98, 12, 4)); P('#b82a2a', () => RR(-42, -2, 86, 6, 3));
+  // tips: bones, of course. One more for every beat Tugg hits
+  for (let i = 0; i < Math.min(n, 9); i++) { ctx.save(); ctx.translate(-26 + (i % 5) * 13, -6 - Math.floor(i / 5) * 9 - (i % 2) * 3); ctx.rotate((i * 1.7) % 1.2 - .6); ctx.scale(.55, .55); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore(); }
+  ctx.restore();
+}
+function pawIcon(x, y, r, fill, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+  blob(fill, () => { E(0, r * .28, r * .56, r * .46); E(-r * .64, -r * .16, r * .22, r * .28, -.45); E(-r * .23, -r * .58, r * .22, r * .29, -.12); E(r * .23, -r * .58, r * .22, r * .29, .12); E(r * .64, -r * .16, r * .22, r * .28, .45); }, 5);
+  ctx.restore();
+}
+// Tugg in the close-ups: scaled, and tipped about his back paws (negative = front end up)
+function miniTug(x, y, s, rot, o) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(40, 0); ctx.rotate(rot); ctx.translate(-40, 0); drawTug(0, 0, o); ctx.restore(); }
+const tugPt = (x, y, s, rot, lx, ly) => { const dx = lx - 40, c = Math.cos(rot), n = Math.sin(rot); return [x + s * (40 + dx * c - ly * n), y + s * (dx * n + ly * c)]; };
+function miniLeash(a, b, sag) { ctx.save(); ctx.lineCap = 'round'; for (const [lw, c] of [[7, OL], [3.5, '#d6402f']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + sag, b[0], b[1]); ctx.stroke(); } ctx.restore(); }
+function miniBrian(x, y, s, o) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const h = drawBrian(0, 0, o); ctx.restore(); return [x + h[0] * s, y + h[1] * s]; }
+
+/* ----- Howl-Along: paw prints slide along a track to a ring over Tugg's head; tap as each one lands and he howls the tune ----- */
+const HOWL_W = .17, HOWL_P = .075, HOWL_PPB = 150; // good and perfect windows (sec), track speed (px per beat)
+const HOWL_CH = [[48, [60, 64, 67]], [43, [59, 62, 67]], [45, [60, 64, 69]], [41, [60, 65, 69]], [48, [60, 64, 67]]]; // C G Am F C: bass, chord
+const HOWL_PAT = [
+  [[0, 4], [0, 4, 6], [0, 2, 4, 6], [0, 2, 4, 5, 6], [0, 2, 4]],
+  [[0, 4], [0, 2, 4], [0, 4, 6, 7], [0, 2, 3, 4, 6], [0, 2, 4]],
+  [[0, 4], [0, 4, 6], [0, 2, 4, 6], [0, 1, 2, 4, 6], [0, 2, 4]]];
+function howlNotes() {
+  const pat = pick(HOWL_PAT), out = [];
+  pat.forEach((bar, bi) => bar.forEach((pos, j) => out.push({ b: (bi + 1) * 4 + pos / 2, m: HOWL_CH[bi][1][(j + bi) % 3], st: 0 })));
+  const last = out[out.length - 1]; last.m = 72; last.long = 1;
+  return out;
+}
+function howlBand(ev, st) { // the busker's guitar: one bar of clicks to count in, then boom-chick
+  ev.strum = st % 2 ? -.6 : 1;
+  if (!AC) return; const t = AC.currentTime + .005, bar = Math.floor(st / 8), pos = st % 8;
+  if (bar === 0) { if (pos % 2 === 0) { tone(pos === 0 ? 1500 : 1100, t, .06, 'square', .09); noise(t, .04, .12, master, 4000); } return; }
+  if (bar > 6) return;
+  const ch = HOWL_CH[Math.min(4, bar - 1)], end = bar === 6;
+  if (end) { if (pos === 0) { tone(mf(ch[0] + 12), t, 1.2, 'triangle', .3); ch[1].forEach((m, i) => tone(mf(m), t + i * .03, 1.4, 'sawtooth', .06)); } return; }
+  if (pos % 4 === 0) { tone(mf(ch[0] + 12), t, .4, 'triangle', .32); tone(mf(ch[0] + 24), t, .25, 'square', .04); }
+  else if (pos % 2 === 0) ch[1].forEach((m, i) => tone(mf(m), t + i * .014, .22, 'sawtooth', .055));
+  else ch[1].slice(1).forEach((m, i) => tone(mf(m + 12), t + i * .01, .09, 'triangle', .035));
+}
+function howlVoice(ev, n, perfect) {
+  if (!AC) return; const t = AC.currentTime + .005, f = mf(n.m), d = n.long ? 1.5 : Math.min(.42, ev.beat * .8);
+  voice(t, n.long ? [f * .7, f, f * 1.02, f, f * .9] : [f * .8, f, f, f * .96], d, 'sawtooth', perfect ? .5 : .4, f * 2.2, f * 2.8, 1.4);
+  if (ev.choir >= 2) voice(t + .03, [f * 1.2, f * 1.5, f * 1.5], d, 'triangle', .16, f * 3, f * 3.4, 1.5);
+  if (ev.choir >= 4) voice(t + .05, [f * 1.7, f * 2, f * 2], d, 'triangle', .12, f * 3.6, f * 4, 1.5);
+}
+function howlTick(g, ev, rdt, go) {
+  ev.sing = Math.max(0, ev.sing - rdt * (ev.singSlow ? .7 : 2.8)); ev.wince = Math.max(0, ev.wince - rdt); ev.strum += (0 - ev.strum) * Math.min(1, rdt * 9);
+  ev.choirK += (ev.choir - ev.choirK) * Math.min(1, rdt * 7);
+  if (ev.phase !== 'run') return;
+  ev.bt += rdt; const st = Math.floor(ev.bt / (ev.beat / 2));
+  if (st !== ev.step) { ev.step = st; howlBand(ev, st); }
+  for (const n of ev.notes) if (!n.st && ev.bt - n.b * ev.beat > HOWL_W) { n.st = 3; ev.miss++; ev.combo = 0; ev.choir = Math.max(0, ev.choir - 1); ev.fb = { text: 'Missed!', c: '#ff9a9a', t: .55 }; }
+  if (ev.bt > (ev.notes[ev.notes.length - 1].b + 2.2) * ev.beat) {
+    const all = ev.notes.length, ok = ev.hits >= all * .6;
+    if (ev.miss === 0) { const p = 500 * mult(g); g.score += p; miniTreats(g, 5); ev.choir = 99; ev.res = { t: 'The whole street is singing!', s: 'Every beat! +' + p + ' · 🦴 +5', c: '#ffd23f' }; ach('howlp'); sfx('life'); setTimeout(() => sfx('wall'), 300); miniFx(ev, W / 2, 230, 14, ['♪', '♫'], ['#ffd23f', '#ff9ec4', '#7fe0ff', '#fff']); }
+    else if (ok) { const p = 200 * mult(g); g.score += p; ev.res = { t: 'Nice duet!', s: ev.hits + ' of ' + all + ' beats · +' + p, c: '#7dff8a' }; sfx('life'); }
+    else ev.res = { t: 'Tugg needs practice', s: ev.hits + ' of ' + all + ' beats · the busker plays again soon', c: '#fff' };
+    if (ok) mprog('howl');
+    go('exit');
+  }
+}
+function howlTap(g, ev) {
+  let best = null, bd = HOWL_W;
+  for (const n of ev.notes) { if (n.st) continue; const d = Math.abs(n.b * ev.beat - ev.bt); if (d <= bd) { bd = d; best = n; } }
+  const L = howlLay();
+  if (!best) { // off the beat: a sour little yelp, and the neighbours stop to listen
+    if (ev.bt < 3.2 * ev.beat) return; // still counting in
+    ev.combo = 0; ev.wince = .5; ev.fb = { text: 'Off the beat!', c: '#ff9a9a', t: .5 };
+    if (AC) voice(AC.currentTime, [330, 250], .12, 'square', .12, 900, 700, 2);
+    return;
+  }
+  const perfect = bd <= HOWL_P; best.st = perfect ? 1 : 2; ev.hits++; ev.combo++;
+  ev.choir = Math.max(ev.choir, Math.min(5, Math.floor(ev.combo / 3)));
+  ev.sing = 1; ev.singSlow = !!best.long;
+  const p = (perfect ? 50 : 25) * mult(g); g.score += p; miniTreats(g, 1);
+  ev.fb = { text: perfect ? 'Perfect! +' + p : 'Good +' + p, c: perfect ? '#ffd23f' : '#7dff8a', t: .55 };
+  howlVoice(ev, best, perfect);
+  miniFx(ev, L.TX, L.LY, perfect ? 3 : 2, ['♪', '♫'], perfect ? '#ffd23f' : '#fff');
+}
+function howlLay() {
+  const s = W < 760 ? 1 : 1.12, ox = Math.max(0, (W - 640) * .1), x0 = 92 + ox, TX = x0 + 205 * s, LY = Math.max(140, Math.min(168, HUDR + 20));
+  return { s, bx: 44 + ox, x0, TX, LY, kx: Math.max(TX + 135 * s, Math.min(W - 130, btnLeft() - 62 * s)) };
+}
+function drawHowl(g, ev) {
+  const L = howlLay(), s = L.s, run = ev.phase === 'run', beatPh = run ? (ev.bt / ev.beat) % 1 : 1, pulse = Math.max(0, 1 - beatPh * 3.2);
+  const wins = miniStreet(g, ['#ff9d5c', '#ffe6b0'], L.LY + 36);
+  // the neighbours: one more dog pops up in a window for every 3 beats in a row; a miss sends one back down
+  const order = wins.map((w, i) => i).sort((a, b) => Math.abs(wins[a].x - W * .58) - Math.abs(wins[b].x - W * .58));
+  order.forEach((wi, n) => { const w = wins[wi], k = Math.max(0, Math.min(1, ev.choirK - n)); if (k <= .02) return;
+    const m = MUTTS[wi % MUTTS.length], sing = ev.choir > 50 ? .6 + .4 * Math.sin(g.t * 9 + wi) : ev.sing;
+    ctx.save(); ctx.beginPath(); ctx.rect(w.x - w.w / 2, w.y, w.w, w.h); ctx.clip(); ctx.lineWidth = 3; ctx.strokeStyle = OL;
+    ctx.translate(w.x - 6, w.y + w.h + 22 - k * 54 - sing * 4); if (wi % 2) ctx.scale(-1, 1); P(m.c, () => RR(-15, 10, 30, 50, 10)); muttHead({ ...m, howl: sing }); ctx.restore(); });
+  miniGround(g);
+  drawGuitarCase(L.kx - 96 * s, GS + 30, s, ev.hits);
+  drawBusker(L.kx, GS + 6, s * 1.08, g.t, ev.strum, run ? pulse : 0);
+  // Brian holds the leash and nods along; he winces at a sour note
+  const hand = miniBrian(L.bx, GS + 8 + pulse * 2.5, s, { t: g.t, ph: 0, air: false, lean: -.04, hurt: ev.wince > 0 });
+  const rot = -.1 - ev.sing * .1, hr = -.3 - ev.sing * .6, ty = GS + 10;
+  miniLeash(hand, tugPt(L.x0, ty, s, rot, 107, -62), 26);
+  miniTug(L.x0, ty, s, rot, { ph: 0, air: false, t: g.t, hr, howl: ev.sing, tongue: ev.sing < .05 });
+  // the beat track
+  const V = HOWL_PPB / ev.beat, TX = L.TX, LY = L.LY;
+  ctx.save(); ctx.fillStyle = 'rgba(22,18,26,.66)'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2.5; ctx.beginPath(); RR(TX - 44, LY - 28, W + 120 - TX, 56, 28); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let b = Math.ceil(ev.bt / ev.beat); b < ev.bt / ev.beat + (W - TX) / HOWL_PPB + 1; b++) { const x = TX + (b * ev.beat - ev.bt) * V; if (x > TX + 34) { ctx.moveTo(x, LY - 16); ctx.lineTo(x, LY + 16); } }
+  ctx.stroke(); ctx.restore();
+  { const r = 25 + pulse * 4 + ev.sing * 3; ctx.save(); ctx.lineWidth = 9; ctx.strokeStyle = OL; ctx.beginPath(); ctx.arc(TX, LY, r, 0, 7); ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = ev.sing > .3 ? '#ffd23f' : '#fff'; ctx.stroke(); ctx.restore(); }
+  for (const n of ev.notes) { const x = TX + (n.b * ev.beat - ev.bt) * V; if (x > W + 50 || x < TX - 70 || n.st === 1 || n.st === 2) continue;
+    ctx.save(); if (n.st === 3) ctx.globalAlpha = Math.max(0, 1 - (TX - x) / 60) * .7;
+    if (n.long && !n.st) { ctx.fillStyle = 'rgba(255,210,63,.55)'; ctx.beginPath(); RR(x, LY - 9, 110, 18, 9); ctx.fill(); }
+    pawIcon(x, LY, n.long ? 23 : 19, n.st === 3 ? '#8a8794' : n.long ? '#ffd23f' : '#fff8e7', -Math.PI / 2 + Math.sin(n.b * 7) * .12); ctx.restore(); }
+  if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, TX + 6, LY + 46 - (0.55 - ev.fb.t) * 14, 22, ev.fb.c, 'center'); ctx.restore(); }
+  miniFxDraw(ev);
+  if (ev.sing > .25) { const m = tugPt(L.x0, ty, s, rot, 108 + 64 * Math.cos(hr) + 10 * Math.sin(hr), -70 + 64 * Math.sin(hr) - 10 * Math.cos(hr)); T('AWOOO!', m[0] + 34, m[1] - 4 - (1 - ev.sing) * 10, 15 + ev.sing * 7, '#fff', 'center'); }
+  if (run) { const py = Math.min(HUDY, 60); T('🎵 Howl-Along', W / 2, 30 + py, 24, '#ffb86b', 'center', HUDW); T(ev.bt < 4 * ev.beat ? 'Get ready… tap when a paw lands in the ring' : 'Beats ' + ev.hits + ' of ' + ev.notes.length + (ev.choir > 0 ? ' · ' + Math.min(5, ev.choir) + (ev.choir > 1 ? ' dogs' : ' dog') + ' singing along' : ''), W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
+  miniCount(ev, 'HOWL-ALONG', '#ffb86b', 'TAP ON THE BEAT', '🐾  tap when a paw print lands in the ring');
+  miniResult(ev);
+}
+
+/* ----- Tugg-of-War: another dog has the other end of Tugg's stick. Every tap is a pull; drag it over before the time runs out ----- */
+const TOW_TAP = .07;
+function towTick(g, ev, rdt, go) {
+  ev.yank = Math.max(0, ev.yank - rdt * 7); ev.surge = Math.max(0, ev.surge - rdt); ev.sh += (ev.p - ev.sh) * Math.min(1, rdt * 10);
+  if (ev.phase !== 'run') return;
+  const rv = RIVALS.find(r => r.id === ev.rv);
+  ev.run -= rdt;
+  if (ev.pt > .5) ev.p -= ev.pull * (ev.surge > 0 ? 1 + rv.sk * 1.3 : 1) * rdt;
+  if ((ev.surgeT -= rdt) <= 0) { ev.surge = .6; ev.surgeT = R(rv.sg[0], rv.sg[1]); critter('growl'); g.shake = .12; ev.fb = { text: rv.nm + ' yanks back!', c: '#ff9a9a', t: .7 }; }
+  if (ev.p >= 1) {
+    ev.p = 1; ev.win = true; g.towW = (g.towW || 0) + 1; const left = Math.max(0, Math.ceil(ev.run)), p = (400 + 40 * left) * mult(g); g.score += p; miniTreats(g, 8); mprog('tow');
+    ev.res = { t: 'Tugg wins the stick!', s: '+' + p + ' · 🦴 +8' + (left ? ' · ' + left + ' sec to spare' : ''), c: '#ffd23f' }; sfx('life'); setTimeout(() => sfx('wall'), 300); const L = towLay(ev); miniFx(ev, L.cx - 80, GS - 130, 12, ['★', '✦'], ['#ffd23f', '#ff9ec4', '#7fe0ff', '#fff']); go('exit');
+  } else if (ev.p <= -1 || ev.run <= 0) {
+    ev.win = false; ev.res = { t: rv.nm + ' gets the stick', s: ev.run <= 0 ? 'Out of time · tap faster next time!' : 'Dragged over the line · tap faster next time!', c: '#fff' }; critter('yap'); go('exit');
+  }
+}
+function towTap(g, ev) {
+  ev.p += TOW_TAP; ev.taps++; ev.yank = 1;
+  if (AC) tone(150 + (ev.taps % 3) * 18, AC.currentTime, .07, 'sawtooth', .1, master, 85);
+  const L = towLay(ev); ev.fx.push({ x: L.tx + R(30, 60) * L.s, y: GS + 6, vx: R(-90, -30), vy: R(-70, -30), t: 0, max: .4, ch: '•', c: '#b9b2a3' });
+}
+function towLay(ev) {
+  const s = W < 760 ? 1 : 1.18, rv = RIVALS.find(r => r.id === ev.rv), cx = Math.max(292, Math.min(W * .47, btnLeft() - 200 * s)), sh = -ev.sh * 58 * s;
+  return { s, rv, cx, sh, tx: cx - 205 * s + sh, rx: cx + (45 + 62 * rv.s) * s + sh };
+}
+function drawTow(g, ev) {
+  const L = towLay(ev), s = L.s, rv = L.rv, run = ev.phase === 'run', ex = ev.phase === 'exit', won = ex && ev.win, lost = ex && !ev.win;
+  miniStreet(g, ['#62bdf5', '#d9f2ff'], 176);
+  miniGround(g);
+  // chalk line on the sidewalk
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => { ctx.moveTo(L.cx - 5, GS - 12); ctx.lineTo(L.cx + 5, GS - 12); ctx.lineTo(L.cx - 14, H + 20); ctx.lineTo(L.cx - 30, H + 20); ctx.closePath(); }); ctx.restore();
+  const strain = run ? 1 : 0, yk = ev.yank, sg = ev.surge > 0 ? 1 : 0, ty = GS + 10;
+  const hop = won ? Math.abs(Math.sin(ev.pt * 9)) * 16 : 0;
+  const trot = lost ? ev.pt * 150 : 0, rx = L.rx + trot + (sg ? -4 * s : 0) + yk * -5 * s, tx = L.tx - yk * 5 * s + sg * 7 * s;
+  const rot = won ? -.14 : lost ? .02 : -(.1 * strain + .05 * yk) + sg * .05;
+  // Brian hangs on to the leash behind Tugg
+  const bx = Math.max(36, tx - 62 * s), hand = miniBrian(bx, GS + 8, s, { t: g.t, ph: run ? Math.sin(g.t * 20) * .3 : 0, air: false, lean: run ? -.16 - yk * .05 : 0, scream: sg || won, hurt: lost });
+  miniLeash(hand, tugPt(tx, ty - hop, s, rot, 107, -62), run ? 8 : 24);
+  // the rival, mirrored to face Tugg
+  const rs = s * rv.s, dizzy = won ? Math.min(1, ev.pt * 3) : 0;
+  ctx.save(); ctx.translate(rx, GS + 8); ctx.scale(-s, s);
+  drawRival(rv, { t: g.t, ph: lost ? g.t * 22 : 0, brace: lost ? 0 : won ? 0 : strain, lean: won ? -dizzy * .42 : -(.1 * strain) - sg * .08, mad: run, shut: won, wag: lost ? 22 : 12, hy: 0, hr: won ? 0 : .1 * strain });
+  ctx.restore();
+  const m1 = tugPt(tx, ty - hop, s, rot, 162, -71), mo = rv.wide ? 78 : 71, m2 = lost ? [rx - mo * rs, GS + 8 - 50 * rs] : [rx - (mo - 8) * rs, GS + 8 - (rv.wide ? 60 : 56) * rs];
+  miniTug(tx, ty - hop, s, rot, { ph: won ? g.t * 14 : 0, air: false, t: g.t, tongue: lost, hr: won ? -.25 : 0 });
+  // the stick: in both mouths while they pull, then with whoever won
+  const stick = (ax, ay, bx2, by2) => { const dx = bx2 - ax, dy = by2 - ay, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, e = 11 * s; ctx.save(); ctx.lineCap = 'round';
+    for (const [lw, c] of [[15 * s, OL], [9 * s, '#8a5a2a']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(ax - ux * e, ay - uy * e); ctx.lineTo(bx2 + ux * e, by2 + uy * e); ctx.stroke(); }
+    ctx.lineWidth = 4 * s; ctx.strokeStyle = OL; ctx.beginPath(); ctx.moveTo(ax + dx * .55, ay + dy * .55 - 5 * s); ctx.lineTo(ax + dx * .55 + 8 * s, ay + dy * .55 - 15 * s); ctx.stroke(); ctx.restore(); };
+  const jit = run ? Math.sin(g.t * 60) * (1 + yk * 2) : 0;
+  if (won) { const c = tugPt(tx, ty - hop, s, rot - .25, 168, -66); stick(c[0] - 34 * s, c[1] + 4, c[0] + 34 * s, c[1] - 6); }
+  else if (lost) stick(m2[0] - 30 * s, m2[1] - 2, m2[0] + 30 * s, m2[1] + 4);
+  else stick(m1[0], m1[1] + jit, m2[0], m2[1] - jit);
+  if (run && yk > .2) T(pick(['TUG!', 'PULL!', 'GRR!'].slice(ev.taps % 3, ev.taps % 3 + 1)), tx + 40 * s, GS - 150 * s - yk * 8, 20, '#fff', 'center');
+  if (sg && run) { T('!', rx - 20 * rs, GS - 96 * rs, 34, '#ff5c5c', 'center'); T('!', rx - 2 * rs, GS - 86 * rs, 26, '#ff5c5c', 'center'); }
+  if (won) for (let i = 0; i < 3; i++) { const a = g.t * 5 + i * 2.1; T('★', rx - 20 * rs + Math.cos(a) * 30, GS - 82 * rs + Math.sin(a) * 9, 18, '#ffd23f', 'center'); }
+  miniFxDraw(ev);
+  // the pull meter: Tugg's end on the left, the rival's on the right
+  if (run || ex) { const py = Math.min(HUDY, 60), bw = Math.min(330, HUDW - 70), mx = W / 2, my = 66 + py, k = Math.max(-1, Math.min(1, ev.sh));
+    T('Tugg-of-War', mx, 26 + py, 24, '#ffd23f', 'center', HUDW);
+    ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+    P('rgba(22,18,26,.6)', () => RR(mx - bw / 2, my - 10, bw, 20, 10));
+    P('#7dff8a', () => RR(mx - bw / 2, my - 10, 26, 20, [10, 0, 0, 10])); P('#ff7a7a', () => RR(mx + bw / 2 - 26, my - 10, 26, 20, [0, 10, 10, 0]));
+    ctx.fillStyle = k > 0 ? '#7dff8a' : '#ff7a7a'; ctx.fillRect(Math.min(mx, mx - k * (bw / 2 - 26)), my - 6, Math.abs(k) * (bw / 2 - 26), 12);
+    ctx.fillStyle = '#fff'; ctx.fillRect(mx - 1.5, my - 10, 3, 20);
+    P('#b9793a', () => RR(mx - k * (bw / 2 - 13) - 16, my - 7, 32, 14, 7));
+    ctx.save(); ctx.translate(mx - bw / 2 - 22, my); ctx.scale(.62, .62); muttHead({ c: BLK, c2: '#0f0f15', ear: 'flop' }); ctx.restore();
+    ctx.save(); ctx.translate(mx + bw / 2 + 22, my); ctx.scale(-.62, .62); muttHead({ c: rv.c, c2: rv.c2, ear: rv.ear, mad: 1 }); ctx.restore();
+    ctx.restore();
+    if (run) { T(Math.max(0, Math.ceil(ev.run)) + ' sec', mx, my + 28, 19, ev.run < 3.5 ? '#ff9a9a' : '#fff', 'center');
+      const f = Math.floor(g.t * 8) % 2, z = 1 + Math.sin(g.t * 18) * .06; ctx.save(); ctx.translate(mx, my + 62); ctx.scale(z, z); T('TAP! TAP! TAP!', 0, 0, 30, f ? '#ffd23f' : '#ff5c8a', 'center', HUDW); ctx.restore();
+      if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 4); T(ev.fb.text, mx, my + 94, 18, ev.fb.c, 'center', HUDW); ctx.restore(); } } }
+  miniCount(ev, 'TUGG-OF-WAR', '#ffd23f', 'TAP AS FAST AS YOU CAN', 'Drag ' + rv.nm + ' over the line before the time runs out');
+  miniResult(ev);
+}
+// the lead-in on the street: the busker, or the other dog with the stick, rolls in from the right and reaches Tugg as the view cuts in
+function drawMiniGate(g, ev) {
+  const x = W + 70 - Math.min(1, ev.pt / ev.gateT) * (W + 70 - (posT(g) + 250));
+  if (ev.k === 'howl') { drawGuitarCase(x - 70, GY, .8, 2); drawBusker(x, GY, .86, g.t, Math.sin(g.t * 9), .5 + .5 * Math.sin(g.t * 9)); T('♪', x - 50 + Math.sin(g.t * 3) * 8, GY - 170 - (g.t * 30 % 30), 24, '#fff', 'center'); T('♫', x + 20, GY - 185 - ((g.t * 30 + 15) % 30), 22, '#ffd23f', 'center'); }
+  else { const rv = RIVALS.find(r => r.id === ev.rv); ctx.save(); ctx.translate(x, GY); ctx.scale(-.9, .9); drawRival(rv, { t: g.t, ph: g.t * 16, wag: 20 }); ctx.restore();
+    ctx.save(); ctx.lineCap = 'round'; const sx = x - 56 * rv.s, sy = GY - 46 * rv.s; for (const [lw, c] of [[12, OL], [7, '#8a5a2a']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(sx - 34, sy + 3); ctx.lineTo(sx + 26, sy - 3); ctx.stroke(); } ctx.restore(); }
+}
 function drawKid(x, y, t, arm) {
   // the fetch kid in the same style as Brian and the mail carrier: yellow skin, tall rounded head, big joined
   // eyes, overbite and bulb nose; backwards red cap, striped tee, shorts, socks and sneakers. Drawn facing
@@ -2415,6 +2790,7 @@ function update(dt) {
     if (Math.random() < rdt * 14) g.parts.push({ k: 'smoke', x: BX + 54 + R(-4, 4), y: g.b.y - 86, vx: R(10, 50), vy: R(-50, -25), life: 1.6, max: 1.6, r: R(6, 11) });
     if (g.smoke <= 0) startWacky(g);
   }
+  if (isMini(g.park) && g.park.phase !== 'gate') spd = 0; // Howl-Along and Tugg-of-War: the walk stands still
   if (g.boss) spd = Math.min(spd, 45); // a standoff with the raccoon: the walk barely moves
   if (g.over) { g.overT += rdt; spd *= Math.max(0, 1 - g.overT); }
   g.cur = spd;
@@ -2445,7 +2821,7 @@ function update(dt) {
     // v1.9.6 (Thomas got into the woods without the sign stop): a stop that was missed still happens later, anywhere inside the woods
     const inW2 = g.dist + W / 2 < ws[1], dueP = g.placeW !== ws[0] && px < W * .62 && inW2, dueT = g.photoAt !== tp && qx < W * .62 && inW2;
     if (anyFx(g) && ((dueP && px < W * .45) || (dueT && qx < W * .45))) {
-      if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && g.ev.k !== 'park') endEvent(g); }
+      if (g.wacky > .05) g.wacky = .01; g.zoom = 0; g.chase = 0; g.joy = 0; if (g.wx) { g.wxLast = g.wx; g.wx = null; g.wxT = R(40, 60); } if (g.ev && !g.park) endEvent(g); }
     if (anyFx(g)) {} else if (dueP) { g.placeW = ws[0]; mprog('spirit'); g.stop = { k: 'park', t: 0 }; bark(1); }
     else if (dueT) { g.photoAt = tp; mprog('photo'); const p = 100 * mult(g); g.score += p; pop(W / 2, H * .12, 'Hi, real Tugg! +' + p, '#ffd23f', 24); g.stop = { k: 'photo', t: 0 }; bark(2); } }
   if (spd > 0 && !g.over && !g.tut && !g.park && !g.boss) {
@@ -2599,12 +2975,12 @@ function draw() {
   // v2.1.8: the turn for home spins the same way and stays mirrored until the lap ends; both multiply
   { const fk = g.flipK || 0, dk = g.demo ? 0 : g.dirK || 0; if (fk > 0 || dk > 0) { const e = fk * fk * (3 - 2 * fk), e2 = dk * dk * (3 - 2 * dk), sx = Math.cos(Math.PI * e) * Math.cos(Math.PI * e2), sp = Math.min(1, Math.sin(Math.PI * e) + Math.sin(Math.PI * e2));
     ctx.translate(W / 2, H / 2); ctx.rotate((Math.sin(Math.PI * e) * (g.flipIn ? 1 : -1) + Math.sin(Math.PI * e2) * (g.dirIn ? 1 : -1)) * .22); ctx.scale(Math.abs(sx) < .02 ? (sx < 0 ? -.02 : .02) : sx, 1 - sp * .08); ctx.translate(-W / 2, -H / 2); MIR = sx < 0; HOMEM = Math.cos(Math.PI * e2) < 0; } else HOMEM = false; }
-  const pk = g.park, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < .45));
-  if (top) drawParkTopDown(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') drawParkGate(g, pk); }
+  const pk = g.park, xe = pk ? (pk.exitT || .9) - .45 : 0, gt = pk ? pk.gateT || 3.8 : 0, top = pk && (pk.phase === 'count' || pk.phase === 'run' || (pk.phase === 'exit' && pk.pt < xe));
+  if (top) (pk.k === 'howl' ? drawHowl : pk.k === 'tow' ? drawTow : drawParkTopDown)(g, pk); else { drawWorld(g); if (pk && pk.phase === 'gate') (isMini(pk) ? drawMiniGate : drawParkGate)(g, pk); }
   if (XMAS) drawSnow(g);
   if (!top) drawWeather(g);
   if (pk) { // white flash on the camera change
-    const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - 3.4) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - .45) / .45 : 0;
+    const f = pk.phase === 'gate' ? Math.max(0, (pk.pt - (gt - .4)) / .4) : pk.phase === 'count' ? Math.max(0, 1 - pk.pt / .4) : pk.phase === 'exit' ? 1 - Math.abs(pk.pt - xe) / .45 : 0;
     if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, f)})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
   }
   ctx.restore(); MIR = false;
@@ -2831,7 +3207,7 @@ function setTrack(i) { trackIx = i; store.set('track', i); mus.src = TRACKS[i].f
 let rateT = 0;
 function musicTick() {
   if (!TRACKS.length) return;
-  const want = musicOn && !muted && G && !G.paused && !document.hidden;
+  const want = musicOn && !muted && G && !G.paused && !document.hidden && !(G.park && G.park.k === 'howl' && G.park.phase !== 'gate'); // the walking tune stops for the busker's song
   if (want && mus.paused) mus.play().catch(() => {});
   if (!want && !mus.paused) mus.pause();
   if (!G || (rateT = (rateT + 1) % 6)) return;
@@ -2839,7 +3215,7 @@ function musicTick() {
   const joy = G.joy > 0 && !G.demo; // bacon joy: the tune speeds up and rises in pitch for a moment
   // Thomas (v1.9.9): squirrel chases speed the tune up about 12% (same pitch), easing in and out
   G.chMus = (G.chMus || 0) + ((G.chase > 0 && !G.demo ? 1 : 0) - (G.chMus || 0)) * .25; if (G.chMus < .03 && !(G.chase > 0)) G.chMus = 0;
-  const r = (G.smoke > 0 ? .85 : slow ? .75 : wk ? 1 + Math.sin(G.t * 2) * .06 : 1) * (joy ? 1.3 : 1) * (1 + .12 * G.chMus);
+  const r = (G.smoke > 0 ? .85 : slow ? .75 : wk ? 1 + Math.sin(G.t * 2) * .06 : 1) * (joy ? 1.3 : 1) * (1 + .12 * G.chMus) * (G.park && G.park.k === 'tow' && G.park.phase === 'run' ? 1.15 : 1);
   const pp = !(wk || G.smoke > 0 || joy);
   if (mus.preservesPitch !== pp) { mus.preservesPitch = pp; mus.webkitPreservesPitch = pp; }
   if (Math.abs(mus.playbackRate - r) > .01) mus.playbackRate = r;
@@ -2973,7 +3349,7 @@ $('hBack').addEventListener('click', () => show('menu'));
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
-function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent = pk && (pk.phase === 'count' || pk.phase === 'run') ? '⇅' : 'Jump'; }
+function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase === 'count' || pk.phase === 'run'); $('bJump').textContent = !on ? 'Jump' : pk.k === 'howl' ? 'Howl' : pk.k === 'tow' ? 'Pull!' : '⇅'; }
 function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
