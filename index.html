@@ -316,7 +316,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><b>Dog park</b>A shortcut seen from overhead: tap to switch sides, dodge the Dogparkers, grab the bones.</div>
       <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
       <div><b>Closet</b>Treats buy collars and hats: bone 1, bacon 2, steak 3, golden bone 10. Paw cleaners (up to 3) stop mud and water slowing him for 30 sec. Perks when worn: raincoat weatherproof, crown treats ×1.5, rainbow collar zoomies ×2, gold collar 1 free hit a walk, party hat streak from 4.</div>
-      <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
+      <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number, then keep walking or call it a day. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
     </div>
     <button id="hBack" class="big">Back</button>
   </div>
@@ -337,6 +337,14 @@ claude-share{display:inline-block;margin-top:10px}
   </div>
 </div>
 
+<div id="homeOv" class="ov" hidden>
+  <div class="card" style="text-align:center">
+    <h1>Made it home! 🏠</h1>
+    <p class="tag" id="homeTag"></p>
+    <button id="homeGo" class="big">▶ Keep walking</button>
+    <button id="homeStop" class="big alt">🛋 Call it a day</button>
+  </div>
+</div>
 <div id="over" class="ov" hidden>
   <div class="card cols">
     <div>
@@ -1310,6 +1318,7 @@ function drawStop(g) {
   const st = g.stop, a = Math.min(1, st.t * 4), cx = W / 2;
   ctx.save(); ctx.globalAlpha = a;
   ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+  if (st.k === 'home') { ctx.restore(); return; }
   if (st.k === 'photo') {
     const ph = 168, pw = 224, top = 16;
     P('#a86f3a', () => RR(cx - pw / 2 - 16, top, pw + 32, ph + 64, 10));
@@ -1694,7 +1703,8 @@ function drawWeather(g) {
   ctx.restore();
 }
 // the stretch from well before the park sign to just past the real-Tugg board: no new effects start here, so both stops come in the clear
-function calmZone(g) { const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500, tq = photoX(g.dist + W / 2), b = tq + (g.bossAt === tq ? 300 : 1300), x = g.dist + W; return x > a && g.dist < b; }
+function calmZone(g) { const hm = homeX(g.lap || 0) - g.dist; if (!g.demo && hm > -200 && hm < 9000 + W) return true; // Thomas (v2.2.1): nothing (no weed) runs into the Home arch
+  const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500, tq = photoX(g.dist + W / 2), b = tq + (g.bossAt === tq ? 300 : 1300), x = g.dist + W; return x > a && g.dist < b; }
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw;
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw;
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
@@ -1763,6 +1773,7 @@ function spawnItem() {
 let duckHeld = false;
 function act(a) {
   const g = G; if (ROT || LOCKED || !g || g.demo || g.paused || g.over || g.smoke > 0) return;
+  if (g.stop && g.stop.k === 'home') return; // the choice at home is made with the two buttons
   if (g.stop) { if (g.stop.t > .6) { if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); } return; }
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
   if (g.park && (g.park.phase === 'count' || g.park.phase === 'run')) { if (a === 'jump') { g.park.lane ^= 1; sfx('jump'); } return; }
@@ -1829,8 +1840,8 @@ function hurt(g, o) {
   sfx('hit');
   if (g.lives <= 0) gameOver(g);
 }
-function gameOver(g) {
-  g.over = true; g.overT = 0; banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over');
+function gameOver(g, home) {
+  g.over = true; g.overT = 0; if (home) { banner('Home sweet home!', 'Tugg flops on his bed · walk done', '#ffd23f', 1.6); sfx('life'); } else { banner('Ouch!', 'That\'s the end of the walk', '#ff5c8a', 1.6); sfx('over'); }
   const sc = Math.floor(g.score), best = +store.get('best', 0);
   if (!g.demo) ach('score', sc, true);
   if (sc > best) { store.set('best', sc); if (g.rec && g.rec.length > 20) store.set('ghost', JSON.stringify({ s: sc, d: g.rec })); }
@@ -1849,7 +1860,10 @@ function startEvent(g) {
   const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', 'park'].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && e === 'park') && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && e === 'park') && !(g.wx && (e === 'park' || e === 'night')));
   // Thomas: the dog park kept not showing up. It now comes at least every 3rd event (when it is allowed)
   g.evN = (g.evN || 0) + 1; g.sinceP = (g.sinceP || 0) + 1;
-  const k = opts.includes('park') && g.sinceP >= 3 ? 'park' : pick(opts); g.lastEv = k; if (k === 'park') g.sinceP = 0;
+  // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first unless the dog park is due
+  if (!g.lapEv || g.lapEv.lap !== (g.lap || 0)) g.lapEv = { lap: g.lap || 0, seen: [] };
+  const owe = ['truck', 'mail'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
+  const k = opts.includes('park') && g.sinceP >= 3 ? 'park' : owe.length ? owe[0] : pick(opts); g.lapEv.seen.push(k); g.lastEv = k; if (k === 'park') g.sinceP = 0;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tugg gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
   if (k === 'sprinkler') {
@@ -2134,6 +2148,7 @@ function update(dt) {
     if (st.y0 === undefined) { st.hint = closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
+    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tugg wants to go again!'; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
@@ -2167,7 +2182,9 @@ function update(dt) {
     if (g.place && (g.place.t -= dt) <= 0) g.place = null;
     // Thomas (v2.1.5): a goal beyond the high score. The route loops from Wallace St. out to Pacific Spirit and back; every time Tugg gets back to Wallace he has made it home: one lap
     if (!(g.lap >= 0)) g.lap = Math.max(0, Math.floor((g.dist + posT(g) + 100 - homeX(0)) / (XN * XS)) + 1); // a walk saved by an older version has no lap count yet: start from where it is
-    if (g.dist + posT(g) + 100 > homeX(g.lap) && !g.park && !g.boss && !g.stop) { g.lap++; g.homeT = 4; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
+    const toHome = homeX(g.lap) - (g.dist + posT(g) + 100);
+    if (toHome < W * .5 && !g.park && !g.boss && !g.stop && (anyFx(g) || g.smoke > 0)) { windDown(g); if (g.smoke > .05) g.smoke = .01; }
+    if (toHome < 0 && !g.park && !g.boss && !g.stop && !anyFx(g) && !(g.smoke > 0)) { g.lap++; g.stop = { k: 'home', t: 0 }; g.homeT = 4; const p = 1000 * g.lap; g.score += p; addTreats(g, 20); earn(g);
       if (g.lap > (+store.get('laps', 0) || 0)) store.set('laps', g.lap);
       banner('Made it home!', 'Lap ' + g.lap + ' done · +' + p.toLocaleString() + ' · 🦴 +20 · Tugg wants to go again', '#ffd23f', 3.2); sfx('life'); setTimeout(() => sfx('wall'), 350);
       for (let i = 0; i < 5; i++) sparks(W * (.15 + .175 * i), H * .3 + (i % 2) * 40, 14); g.evT = Math.max(g.evT, 3.5); }
@@ -2540,7 +2557,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2676,6 +2693,8 @@ $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); 
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
 $('closetOv').addEventListener('click', e => { if (e.target === $('closetOv')) $('cBack').click(); });
 $('badgeOv').addEventListener('click', e => { if (e.target === $('badgeOv')) $('bgBack').click(); });
+$('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
+$('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
 $('mBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 shopAlert(null);
@@ -2689,7 +2708,7 @@ $('hBack').addEventListener('click', () => show('menu'));
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park; $('bJump').textContent = pk && (pk.phase === 'count' || pk.phase === 'run') ? '⇅' : 'Jump'; }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap almost anywhere on the screen' },
