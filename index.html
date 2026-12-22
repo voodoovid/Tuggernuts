@@ -808,6 +808,17 @@ function drawTug(x, y, o) {
 
 /* ---------- obstacles and items ---------- */
 const SIZES = { can: { w: 30, h: 24 }, mud: { w: 92, h: 12 }, bag: { w: 34, h: 30 }, sprinkler: { w: 26, h: 16 }, trash: { w: 40, h: 44 }, skate: { w: 46, h: 16 }, hydrant: { w: 28, h: 42 }, squirrel: { w: 34, h: 28 }, cat: { w: 44, h: 36 }, dog: { w: 52, h: 46 }, puddle: { w: 84, h: 10 }, fox: { w: 46, h: 36 }, coyote: { w: 56, h: 50 }, log: { w: 64, h: 26 }, branch: { w: 74, h: 70 }, bird: { w: 40, h: 24 } };
+// a speech bubble from a woods critter; (x, y) is the tip of its tail
+function drawSay(x, y, text, k) {
+  ctx.save(); ctx.font = '19px ' + FONT; const tw = ctx.measureText(text).width + 26, bh = 36;
+  const cx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, x + tw / 2 - 4)), top = y - 22 - bh; // hangs out ahead, clear of Tugg
+  ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
+  ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+  P('#fff', () => { RR(cx - tw / 2, top, tw, bh, 14); ctx.moveTo(x + 10, top + bh - 1); ctx.lineTo(x, y); ctx.lineTo(x + 26, top + bh - 1); });
+  ctx.fillStyle = '#fff'; ctx.fillRect(x + 11, top + bh - 4, 14, 5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#16121a'; ctx.translate(cx, top + bh / 2 + 1); if (MIR) ctx.scale(-1, 1); ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
 function drawObs(o, t) {
   ctx.save(); ctx.translate(o.x, o.y); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const bob = Math.sin(t * 20 + o.x * .05);
@@ -1487,6 +1498,7 @@ function drawWorld(g) {
     ctx.save(); ctx.translate(sx + 34, sy - Math.abs(Math.sin(g.t * 9)) * 26); ctx.scale(-1, 1); drawObs({ k: 'squirrel', x: 0, y: 0 }, g.t); ctx.restore();
   }
   for (const o of g.obs) if (o.k === 'branch' || o.k === 'bird') drawObs(o, g.t);
+  if (!g.paused && !g.stop) for (const o of g.obs) if (o.say && g.t - o.sayAt < 2.4) drawSay(o.x + o.w / 2, GY - o.h - 34, o.say, Math.min(1, (g.t - o.sayAt) * 8));
   { // cars stay on the street: none are drawn over the park
     const ca = wd ? LB(WS[0], 1) : 0, cb = wd ? LB(WS[1], 1) : 0; ctx.save();
     if (wd && cb > ca) { ctx.beginPath(); ctx.rect(-200, -60, Math.max(0, ca + 200), H + 120); ctx.rect(cb, -60, Math.max(0, W + 200 - cb), H + 120); ctx.clip(); }
@@ -2530,6 +2542,8 @@ function update(dt) {
     const box = g.who === 'tug' ? boxT(g) : boxB(g);
     for (const o of g.obs) {
       if (o.t !== g.who || o.hit || (g.who === 'brian' && g.ride > 0)) continue;
+      if ((o.k === 'fox' || o.k === 'coyote') && !o.say && o.x < box[2] + 40 && o.x + o.w > box[0]) { // Thomas: get too close and they talk
+        o.say = o.k === 'coyote' ? 'Say my name!' : (g.foxSay = (g.foxSay || 0) + 1) % 2 ? 'That’s what the fox said' : 'Duwee says hi!'; o.sayAt = g.t; }
       if (g.inv <= 0 && hit(box, o)) { o.hit = true; hurt(g, o); break; }
       if (!o.passed && o.x + o.w < box[0]) {
         o.passed = true; const pts = 10 * mult(g); g.score += pts;
