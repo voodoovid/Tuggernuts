@@ -39,9 +39,6 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .big{display:block;width:100%;margin-top:14px;font-size:26px;background:var(--pink);color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;padding:10px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row button{flex:1}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:14px;font-size:15px}
-.how div{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 10px}
-.how b{display:block}
 .board{list-style:none;margin:0;padding:0;counter-reset:r;border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
 .board li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:7px 12px;border-top:2px dashed #e5d9a8;font-weight:800}
 .board li:first-child{border-top:0}
@@ -227,18 +224,14 @@ claude-share{display:inline-block;margin-top:10px}
 .card{overflow:hidden}
 .cols{width:min(880px,100%)}
 @media (min-aspect-ratio:1/1) and (min-width:600px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cols>div:last-child h2{margin-top:4px}}
-#howOv .card{width:min(760px,100%)}
-@media (max-height:480px){#howOv .card,#closetOv .card{width:min(960px,100%)}}
-/* short phones: title shares its row (with Back on How to play, with the treat count in the Closet) so the text below can be bigger */
+@media (max-height:480px){#closetOv .card{width:min(960px,100%)}}
+/* short phones: the Closet title shares its row with the treat count so the text below can be bigger */
 @media (max-height:480px){
-  #howOv .card{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px}
-  #howOv .how{grid-column:1/-1;order:3;margin-top:6px}#howOv h1{order:1}#howOv #hBack{order:2;width:auto;margin:0;padding:4px 26px}
   #closetOv .card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline}
   #closetOv .card>*{grid-column:1/-1}#closetOv .card>h1{grid-column:1}#closetOv .card>.tag{grid-column:2}
   #closetOv h2{margin:4px 0 2px;font-size:17px}#shopNote{margin:3px 0 0;font-size:12.5px}#closetOv .cBtns{margin-top:6px}
 }
 #pMute .ic{margin-right:5px}
-#howOv .how{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 @media (max-height:620px){
   .card{padding:12px 16px 14px}
   h1{font-size:clamp(30px,7vh,44px)}
@@ -248,8 +241,6 @@ claude-share{display:inline-block;margin-top:10px}
   input{padding:6px 10px}
   .big{margin-top:8px;font-size:22px;padding:6px}
   button{min-height:40px;padding:6px 12px}
-  .how{margin-top:8px;gap:6px;font-size:14px}
-  .how div{padding:6px 8px}
   .score{font-size:44px;margin:4px 0}
   .board li{padding:4px 10px}
   p{margin:4px 0}
@@ -314,6 +305,29 @@ claude-share{display:inline-block;margin-top:10px}
 #pzPop{position:absolute;inset:0;background:#fff3c4;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.8);z-index:6}
 #pzPop[hidden]{display:none}#pzPopC{height:44%;width:auto}#pzPopT{font-family:"Luckiest Guy","Arial Black",sans-serif;font-weight:400;font-size:calc(var(--u)*6)}#pzPopS{font-size:calc(var(--u)*2.6);font-weight:800;color:#1d5fa8}
 @media (max-aspect-ratio:3/2){.pchips{flex-wrap:wrap;justify-content:flex-end}}
+/* Thomas (v2.4.1): How to play is the one button itself: a Tugg you can make jump, one giant button, pictures with one word each */
+#howOv{--vh:calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))/100);--u:min(1vw,var(--vh)*1.9);padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+#howOv .c3{width:min(1120px,100%);overflow:hidden;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.3) calc(var(--u)*1.8) calc(var(--u)*1.7);touch-action:none;cursor:pointer}
+#howOv .c3>*{zoom:1 !important}
+.hTop{display:flex;align-items:center;justify-content:space-between}
+#howOv h1{font-size:calc(var(--u)*6);line-height:1;color:var(--pink);white-space:nowrap}
+#howOv h1 small{font-size:.5em;color:var(--orange);vertical-align:.32em;margin-right:.35em}
+#hBack{position:relative;font-size:calc(var(--u)*3);padding:.3em 1.2em;min-height:48px;line-height:1.1}
+#hBack::after{content:'';position:absolute;inset:-14px -20px} /* easy to hit with a thumb */
+.hMid{display:flex;align-items:center;gap:calc(var(--u)*1.8)}
+#hScene{flex:1;width:0;height:calc(var(--u)*20.5);border-radius:14px;background:var(--sky)}
+#hTap{flex:none;width:calc(var(--u)*20.5);height:calc(var(--u)*20.5);padding:0;border-width:5px;border-radius:50%;background:var(--orange);box-shadow:0 calc(var(--u)*1.1) 0 var(--ink);transform:translateY(calc(var(--u)*-.5));touch-action:none}
+#hTap::after{content:attr(data-l);display:block;font:400 calc(var(--u)*6.6)/1 "Luckiest Guy","Arial Black",sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) var(--ink);paint-order:stroke fill;padding-top:.12em}
+#hTap[data-l="Again!"]::after,#hTap[data-l="Whee!"]::after{font-size:calc(var(--u)*4.9)}
+#hTap.dn{transform:translateY(calc(var(--u)*.3));box-shadow:0 calc(var(--u)*.3) 0 var(--ink)}
+#hTap.go{background:#ffd23f}
+.hTiles{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*.9)}
+.hTiles div{background:#fff;border:3px solid var(--ink);border-radius:14px;text-align:center;padding:calc(var(--u)*.4) 2px calc(var(--u)*.5);display:flex;flex-direction:column;align-items:center}
+.hTiles canvas{height:calc(var(--u)*6.4);width:auto;box-shadow:none;border-radius:0}
+.hTiles span{font-size:calc(var(--u)*2.5);font-weight:800;line-height:1.15;white-space:nowrap}
+.hTiles b{font:400 calc(var(--u)*3.3)/1 "Luckiest Guy","Arial Black",sans-serif;color:var(--pink);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.hTiles b.uh{color:#5fdc62}
+@media (max-aspect-ratio:3/2){#howOv{--u:min(1.25vw,var(--vh)*1.5)}#howOv h1{font-size:calc(var(--u)*5.4)}.hTiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -403,20 +417,17 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 
 <div id="howOv" class="ov" hidden>
-  <div class="card">
-    <h1>How to play</h1>
-    <div class="how">
-      <div><b>Jump</b>Tap screen (or the Jump button, Space, ↑). Tap again in the air to double-jump. Land on walls and chain them for combos.</div>
-      <div><b>Streak</b>Land on walls in a row without getting hit: 6 makes Tugg glow and doubles every point, 12 triples them (4 and 10 in the party hat). One hit resets it.</div>
-      <div><b>Tennis ball</b>Zoomies for 8 sec: super jumps, double points, steaks and golden bones up in the sky.</div>
-      <div><b>Watch for</b>Squirrel chases, fetch, mud, mail carriers, sprinklers, the bacon truck, night walks, and big walls that send Brian flying, and the plant: a smoke break, then things get weird (even a Van Gogh or a Monet) and points double.</div>
-      <div><b>Weather</b>Now and then: rain (lower jumps, a bit slower), snow (floaty jumps) or a tailwind (faster, longer jumps).</div>
-      <div><b>Mini games</b>Dog park: tap to switch sides, dodge the Dogparkers, grab the bones. Howl-Along: tap as each paw print lands in the ring. Tugg-of-War: tap as fast as you can. No hearts lost in the last two.</div>
-      <div><b>Giant raccoon</b>Past the real Tugg board in Pacific Spirit, a giant raccoon blocks the trail. It throws trash low, high and bouncing: jump it all until its bar runs out (a hit gives it some back). +1000.</div>
-      <div><b>Closet</b>Treats buy collars and hats, and each gives Tugg a power while he wears it (one collar plus one hat). The top three cost more: rainbow collar 30 bacon, crown 55 steaks, raincoat 20 golden bones. Paw cleaners and the paw washer stop mud and water slowing him.</div>
-      <div><b>Walk home</b>The route goes from Wallace St. out to Pacific Spirit; at the real Tugg board Tugg turns around and heads home (to the left). Getting back to Wallace is a lap: +1000 × the lap number, then keep walking or call it a day. Also: 3 daily missions for bonus treats, and badges in the Closet.</div>
+  <div class="card c3">
+    <div class="hTop"><h1><small>How to play</small> One Button</h1><button id="hBack">Back</button></div>
+    <div class="hMid"><canvas id="hScene" role="img" aria-label="Tugg out for a walk. Tap to make him jump."></canvas><button id="hTap" aria-label="Tap to jump" data-l="Tap"></button></div>
+    <div class="hTiles">
+      <div><canvas data-p="cat" width="240" height="150"></canvas><span>Cat?</span><b>Tap</b></div>
+      <div><canvas data-p="wall" width="240" height="150"></canvas><span>Wall?</span><b>Tap</b></div>
+      <div><canvas data-p="steak" width="240" height="150"></canvas><span>Steak?</span><b>Tap Tap</b></div>
+      <div><canvas data-p="park" width="240" height="150"></canvas><span>Dog park?</span><b>Tap</b></div>
+      <div><canvas data-p="boss" width="240" height="150"></canvas><span>Raccoon?</span><b>Tap</b></div>
+      <div><canvas data-p="plant" width="240" height="150"></canvas><span>Plant?</span><b class="uh">Uh-oh</b></div>
     </div>
-    <button id="hBack" class="big">Back</button>
   </div>
 </div>
 
@@ -3781,12 +3792,9 @@ $('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; rende
 $('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 $('pShelf').addEventListener('click', () => $('pCloset').click());
 $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
-$('pauseOv').addEventListener('click', () => { $('pzPop').hidden = true; });
 $('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
-$('closetOv').addEventListener('click', e => { if (e.target === $('closetOv')) $('cBack').click(); });
-$('badgeOv').addEventListener('click', e => { if (e.target === $('badgeOv')) $('bgBack').click(); });
 $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
 $('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
@@ -3804,11 +3812,22 @@ $('toHow').addEventListener('click', () => show('howOv'));
 $('toBoard').addEventListener('click', () => show('boardOv'));
 $('bdBack').addEventListener('click', () => show('menu'));
 $('hBack').addEventListener('click', () => show('menu'));
+$('hBack').addEventListener('touchend', e => { e.preventDefault(); unlock(); show('menu'); }); // phones drop the click when the thumb slides a little
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase === 'count' || pk.phase === 'run'); $('bJump').textContent = !on ? 'Jump' : MGX[pk.k] ? MGX[pk.k].btn : pk.k === 'howl' ? 'Howl' : pk.k === 'tow' ? 'Pull!' : '⇅'; }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
+// Thomas (v2.4.1): a tap outside a menu pop-up closes it, the same as its Back button (Pause: keep walking; an open item picture closes first).
+// The press must start outside too. Not on the end-of-walk screen or the choice at home, which need a real answer.
+for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
+  let out = false; const el = $(ov);
+  el.addEventListener('pointerdown', e => { out = e.target === el; });
+  el.addEventListener('click', e => {
+    if (ov === 'pauseOv' && !$('pzPop').hidden) { $('pzPop').hidden = true; return; }
+    if (out && e.target === el) $(btn).click();
+  });
+}
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -4275,11 +4294,91 @@ function drawLock(now, dt) {
   if (ov.style.filter !== ps) ov.style.filter = ps;
 }
 
+/* ---------- How to play (Thomas, v2.4.1): one button. A little walk where every tap, anywhere on the card, makes Tugg jump ---------- */
+const HOWSEQ = [ // what comes along, and what the screen says about it
+  { k: 'cat', q: 'Cat? Tap.' }, { k: 'wall', q: 'Wall? Tap.' }, { k: 'ball', q: 'Ball? Tap.' }, { k: 'steak', q: 'Steak? Tap tap.' } ];
+const HGY = 268, HTX = 60; // ground line and Tugg's place in the scene, which is 300 units tall
+let HOW = null;
+function paintOn(c, fn) { const main = ctx; ctx = c.getContext('2d'); try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; fn(c); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; } }
+function howTile(c) {
+  // each picture: scale, then where its origin (feet) sits in the 240 x 150 tile
+  const at = (z, x, y) => ctx.setTransform(z, 0, 0, z, x, y), k = c.dataset.p;
+  if (k === 'cat') { at(2.6, 58, 140); drawObs({ k, x: 0, y: 0, ...SIZES.cat }, 0); }
+  else if (k === 'wall') { at(1.45, 120, 140 - GY * 1.45); drawWall({ x: -62, w: 124, h: 76, s: 'brick' }); }
+  else if (k === 'steak') { at(3.4, 114, 78); drawItem({ k, x: 0, y: 0 }, 0); }
+  else if (k === 'park') { at(2.35, 62, 140); drawObs({ k: 'dog', x: 0, y: 0, ...SIZES.dog }, 0); }
+  else if (k === 'boss') { at(.66, 108, 141 - GY * .66); drawBoss({ t: 0, boss: { phase: 'idle', x: 0, hop: 0, wind: 0 } }); }
+  else { at(2.1, 120, 70); drawItem({ k: 'plant', x: 0, y: 0 }, 0); }
+}
+function howOpen() {
+  HOW = { t: 0, x: 0, y: HGY, vy: 0, jumps: 0, ground: true, n: 0, ob: null, say: 'That\'s it.', sayT: 0, dn: 0 };
+  document.querySelectorAll('.hTiles canvas').forEach(c => paintOn(c, howTile));
+}
+function howTap() {
+  const h = HOW; if (!h) return;
+  unlock(); h.dn = .12;
+  if (h.jumps >= 2) return;
+  h.vy = h.jumps ? Math.min(h.vy, 0) * .5 - 420 : -560; h.jumps++; h.ground = false; sfx(h.jumps > 1 ? 'jump2' : 'jump');
+}
+function howSay(txt) { HOW.say = txt; HOW.sayT = 0; }
+function howTick(dt) {
+  const h = HOW, c = $('hScene'), w = 300 * c.clientWidth / Math.max(1, c.clientHeight);
+  h.t += dt; h.sayT += dt; h.dn = Math.max(0, h.dn - dt);
+  const v = 330; h.x += v * dt;
+  if (!h.ob && h.t > 1.2) { const s = HOWSEQ[h.n++ % HOWSEQ.length], wall = s.k === 'wall';
+    h.ob = { ...s, x: w + 40, w: wall ? 190 : s.k === 'cat' ? 44 : 36, y: s.k === 'ball' ? 112 : s.k === 'steak' ? 42 : HGY, done: false }; howSay(s.q); }
+  const o = h.ob, L = HTX + 50, F = HTX + 110; // Tugg's back and front feet
+  let floor = HGY;
+  if (o) {
+    o.x -= v * dt;
+    const over = o.x < F && o.x + o.w > L;
+    if (o.k === 'wall') {
+      const top = HGY - 62;
+      if (over && !o.miss) { if (h.y <= top + 14) { floor = top; if (h.ground && !o.done) { o.done = true; howSay('Good boy!'); sfx('wall'); } } else if (!o.done) { o.miss = true; howSay('You had one job.'); sfx('hit'); } }
+    } else if (o.k === 'cat') {
+      if (over && !o.miss && h.y > HGY - 30) { o.miss = true; howSay('You had one job.'); sfx('hit'); }
+      else if (!o.miss && !o.done && o.x + o.w < L) { o.done = true; howSay('Good boy!'); sfx('treat'); }
+    } else if (!o.done && !o.miss) {
+      if (Math.abs(o.x - (HTX + 128)) < 66 && Math.abs(o.y - (h.y - 72)) < (o.k === 'steak' ? 40 : 56)) { o.done = o.got = true; howSay('Good boy!'); sfx('treat'); }
+      else if (o.x < HTX) { o.miss = true; howSay('You had one job.'); }
+    }
+    if (o.x + o.w < -60 || o.got) { if (h.sayT > .9) h.ob = null; }
+  }
+  if (h.ground && h.y < floor) h.ground = false; // walked off the end of the wall
+  if (!h.ground) { h.vy += 1400 * dt; h.y += h.vy * dt; if (h.vy >= 0 && h.y >= floor) { h.y = floor; h.vy = 0; h.jumps = 0; h.ground = true; } }
+  const b = $('hTap'), l = !h.jumps ? 'Tap' : h.jumps === 1 ? 'Again!' : 'Whee!';
+  if (b.dataset.l !== l) b.dataset.l = l;
+  b.classList.toggle('dn', h.dn > 0); const far = o ? o.x - F : 0, steak = o && o.k === 'steak'; // glows at the moment a tap works
+  b.classList.toggle('go', !!(o && !o.done && !o.miss && (h.ground ? far < (steak ? 190 : 130) && far > (steak ? 90 : 35) : steak && h.jumps === 1)));
+  const cw = Math.round(c.clientWidth * DPR), ch = Math.round(c.clientHeight * DPR);
+  if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  paintOn(c, () => howDraw(h, w, ch / 300));
+}
+function howDraw(h, w, z) {
+  const o = h.ob; ctx.setTransform(z, 0, 0, z, 0, 0);
+  ctx.fillStyle = '#7fd0ff'; ctx.fillRect(0, 0, w, 300);
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const x = ((i * 330 - h.x * .15) % 1320 + 1320) % 1320 - 120, y = 44 + i % 2 * 46; ctx.beginPath(); ctx.ellipse(x, y, 46, 15, 0, 0, 7); ctx.ellipse(x + 12, y - 12, 25, 17, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#5cc93a'; ctx.fillRect(0, 214, w, 40); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(0, 246, w, 54);
+  ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 214); ctx.lineTo(w, 214); ctx.moveTo(0, 246); ctx.lineTo(w, 246); ctx.stroke();
+  ctx.strokeStyle = '#c4b89f'; ctx.beginPath(); for (let x = 130 - h.x % 130; x < w + 40; x += 130) { ctx.moveTo(x, 248); ctx.lineTo(x - 26, 300); } ctx.stroke();
+  if (o && o.k === 'wall') { ctx.save(); ctx.translate(0, HGY - GY); drawWall({ x: o.x, w: o.w, h: 62, s: 'brick' }); ctx.restore(); }
+  else if (o && o.k === 'cat') { ctx.save(); ctx.translate(o.x, HGY); ctx.scale(1.25, 1.25); drawObs({ k: 'cat', x: 0, y: 0, ...SIZES.cat }, h.t); ctx.restore(); }
+  else if (o && !o.got) { ctx.save(); ctx.translate(o.x, o.y); ctx.scale(1.5, 1.5); if (o.k === 'ball') { ctx.lineWidth = 3; P('#d8f03a', () => E(0, 0, 14, 14)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-14, 0, 11, -.9, .9); ctx.moveTo(14 - 11 * Math.cos(.9), -11 * Math.sin(.9)); ctx.arc(14, 0, 11, Math.PI + .9, Math.PI - .9, true); ctx.stroke(); } else drawItem({ k: 'steak', x: 0, y: 0 }, h.t); ctx.restore(); }
+  const up = HGY - h.y, k = Math.max(.4, 1 - up / 260);
+  ctx.fillStyle = 'rgba(22,18,26,.22)'; ctx.beginPath(); ctx.ellipse(HTX + 70, HGY + 2, 62 * k, 7 * k, 0, 0, 7); ctx.fill();
+  drawTug(HTX, h.y, { ph: h.t * 11, air: !h.ground, t: h.t });
+  const s = 1 + Math.max(0, .18 - h.sayT) * 1.6, x0 = HTX + 200;
+  ctx.save(); ctx.translate((x0 + w) / 2, 128); ctx.scale(s, s); T(h.say, 0, 0, 62, h.say === 'Good boy!' ? '#7dff8a' : h.say === 'You had one job.' ? '#ff8fa3' : '#ffd23f', 'center', w - x0 - 30); ctx.restore();
+}
+$('howOv').addEventListener('pointerdown', e => { if (e.target !== $('howOv') && !e.target.closest('#hBack')) { e.preventDefault(); howTap(); } });
+$('hTap').addEventListener('click', e => { if (!e.detail) howTap(); }); // Enter key, screen readers
+addEventListener('keydown', e => { if (HOW && !ROT && !LOCKED && ['Space', 'ArrowUp', 'KeyW'].includes(e.code) && e.target.id !== 'hBack') { e.preventDefault(); if (!e.repeat) howTap(); } });
+
 /* ---------- loop + hot reload ---------- */
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (LOCKED) drawLock(now, dt); else if (ROT) drawRotTug(now); else if (G) { update(dt); draw(); }
+  if (LOCKED) drawLock(now, dt); else if (ROT) drawRotTug(now); else if (HOW) howTick(dt); else if (G) { update(dt); draw(); }
   { const h = !!(G && G.stop && G.stop.hint && !G.paused), b = $('bCloset'); if (b.classList.contains('hint') !== h) b.classList.toggle('hint', h); }
   musicTick();
   requestAnimationFrame(frame);
