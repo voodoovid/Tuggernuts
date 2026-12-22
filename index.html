@@ -3352,7 +3352,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.7';
+const VERSION = '2.3.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3570,6 +3570,19 @@ const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
 ];
+// Thomas (v2.3.8): the jump training shows once per visit. Losing and playing again, or continuing a walk, skips it;
+// opening the game again (or coming back after AWAY ms) shows it on the next new walk.
+const AWAY = 10 * 60 * 1000;
+let TRAINED = false, awayAt = 0;
+try { TRAINED = sessionStorage.getItem('tug.trained') === '1'; sessionStorage.removeItem('tug.trained'); } catch (e) {} // set only by the auto update's own reload
+document.addEventListener('visibilitychange', () => { if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt >= AWAY) TRAINED = false; });
+// the real start of a walk: straight away, or when the training ends
+function walkOff(g) {
+  g.tut = null; $('bJump').classList.remove('off'); g.spawnT = 1.5; g.wallT = .6;
+  const pk = wornPerks(); pop(W / 2, H * .2, pk.length ? 'Tugg\'s gear: ' + pk.join(' · ').replace('\n', ' · ') : '🦴 Tip: Closet gear gives Tugg powers', '#ffd23f', 20);
+  if (!usePaws(g)) banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap screen to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6);
+  bark(2);
+}
 function tutUpdate(g, dt) {
   const tu = g.tut, d = g.d; tu.t += dt;
   $('bJump').classList.toggle('off', tu.phase !== 'try');
@@ -3590,11 +3603,7 @@ function tutUpdate(g, dt) {
   } else if (tu.phase === 'done' && tu.t > .9 && d.ground) {
     tu.step++; tu.t = 0; tu.a = 0; tu.phase = 'demo';
     if (tu.step >= TUT.length) {
-      g.tut = null; $('bJump').classList.remove('off'); store.set('tut', '1'); g.spawnT = 1.5; g.wallT = .6;
-      { const pk = wornPerks(); pop(W / 2, H * .2, pk.length ? 'Tugg\'s gear: ' + pk.join(' · ').replace('\n', ' · ') : '🦴 Tip: Closet gear gives Tugg powers', '#ffd23f', 20); }
-      if (usePaws(g)) bark(2); else {
-      banner('Let\'s go, Tugg!', document.body.classList.contains('touch') ? 'Tap screen to jump · leap onto walls · chain combos' : 'Leap onto walls · chain combos · jump the critters', '#ffd23f', 2.6); bark(2);
-      }
+      TRAINED = true; store.set('tut', '1'); walkOff(g);
     }
   }
 }
@@ -3622,11 +3631,12 @@ function startGame(practice) {
   if (SAVED) { bankTreats(SAVED); SAVED = null; menuState(); }
   const n = nick.value.trim().slice(0, 16); store.set('name', n);
   G = newGame(false); show(null); $('bJump').style.transform = '';
-  { G.tut = { step: 0, phase: 'demo', t: 0, a: 0, did: null }; G.speed = 230; }
+  G.speed = 230;
+  if (!TRAINED) G.tut = { step: 0, phase: 'demo', t: 0, a: 0, did: null };
   if (coat()) G.lives = 4; // the top prize also comes with an extra heart
   if (BETAQ) { G.betaQ = BETAQ; BETAQ = null; }
   closetLabels();
-  bark(2);
+  if (G.tut) bark(2); else walkOff(G);
 }
 // Thomas (v2.3.4): Pause is pictures, not words. Each chip is a picture and a number (tap = bigger picture and what it is); the Closet is an open wardrobe with a few items on its shelves
 function itemPic(c, k) { const main = ctx; ctx = c.getContext('2d'); try { ctx.clearRect(0, 0, c.width, c.height); const z = c.height / 46; ctx.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; drawItem({ k, x: 0, y: 0 }, 0); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; } }
@@ -3742,6 +3752,7 @@ async function checkUpdate() {
     if (!m || m[1] === VERSION || walkOn()) return;
     if (sessionStorage.getItem('tug.tried') === m[1]) return; // tried once already, don't loop
     sessionStorage.setItem('tug.tried', m[1]);
+    if (TRAINED) sessionStorage.setItem('tug.trained', '1'); // still the same visit: no second training
     const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.href);
   } catch (e) {}
 }
