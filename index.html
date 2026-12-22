@@ -271,6 +271,7 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv #extraRow small{font-size:calc(var(--u)*3.1);align-self:start}
 #shopNote{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;max-width:92%;background:#16121a;color:#fff;font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.2;padding:.45em 1em;border-radius:999px;text-align:center;pointer-events:none;z-index:5;animation:noteFade 2.6s ease-in forwards;white-space:nowrap}
 #shopNote:empty{display:none}
+#oPp{line-height:1.15;display:block;white-space:nowrap;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gbIc{height:1.3em;width:auto;vertical-align:-.3em;margin:-.2em .05em}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
 @media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
@@ -2127,10 +2128,10 @@ const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo &&
 // Thomas (v2.1.3): perks for the pricey items while Tugg wears them
 // Thomas (v2.3.1): every item has a power, sized to its price (one collar + one hat are worn at a time)
 const PERK = { blue: '🧲 Treat magnet', green: '🍀 Extra lives sooner', spiked: '😼 Scares 1 in 4 critters', gold: '🛡 1 free hit a lap', rainbow: '🌈 Zoomies ×2',
-  cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: 'Weatherproof\n❤ +1 heart' };
+  cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: 'Weatherproof\n❤️ +1 heart' };
 const itemName = (slot, it) => it.name.toLowerCase() + (slot === 'collar' ? ' collar' : '');
 const PERKS = { blue: '🧲 Treat\nmagnet', green: '🍀 Lives\nsooner', spiked: '😼 Scares\ncritters', gold: '🛡 Free hit\neach lap', rainbow: '🌈 Zoomies\n×2',
-  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: 'Rainproof\n❤ +1 heart' }; // the few big words on a Closet tile
+  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: 'Rainproof\n❤️ +1 heart' }; // the few big words on a Closet tile
 const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
 // the cheapest thing Tugg does not own yet: what the treats are saving up for
 function nextGoal() { const own = owned(); let best = null, buy = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id)) { if (!best || it.cost < best.it.cost) best = { slot, it }; if (canPay(it) && (!buy || it.cost < buy.it.cost)) buy = { slot, it }; } return buy || best; }
@@ -3633,7 +3634,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.3';
+const VERSION = '2.4.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
