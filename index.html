@@ -2604,7 +2604,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.3';
+const VERSION = '2.2.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3158,6 +3158,11 @@ const boot = d => {
   if (d && d.G && d.G.b) { G = d.G; G.paused = true; show('pauseOv'); }
   else startDemo();
   if (LOCKED) $('lockOv').hidden = false;
+  // Thomas (v2.2.4): music plays on the title page. Try right away (desktop browsers often allow it); phones block sound until the first tap,
+  // so the first tap or key anywhere (buttons and the name box included) starts it. The Sound setting is respected.
+  if (!muted && !LOCKED && TRACKS.length) { musicOn = true; mus.play().catch(() => { musicOn = false; }); }
+  const firstTap = () => { if (LOCKED || muted || !TRACKS.length) return; unlock(); if (mus.paused) mus.play().catch(() => {}); if (!mus.paused) for (const ev of ['pointerdown', 'keydown', 'touchend']) removeEventListener(ev, firstTap, true); };
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, firstTap, true);
   checkRot(); lockLandscape();
   requestAnimationFrame(t => { last = t; frame(t); });
 };
