@@ -179,6 +179,11 @@ claude-share{display:inline-block;margin-top:10px}
 .bg i{font-style:normal;font-size:26px;line-height:1.1}.bg:not(.got) i{filter:grayscale(1)}
 .bg b{font-size:14px;line-height:1.1}.bg small{font-size:11.5px;line-height:1.15;color:#444}
 .mBar{grid-column:1 / -1;height:10px;border:2px solid var(--ink);border-radius:6px;background:#eee;overflow:hidden}.mBar i{display:block;height:100%;background:#3fae45}
+.pmain{margin-top:10px}.pmain button{padding:8px 6px;font-size:16px}
+.psmall{justify-content:center;gap:6px;margin-top:10px}.psmall button{flex:0 1 auto;font-size:12px;padding:4px 9px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
+#pauseOv #resume{margin-top:12px}
+.mTabs{margin:4px 0 8px}.mTabs button{padding:5px 8px;font-size:15px;min-height:0}.mTabs button.on{background:#b8f0ff}
+.mDay{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 10px;margin:5px 0;text-align:left;font-size:14px}.mDay b{margin-right:8px}.mDay .ok{color:#1f8a3a;font-weight:800}.mDay .no{color:#8a7f86}
 .stats button.mPill{background:#b8f0ff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800;font-size:inherit;min-height:0}
 .mini.narrow{padding:10px}.mini.narrow .mgrid{gap:6px}.mini.narrow .mgrid button{font-size:13px;padding:4px 2px;white-space:nowrap}.mini.narrow .nameRow label{font-size:14px}
 .mini claude-share{display:block;margin:8px 0 0;text-align:center}
@@ -266,7 +271,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="nameRow"><label for="nick">Your name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian"></div>
     <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
-    <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button><button id="toMissions" class="span2">📋 Today's missions</button></div>
+    <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button><button id="toMissions">📋 Daily missions</button><button id="toHist">📅 Past missions</button></div>
     <claude-share></claude-share>
   </div>
   <p class="menuFoot">Version <span class="ver"></span></p>
@@ -283,8 +288,9 @@ claude-share{display:inline-block;margin-top:10px}
 
 <div id="missionsOv" class="ov" hidden>
   <div class="card">
-    <h1>Today's missions</h1>
-    <p class="tag">Three new ones every day. Finish them for bonus treats.</p>
+    <h1 id="mTitle">Daily missions</h1>
+    <p id="mTag" class="tag">Three new ones every day. Finish them for bonus treats.</p>
+    <div class="row mTabs"><button id="mToday">📋 Today</button><button id="mPast">📅 Past days</button></div>
     <div id="mList" class="mList"></div>
     <p id="mNote" class="small"></p>
     <button id="mBack" class="big">Back</button>
@@ -376,8 +382,9 @@ claude-share{display:inline-block;margin-top:10px}
     <h1>Paused</h1>
     <p class="tag">Tugg is sniffing a lamp post.</p>
     <div id="pauseStats" class="stats"></div>
+    <div class="row pmain"><button id="pCloset">🦴 Closet</button><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past missions</button></div>
+    <div class="row psmall"><button id="pMute"></button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
     <button id="resume" class="big">Keep walking</button>
-    <div class="row quad quint" style="margin-top:12px"><button id="pMute"></button><button id="pCloset">🦴 Closet</button><button class="ghostBtn"></button><button class="sideBtn"></button><button id="quit">Quit to menu</button></div>
     <p class="small">Version <span class="ver"></span></p>
   </div>
 </div>
@@ -1516,13 +1523,21 @@ const MISSIONS = [
   { id: 'gold', n: [1, 2], r: [40, 70], t: n => 'Find ' + (n > 1 ? n + ' golden bones' : 'a golden bone') },
   { id: 'mail', n: [1, 2], r: [35, 60], t: n => 'Dodge the mail carrier' + (n > 1 ? ' ' + n + ' times' : '') }];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+// Thomas (v2.2.8): past missions by day. Kept from v2.2.8 on (plus the last day stored before that), newest 30 days.
+function mHist() { let h = null; try { h = JSON.parse(store.get('mhist', 'null')); } catch (e) {} return h && typeof h === 'object' ? h : {}; }
+const dayDate = k => { const [y, mo, d] = k.split('-').map(Number); return new Date(y, mo - 1, d); };
+function saveM(m) {
+  store.set('missions', JSON.stringify(m)); const h = mHist(); h[m.day] = m.list;
+  const keep = Object.keys(h).sort((a, b) => dayDate(b) - dayDate(a)).slice(0, 30), o = {}; for (const k of keep) o[k] = h[k]; store.set('mhist', JSON.stringify(o));
+}
 function missions() {
   let m = null; try { m = JSON.parse(store.get('missions', 'null')); } catch (e) {}
   const day = today();
+  if (m && m.day && m.day !== day && Array.isArray(m.list) && !mHist()[m.day]) saveM(m);
   if (!m || m.day !== day || !Array.isArray(m.list)) {
     let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) | 0; const rnd = seeded(h), pool = MISSIONS.slice(), list = [];
     while (list.length < 3) { const t = pool.splice(Math.floor(rnd() * pool.length), 1)[0], lv = Math.floor(rnd() * t.n.length); list.push({ id: t.id, need: t.n[lv], rew: t.r[lv], have: 0, done: false }); }
-    m = { day, list }; store.set('missions', JSON.stringify(m));
+    m = { day, list }; saveM(m);
   }
   return m;
 }
@@ -1535,7 +1550,7 @@ function mprog(id, by, set) {
     x.have = set ? Math.max(x.have, by) : x.have + (by || 1); ch = true;
     if (x.have >= x.need) { x.have = x.need; x.done = true; store.set('bank', (+store.get('bank', 0) || 0) + x.rew);
       ach('mdone'); const tm = MISSIONS.find(t => t.id === id); banner('Mission done!', tm.t(x.need) + ' · +' + x.rew + ' closet treats', '#b8f0ff', 2.4); sfx('life'); shopAlert(g); } }
-  if (ch) { store.set('missions', JSON.stringify(m)); if (m.list.every(x => x.done)) ach('mday'); }
+  if (ch) { saveM(m); if (m.list.every(x => x.done)) ach('mday'); }
 }
 /* ---------- achievements (Thomas, v2.0.5): lifetime badges, shown from the Closet ---------- */
 const BADGES = [
@@ -1571,8 +1586,21 @@ function renderBadges() {
   $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
   $('toBadges').textContent = '🏅 Badges ' + a.got.length + '/' + BADGES.length;
 }
-function renderMissions() {
+function renderMissions(past) {
   const m = missions(), box = $('mList'); box.textContent = '';
+  $('mToday').classList.toggle('on', !past); $('mPast').classList.toggle('on', !!past);
+  $('mTitle').textContent = past ? 'Past missions' : 'Daily missions';
+  if (past) {
+    const h = mHist(), days = Object.keys(h).filter(k => k !== m.day).sort((a, b) => dayDate(b) - dayDate(a)).slice(0, 7);
+    $('mTag').textContent = 'Your missions, day by day.';
+    for (const k of days) { const r = document.createElement('div'); r.className = 'mDay'; const list = h[k] || [];
+      const b = document.createElement('b'); b.textContent = dayDate(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + list.filter(x => x.done).length + '/3'; r.append(b);
+      list.forEach((x, i) => { const t = MISSIONS.find(q => q.id === x.id); if (!t) return; const sp = document.createElement('span'); sp.className = x.done ? 'ok' : 'no'; sp.textContent = (i ? '  ' : '') + (x.done ? '✓ ' : '✗ ') + t.t(x.need) + (x.done ? '' : ' (' + x.have + '/' + x.need + ')'); r.append(sp); });
+      box.append(r); }
+    $('mNote').textContent = days.length ? 'The last ' + days.length + (days.length > 1 ? ' days' : ' day') + ' you walked.' : 'No past days yet. Every day you walk is saved here from now on.';
+    return;
+  }
+  $('mTag').textContent = 'Three new ones every day. Finish them for bonus treats.';
   for (const x of m.list) { const t = MISSIONS.find(q => q.id === x.id), r = document.createElement('div'); r.className = 'mRow' + (x.done ? ' done' : '');
     const b = document.createElement('b'); b.textContent = (x.done ? '✓ ' : '') + t.t(x.need); const w = document.createElement('span'); w.className = 'rw'; w.textContent = x.done ? 'Done! +' + x.rew : x.have + ' / ' + x.need + ' · 🦴 +' + x.rew;
     const bar = document.createElement('div'); bar.className = 'mBar'; const i = document.createElement('i'); i.style.width = Math.round(100 * x.have / x.need) + '%'; bar.append(i);
@@ -2628,7 +2656,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.2.7';
+const VERSION = '2.2.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -2780,6 +2808,11 @@ $('badgeOv').addEventListener('click', e => { if (e.target === $('badgeOv')) $('
 $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
 $('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
+$('toHist').addEventListener('click', () => { unlock(); renderMissions(true); show('missionsOv'); });
+$('pMiss').addEventListener('click', () => { renderMissions(); show('missionsOv'); });
+$('pHist').addEventListener('click', () => { renderMissions(true); show('missionsOv'); });
+$('mToday').addEventListener('click', () => { renderMissions(); fitAll(); });
+$('mPast').addEventListener('click', () => { renderMissions(true); fitAll(); });
 $('mBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 shopAlert(null);
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
@@ -2858,7 +2891,7 @@ function togglePause() {
   $('pCloset').classList.toggle('hint', G.paused && closetHint(G));
   if (G.paused) { const c = G.got || {}, st = $('pauseStats'); st.textContent = '';
     for (const [t, cls] of [['🦴 Bones ' + (c.bone || 0)], ['🥓 Bacon ' + (c.bacon || 0)], ['🥩 Steaks ' + (c.steak || 0)], ['🌟 Golden bones ' + (c.gold || 0)], ['🏠 Laps ' + (G.lap || 0)], ['Closet treats this walk: ' + G.treats, 'tot']]) { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; st.append(sp); }
-    const mm = missions(), mb = document.createElement('button'); mb.className = 'mPill'; mb.textContent = '📋 Missions ' + mm.list.filter(x => x.done).length + '/3'; mb.addEventListener('click', () => { renderMissions(); show('missionsOv'); }); st.append(mb); }
+    $('pMiss').textContent = '📋 Daily missions ' + missions().list.filter(x => x.done).length + '/3'; }
   show(G.paused ? 'pauseOv' : null);
 }
 let g0treats = 0;
