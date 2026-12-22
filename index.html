@@ -2789,9 +2789,35 @@ function towLay(ev) {
   const s = W < 760 ? 1 : 1.18, rv = RIVALS.find(r => r.id === ev.rv), cx = Math.max(292, Math.min(W * .47, btnLeft() - 200 * s)), sh = -ev.sh * 58 * s;
   return { s, rv, cx, sh, tx: cx - 205 * s + sh, rx: cx + (45 + 62 * rv.s) * s + sh };
 }
+// Thomas (v2.4.2): a shop in the row of houses behind Tugg-of-War, with a "Little Kitchen Academy" sign
+function drawShop(cx) {
+  const w = 330, x = cx - w / 2, top = 150 + Math.min(HUDY, 60) * .75; // lower on narrow screens, where the top lines sit below the pills
+  ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+  P('#f4ead2', () => ctx.rect(x, top, w, GS - top));
+  P('#d9cdb0', () => RR(x - 8, top - 12, w + 16, 16, 4));
+  // sign board
+  P('#1f8f8a', () => RR(x + 14, top + 12, w - 28, 44, 8));
+  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); RR(x + 20, top + 17, w - 40, 34, 5); ctx.stroke(); ctx.restore();
+  T('Little Kitchen Academy', cx, top + 35, 24, '#fff', 'center', w - 56);
+  // striped awning
+  const ay = top + 62, n = 11, sw = (w - 12) / n;
+  for (let i = 0; i < n; i++) P(i % 2 ? '#fff' : '#ff7a59', () => { ctx.moveTo(x + 6 + i * sw, ay); ctx.lineTo(x + 6 + (i + 1) * sw, ay); ctx.lineTo(x + 6 + (i + 1) * sw, ay + 20); ctx.quadraticCurveTo(x + 6 + (i + .5) * sw, ay + 30, x + 6 + i * sw, ay + 20); ctx.closePath(); });
+  // shop window with pots and chef hats on a shelf, and a glass door
+  const wy = ay + 34, ww = w - 130;
+  P('#bfe3f5', () => ctx.rect(x + 18, wy, ww, 78));
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(x + 26, wy + 3); ctx.lineTo(x + 52, wy + 3); ctx.lineTo(x + 30, wy + 50); ctx.lineTo(x + 21, wy + 50); ctx.closePath(); ctx.fill(); ctx.restore();
+  P('#c98f55', () => ctx.rect(x + 18, wy + 54, ww, 6));
+  for (let i = 0; i < 4; i++) { const px = x + 44 + i * (ww - 52) / 3;
+    if (i % 2) { P('#fff', () => RR(px - 9, wy + 38, 18, 16, 2)); P('#fff', () => { E(px - 7, wy + 34, 7, 7); E(px + 7, wy + 34, 7, 7); E(px, wy + 30, 8, 8); }); }
+    else { P(i ? '#e23b3b' : '#3a7bff', () => RR(px - 13, wy + 36, 26, 18, 4)); P('#444', () => RR(px - 16, wy + 32, 32, 5, 2)); P('#444', () => E(px, wy + 30, 3, 2.5)); } }
+  P('#fff8e7', () => RR(x + 12, wy + 78, ww + 12, 8, 2));
+  P('#1f8f8a', () => ctx.rect(x + w - 92, wy, 66, GS - wy)); P('#bfe3f5', () => ctx.rect(x + w - 84, wy + 8, 50, 70)); P('#ffd23f', () => E(x + w - 80, wy + 96, 3.5, 3.5));
+  ctx.restore();
+}
 function drawTow(g, ev) {
   const L = towLay(ev), s = L.s, rv = L.rv, run = ev.phase === 'run', ex = ev.phase === 'exit', won = ex && ev.win, lost = ex && !ev.win;
   miniStreet(g, ['#62bdf5', '#d9f2ff'], 176);
+  drawShop(Math.max(210, Math.min(W - 230, L.cx + 70)));
   miniGround(g);
   // chalk line on the sidewalk
   ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => { ctx.moveTo(L.cx - 5, GS - 12); ctx.lineTo(L.cx + 5, GS - 12); ctx.lineTo(L.cx - 14, H + 20); ctx.lineTo(L.cx - 30, H + 20); ctx.closePath(); }); ctx.restore();
@@ -3600,7 +3626,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.1';
+const VERSION = '2.4.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
