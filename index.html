@@ -252,6 +252,33 @@ claude-share{display:inline-block;margin-top:10px}
   p{margin:4px 0}
   claude-share{margin-top:6px}
 }
+/* Thomas (v2.3.3): the Closet must be readable on a phone: one slim header row, big text, few words */
+#closetOv{--u:min(1vw,2.2vh);padding:6px}
+#closetOv .card.c2{display:flex;flex-direction:column;width:min(1120px,100%);padding:calc(var(--u)*1.7) calc(var(--u)*2) calc(var(--u)*1.9);position:relative;gap:calc(var(--u)*1.1)}
+#closetOv .c2>*{zoom:1 !important}
+.chead{display:flex;align-items:center;gap:calc(var(--u)*1.1);flex-wrap:nowrap}
+#closetOv .chead h1{font-size:calc(var(--u)*3);margin:0;white-space:nowrap;line-height:1}
+.cBank{font-size:calc(var(--u)*2.9);font-weight:900;white-space:nowrap;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.05em .55em}
+#closetOv .ctabs{display:flex;gap:calc(var(--u)*.7);margin:0 0 0 auto}
+#closetOv .ctabs button,#toBadges,#cBack{font-size:calc(var(--u)*2.35);font-weight:800;padding:.3em .7em;min-height:0;white-space:nowrap;line-height:1.15;margin:0}
+#toBadges{background:#ffd23f}#cBack{background:var(--pink);color:#fff;-webkit-text-stroke:.5px var(--ink)}
+#closetOv .shop.big6{gap:calc(var(--u)*.9);padding-top:13px;grid-template-columns:repeat(6,1fr)}
+#closetOv .shop.big6>button{padding:calc(var(--u)*.7) calc(var(--u)*.4) calc(var(--u)*.8);gap:calc(var(--u)*.35);font-size:calc(var(--u)*2.9);justify-content:flex-start;min-width:0}
+#closetOv .shop.big6 canvas.pv{width:100%;max-width:none}
+#closetOv .shop.big6 .nm{font-size:1em;font-weight:900;min-height:0;line-height:1.05;white-space:nowrap}
+#closetOv .shop.big6 .perk{font-size:calc(var(--u)*2.2);min-height:2.3em;line-height:1.15;white-space:pre;font-weight:800}
+#closetOv .shop.big6 button small{font-size:calc(var(--u)*2.7);font-weight:900;opacity:1;white-space:nowrap;line-height:1.1}
+#closetOv .shop.big6 button.locked small{opacity:.6}
+#closetOv #extraRow.big6{grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6)}
+#closetOv #extraRow>button{display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto auto auto;align-items:center;justify-items:center;column-gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2);font-size:calc(var(--u)*3.4)}
+#closetOv #extraRow>button>span:first-of-type{grid-row:1/4;width:100%}
+#closetOv #extraRow .nm{align-self:end}
+#closetOv #extraRow .perk{font-size:calc(var(--u)*2.5);min-height:0;color:#1d5fa8}
+#closetOv #extraRow small{font-size:calc(var(--u)*3.1);align-self:start}
+#shopNote{position:absolute;left:50%;bottom:calc(var(--u)*1.2);transform:translateX(-50%);margin:0;max-width:92%;background:#16121a;color:#fff;font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.2;padding:.45em 1em;border-radius:999px;text-align:center;pointer-events:none;z-index:5;animation:noteFade 4s ease-in forwards}
+#shopNote:empty{display:none}
+@keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
+@media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
 </style>
 </head>
 <body>
@@ -321,15 +348,14 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 
 <div id="closetOv" class="ov" hidden>
-  <div class="card">
-    <h1>Tugg's closet</h1>
-    <p class="tag">You have <b id="bank">0</b> treats. Everything here gives Tugg a power while he wears it.</p>
-    <div class="ctabs"><button data-t="collar">Collars</button><button data-t="hat">Hats &amp; coats</button><button data-t="extra">Extras</button></div>
+  <div class="card c2">
+    <div class="chead"><h1>Closet</h1><span class="cBank">🦴 <b id="bank">0</b></span>
+      <div class="ctabs"><button data-t="collar">Collars</button><button data-t="hat">Hats</button><button data-t="extra">Extras</button></div>
+      <button id="toBadges">🏅</button><button id="cBack">Back</button></div>
     <div id="collarRow" class="shop big6" data-t="collar"></div>
     <div id="hatRow" class="shop big6" data-t="hat"></div>
     <div id="extraRow" class="shop big6" data-t="extra"></div>
-    <p id="shopNote" class="small"></p>
-    <div class="cBtns"><button id="toBadges" class="big alt">🏅 Badges</button><button id="cBack" class="big">Back</button></div>
+    <p id="shopNote"></p>
   </div>
 </div>
 <div id="badgeOv" class="ov" hidden>
@@ -1798,7 +1824,7 @@ function renderBadges() {
     const sm = document.createElement('small'); sm.textContent = got ? '✓ ' + b.t : b.t + (b.n > 1 && !b.set ? ' (' + Math.min(a.c[b.id] || 0, b.n) + '/' + b.n + ')' : '');
     d.append(i, nm, sm); box.append(d); }
   $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
-  $('toBadges').textContent = '🏅 Badges ' + a.got.length + '/' + BADGES.length;
+  $('toBadges').textContent = '🏅 ' + a.got.length + '/' + BADGES.length;
 }
 function renderMissions(past) {
   const m = missions(), box = $('mList'); box.textContent = '';
@@ -2026,6 +2052,8 @@ const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo &&
 const PERK = { blue: '🧲 Treat magnet', green: '🍀 Extra lives sooner', spiked: '😼 Scares 1 in 4 critters', gold: '🛡 1 free hit a lap', rainbow: '🌈 Zoomies ×2',
   cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: 'Weatherproof\n❤ +1 heart' };
 const itemName = (slot, it) => it.name.toLowerCase() + (slot === 'collar' ? ' collar' : '');
+const PERKS = { blue: '🧲 Treat\nmagnet', green: '🍀 Lives\nsooner', spiked: '😼 Scares\ncritters', gold: '🛡 Free hit\neach lap', rainbow: '🌈 Zoomies\n×2',
+  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: 'Rainproof\n❤ +1 heart' }; // the few big words on a Closet tile
 const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
 // the cheapest thing Tugg does not own yet: what the treats are saving up for
 function nextGoal() { const own = owned(); let best = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id) && (!best || it.cost < best.it.cost)) best = { slot, it }; return best; }
@@ -3266,7 +3294,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.3.2';
+const VERSION = '2.3.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3353,24 +3381,33 @@ function addStars(b) {
 }
 // the paw washer: a tube with bristles inside, one paw goes in at a time
 function drawWasher(c, soap) {
-  const x = c.getContext('2d'), w = c.width, h = c.height; x.fillStyle = '#bfe9ff'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9dfcc'; x.fillRect(0, h * .82, w, h);
-  x.lineWidth = 4; x.strokeStyle = '#16121a'; x.lineJoin = 'round'; x.lineCap = 'round';
-  if (soap) { // the bar of soap
-    x.fillStyle = '#ff9ec4'; x.beginPath(); x.roundRect(58, 66, 94, 52, 16); x.fill(); x.stroke();
-    x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(74, 80); x.lineTo(110, 80); x.stroke(); x.strokeStyle = '#16121a'; x.lineWidth = 3;
-    for (const [bx, by, r] of [[150, 52, 13], [168, 78, 8], [46, 50, 9], [128, 36, 7]]) { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.stroke(); }
+  const x = c.getContext('2d'), k = c.width / 210; x.setTransform(k, 0, 0, k, 0, 0);
+  x.fillStyle = '#bfe9ff'; x.fillRect(0, 0, 210, 150); x.fillStyle = '#e9dfcc'; x.fillRect(0, 126, 210, 24);
+  x.lineWidth = 3.5; x.strokeStyle = '#16121a'; x.lineJoin = 'round'; x.lineCap = 'round';
+  const bub = (bx, by, r) => { x.fillStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2.5; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(bx - r * .3, by - r * .3, r * .25, 0, 7); x.fill(); x.lineWidth = 3.5; };
+  if (soap) { // a bar of soap with a paw print pressed in
+    x.fillStyle = 'rgba(22,18,26,.15)'; x.beginPath(); x.ellipse(105, 128, 62, 7, 0, 0, 7); x.fill();
+    x.fillStyle = '#ff9ec4'; x.beginPath(); x.roundRect(48, 62, 114, 62, 20); x.fill(); x.stroke();
+    x.fillStyle = '#ffc4dc'; x.beginPath(); x.roundRect(56, 68, 98, 22, 12); x.fill();
+    x.fillStyle = '#e0649a'; x.beginPath(); x.ellipse(105, 104, 13, 10, 0, 0, 7); x.fill(); for (const [tx, ty] of [[88, 90], [99, 82], [111, 82], [122, 90]]) { x.beginPath(); x.ellipse(tx, ty, 5, 6, 0, 0, 7); x.fill(); }
+    bub(160, 50, 14); bub(180, 78, 8); bub(40, 46, 10); bub(134, 34, 8); bub(26, 80, 6);
     return; }
-  // paw coming down into the tube
-  x.fillStyle = '#16161e'; x.beginPath(); x.roundRect(88, -10, 34, 62, 14); x.fill(); x.stroke();
-  // tube body
-  x.fillStyle = '#2bb6c9'; x.beginPath(); x.moveTo(58, 46); x.lineTo(64, 128); x.quadraticCurveTo(105, 142, 146, 128); x.lineTo(152, 46); x.closePath(); x.fill(); x.stroke();
-  x.fillStyle = '#1a8ea0'; x.beginPath(); x.moveTo(126, 50); x.lineTo(122, 132); x.quadraticCurveTo(138, 132, 146, 128); x.lineTo(152, 46); x.closePath(); x.fill();
-  // opening with the bristles inside
-  x.fillStyle = '#0e5560'; x.beginPath(); x.ellipse(105, 46, 47, 15, 0, 0, 7); x.fill(); x.stroke();
-  x.strokeStyle = '#fff'; x.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, ex = 105 + Math.cos(a) * 44, ey = 46 + Math.sin(a) * 13; x.beginPath(); x.moveTo(ex, ey); x.lineTo(105 + Math.cos(a) * 22, 46 + Math.sin(a) * 6); x.stroke(); }
-  x.fillStyle = '#16161e'; x.strokeStyle = '#16121a'; x.lineWidth = 4; x.beginPath(); x.roundRect(90, 20, 30, 30, 10); x.fill();
-  x.fillStyle = '#ffd23f'; x.beginPath(); x.roundRect(60, 84, 90, 14, 4); x.fill(); x.lineWidth = 3; x.stroke();
-  for (const [bx, by, r] of [[40, 40, 10], [170, 30, 12], [176, 66, 7], [30, 76, 6]]) { x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.stroke(); }
+  // the tube, seen cut open at the front so the bristles and the paw show
+  x.fillStyle = 'rgba(22,18,26,.15)'; x.beginPath(); x.ellipse(105, 130, 50, 7, 0, 0, 7); x.fill();
+  x.fillStyle = '#19a3b8'; x.beginPath(); x.roundRect(66, 40, 78, 92, [6, 6, 16, 16]); x.fill(); x.stroke(); // outer tube
+  x.fillStyle = '#0c4d59'; x.beginPath(); x.roundRect(78, 44, 54, 78, [4, 4, 12, 12]); x.fill(); // inside, dark
+  x.fillStyle = '#16161e'; x.beginPath(); x.roundRect(92, -8, 26, 100, [0, 0, 12, 12]); x.fill(); x.stroke(); // Tugg's leg coming down the tube
+  x.fillStyle = '#16161e'; x.beginPath(); x.ellipse(105, 96, 17, 12, 0, 0, 7); x.fill(); x.stroke(); // the paw
+  x.strokeStyle = '#55556c'; x.lineWidth = 2.5; for (const tx of [99, 105, 111]) { x.beginPath(); x.moveTo(tx, 98); x.lineTo(tx, 106); x.stroke(); }
+  x.strokeStyle = '#fff'; x.lineWidth = 3; // rows of bristles pointing in from both walls
+  for (let y = 52; y <= 116; y += 9) { x.beginPath(); x.moveTo(79, y); x.lineTo(91, y + 2); x.moveTo(131, y); x.lineTo(119, y + 2); x.stroke(); }
+  for (const bx of [88, 97, 113, 122]) { x.beginPath(); x.moveTo(bx, 121); x.lineTo(bx + (bx < 105 ? 3 : -3), 110); x.stroke(); }
+  x.strokeStyle = '#16121a'; x.lineWidth = 3.5; x.beginPath(); x.roundRect(78, 44, 54, 78, [4, 4, 12, 12]); x.stroke();
+  x.fillStyle = '#6fd6e6'; x.beginPath(); x.roundRect(60, 32, 90, 14, 7); x.fill(); x.stroke(); // rim
+  x.fillStyle = '#16161e'; x.beginPath(); x.roundRect(92, 26, 26, 20, 0); x.fill(); x.beginPath(); x.moveTo(92, 26); x.lineTo(92, 46); x.moveTo(118, 26); x.lineTo(118, 46); x.stroke();
+  x.fillStyle = '#ffd23f'; x.beginPath(); x.roundRect(66, 124, 78, 9, [0, 0, 8, 8]); x.fill(); x.stroke(); // base cap
+  bub(40, 44, 11); bub(52, 84, 7); bub(182, 38, 10); bub(24, 70, 5); bub(190, 112, 6);
+  x.setTransform(1, 0, 0, 1, 0, 0);
 }
 document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('click', () => { closetTab = b.dataset.t; renderCloset(); }));
 function renderCloset(note) {
@@ -3385,9 +3422,9 @@ function renderCloset(note) {
       const top = document.createElement('span');
       { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name;
-      const pk = document.createElement('em'); pk.className = 'perk' + (PERK[it.id] ? '' : ' none'); pk.textContent = PERK[it.id] || 'No power';
-      const st = document.createElement('small'); st.textContent = on ? '✓ Wearing' : have ? 'Tap to wear' : afford ? 'Buy · 🦴 ' + it.cost : '🦴 ' + it.cost;
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Raincoat' : it.name;
+      const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || '';
+      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? 'Wear' : '🦴 ' + it.cost;
       b.append(top, nm, pk, st);
       b.addEventListener('click', () => {
         if (!have) {
@@ -3407,10 +3444,10 @@ function renderCloset(note) {
   document.querySelectorAll('.ctabs button').forEach(b => b.classList.toggle('sel', b.dataset.t === closetTab));
   { const box = $('extraRow'), n = +store.get('paws', 0) || 0, full = n >= PAWMAX, afford = bank >= PAWCOST && !full; box.textContent = '';
     const b = document.createElement('button'); b.className = full ? 'own' : afford ? 'buy' : 'locked';
-    const top = document.createElement('span'); { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); drawWasher(c, true); }
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = 'Paw cleaner (' + Math.min(n, PAWMAX) + ' of ' + PAWMAX + ')';
-    const pk0 = document.createElement('em'); pk0.className = 'perk'; pk0.textContent = '🧼 No slowing for ' + PAWSECS + ' sec';
-    const st = document.createElement('small'); st.textContent = full ? 'Bag is full' : afford ? 'Buy · 🦴 ' + PAWCOST : '🦴 ' + PAWCOST + ' · need ' + (PAWCOST - bank);
+    const top = document.createElement('span'); { const c = document.createElement('canvas'); c.width = 420; c.height = 300; c.className = 'pv'; top.append(c); drawWasher(c, true); }
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = 'Paw cleaner';
+    const pk0 = document.createElement('em'); pk0.className = 'perk'; pk0.textContent = 'No slowing\nfor ' + PAWSECS + ' sec';
+    const st = document.createElement('small'); st.textContent = full ? '✓ Full ' + PAWMAX + '/' + PAWMAX : '🦴 ' + PAWCOST + ' · have ' + n + '/' + PAWMAX;
     b.append(top, nm, pk0, st);
     b.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
@@ -3422,10 +3459,10 @@ function renderCloset(note) {
     });
     // Thomas (v2.3.1): the paw washer, 2000 treats, good for 10 round trips, sparkles like the raincoat
     const w = document.createElement('button'), wOn = WASH > 0, wCan = !wOn && bank >= WASHCOST; w.className = (wOn ? 'on' : wCan ? 'buy' : 'locked') + ' rain'; addStars(w);
-    { const t2 = document.createElement('span'), c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; t2.append(c); drawWasher(c);
+    { const t2 = document.createElement('span'), c = document.createElement('canvas'); c.width = 420; c.height = 300; c.className = 'pv'; t2.append(c); drawWasher(c);
       const n2 = document.createElement('span'); n2.className = 'nm'; n2.textContent = 'Paw washer';
-      const p2 = document.createElement('em'); p2.className = 'perk'; p2.textContent = '🫧 Mud & water never slow Tugg';
-      const s2 = document.createElement('small'); s2.textContent = wOn ? '✓ ' + WASH + ' round trip' + (WASH > 1 ? 's' : '') + ' left' : wCan ? 'Buy · 🦴 ' + WASHCOST : '🦴 ' + WASHCOST;
+      const p2 = document.createElement('em'); p2.className = 'perk'; p2.textContent = 'No slowing for\n' + WASHTRIPS + ' round trips';
+      const s2 = document.createElement('small'); s2.textContent = wOn ? '✓ ' + WASH + ' trip' + (WASH > 1 ? 's' : '') + ' left' : '🦴 ' + WASHCOST;
       w.append(t2, n2, p2, s2); }
     w.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
@@ -3434,10 +3471,8 @@ function renderCloset(note) {
       store.set('bank', bk - WASHCOST); WASH = WASHTRIPS; store.set('washer', WASH); sfx('life'); bark(1);
       renderCloset('Bought! Clean paws for the next ' + WASHTRIPS + ' round trips: mud and water never slow Tugg.');
     });
-    const info = document.createElement('p'); info.className = 'small'; info.style.margin = '0'; info.style.alignSelf = 'center'; info.style.textAlign = 'left';
-    info.textContent = 'Paw cleaner: kicks in at the first mud or water, then nothing slows Tugg for ' + PAWSECS + ' sec. Carry up to ' + PAWMAX + '. Paw washer: a tube with bristles inside, one paw at a time. Clean paws the whole walk, for ' + WASHTRIPS + ' round trips (out to Pacific Spirit and back home).';
-    box.append(b, w, info); }
-  $('shopNote').textContent = note || (canBuy() ? 'Green = you can buy it now. Tap to buy or wear. Tugg wears one collar and one hat, and gets both powers.' : 'Gold = wearing · blue = yours · white = not yet. One collar + one hat, both powers count.');
+    box.append(b, w); }
+  { const n = $('shopNote'); n.textContent = note || ''; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
   shopAlert(null); renderBadges();
 }
 $('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; renderCloset(); show('closetOv'); });
@@ -3567,7 +3602,7 @@ function showOver(sc, best) {
   const first = !store.get('closetSeen', '') && canBuy();
   G = Object.assign(newGame(true), {}); renderPromo(); show('over');
   // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
-  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tugg earned treats on that walk! Green = he can buy it now. Every item gives him a power.'); show('closetOv'); }
+  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tugg earned treats! Green = he can buy it'); show('closetOv'); }
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
