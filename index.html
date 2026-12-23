@@ -289,6 +289,18 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv #extraRow small{font-size:calc(var(--u)*3.1);align-self:start}
 #shopNote{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;max-width:92%;background:#16121a;color:#fff;font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.2;padding:.45em 1em;border-radius:999px;text-align:center;pointer-events:none;z-index:5;animation:noteFade 2.6s ease-in forwards;white-space:nowrap}
 #shopNote:empty{display:none}
+/* v2.6.1: Tug in 3D, opened from the Closet */
+#to3d{font-size:calc(var(--u)*2.35);font-weight:800;padding:.3em .6em;min-height:0;white-space:nowrap;line-height:1.15;margin:0;background:#c8f53c}
+#closetOv .chead{width:100%}#closetOv .chead>*{flex-shrink:0}@media (min-aspect-ratio:3/2){#closetOv .chead{gap:calc(var(--u)*.8)}#closetOv .chead h1{font-size:0}#closetOv .chead h1 svg{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}#closetOv .ctabs{gap:calc(var(--u)*.5)}#closetOv .ctabs button,#closetOv #cBack,#closetOv #toBadges{padding-inline:.55em}}
+#tug3d{position:fixed;inset:0;z-index:20;background:#c9b6dc;touch-action:none}
+#tug3d[hidden]{display:none}
+#tug3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#tug3d .t3b{position:absolute;right:calc(18px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px;top:50%;transform:translateY(-50%)}
+#tug3d button{font-size:clamp(22px,6vh,30px);padding:.45em .9em}
+@media (max-aspect-ratio:3/2){#tug3d .t3b{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));right:0;left:0;transform:none;flex-direction:row-reverse;justify-content:center}}
+#t3Done{background:var(--pink);color:#fff}#t3Shades[aria-pressed=true]{background:#ffd23f}
+#t3Msg{position:absolute;inset:42% 0 auto;margin:0;text-align:center;font-size:clamp(26px,8vh,40px);font-weight:900;pointer-events:none}
+#t3Msg:empty{display:none}
 #oPp{line-height:1.15;display:block;white-space:nowrap;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gbIc{height:1.3em;width:auto;vertical-align:-.3em;margin:-.2em .05em}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
@@ -419,12 +431,17 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card c2">
     <div class="chead"><h1>Closet</h1><span class="cBank">🦴 <b id="bank">0</b></span>
       <div class="ctabs"><button data-t="collar">Collars</button><button data-t="hat">Hats</button><button data-t="extra">Extras</button></div>
-      <button id="toBadges">🏅</button><button id="cBack">Back</button></div>
+      <button id="to3d">3D Tug</button><button id="toBadges">🏅</button><button id="cBack">Back</button></div>
     <div id="collarRow" class="shop big6" data-t="collar"></div>
     <div id="hatRow" class="shop big6" data-t="hat"></div>
     <div id="extraRow" class="shop big6" data-t="extra"></div>
   </div>
   <p id="shopNote"></p>
+</div>
+<div id="tug3d" hidden>
+  <canvas id="t3Cv" aria-label="Tug in 3D. Drag to spin, pinch to zoom."></canvas>
+  <p id="t3Msg" role="status"></p>
+  <div class="t3b"><button id="t3Done">Done</button><button id="t3Shades" aria-pressed="false">Shades</button></div>
 </div>
 <div id="badgeOv" class="ov" hidden>
   <div class="card">
@@ -1978,7 +1995,7 @@ function renderBadges() {
     const sm = document.createElement('small'); sm.textContent = got ? '✓ ' + b.t : b.t + (b.n > 1 && !b.set ? ' (' + Math.min(a.c[b.id] || 0, b.n) + '/' + b.n + ')' : '');
     d.append(i, nm, sm); box.append(d); }
   $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
-  $('toBadges').textContent = '🏅 ' + a.got.length + '/' + BADGES.length;
+  $('toBadges').textContent = '🏅'; $('toBadges').setAttribute('aria-label', 'Badges, ' + a.got.length + ' of ' + BADGES.length); // the count is on the badge screen; the row is full since the 3D Tug button
 }
 function renderMissions(past) {
   const m = missions(), box = $('mList'); box.textContent = '';
@@ -2327,7 +2344,7 @@ addEventListener('keydown', e => {
 });
 let tStart = null;
 // tap (almost) anywhere to jump: whole screen except buttons, fields and menus
-document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, #rotOv, #lockOv, claude-share, #corner, #tbtns')) return; unlock(); act('jump'); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('button, input, a, label, .ov, #rotOv, #lockOv, claude-share, #corner, #tbtns, #tug3d')) return; unlock(); act('jump'); });
 const hold = (el, down, up) => { el.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); down(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => up && up()); };
 hold($('bJump'), () => act('jump'));
 
@@ -3769,7 +3786,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3962,6 +3979,36 @@ $('toCloset').addEventListener('click', () => { unlock(); closetFrom = ''; rende
 $('pCloset').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 $('pShelf').addEventListener('click', () => $('pCloset').click());
 $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
+// Thomas (v2.6.1): Tug in 3D, wearing whatever he has on in the game. Nothing of it is loaded until someone opens it.
+// The free red collar counts as nothing worn: there he wears blue in 3D (Thomas). On Dec 25 and 26 he gets the Santa hat, as in the game.
+// sw.js reads this list and saves these files last, for offline play. Raise T3SET when any of them changes, so phones fetch them again.
+const T3SET = '1';
+const T3FILES = ['3d/tug.js', '3d/three.module.min.js', '3d/three.core.min.js', '3d/OrbitControls.js', '3d/tug.json', '3d/mesh.json'];
+let TUG3 = null, t3Try = 0, t3Busy = false;
+const t3Look = () => ({ collar: LOOK.collar === 'red' ? 'blue' : LOOK.collar, hat: LOOK.hat === 'none' && XMAS ? 'santa' : LOOK.hat });
+async function open3d() {
+  $('tug3d').hidden = false; $('t3Done').focus({ preventScroll: true });
+  if (TUG3) { TUG3.wear(t3Look()); TUG3.go('photo', true); TUG3.play(); return; }
+  $('t3Shades').hidden = true; $('t3Msg').textContent = 'Calling Tug…';
+  if (t3Busy) return;
+  t3Busy = true;
+  try {
+    const retry = t3Try++ && navigator.onLine ? '?r=' + t3Try : ''; // a browser may remember a failed load of the same address
+    const { showTug } = await import('./' + T3FILES[0] + retry);
+    TUG3 = await showTug($('t3Cv'), t3Look());
+    $('t3Msg').textContent = ''; $('t3Shades').hidden = false;
+    if ($('tug3d').hidden) TUG3.stop(); else TUG3.wear(t3Look());
+  } catch (e) {
+    $('t3Msg').textContent = 'Tug can\'t come right now';
+    const old = $('t3Cv'), c = old.cloneNode(); old.replaceWith(c); // a fresh canvas for the next try
+  }
+  t3Busy = false;
+}
+function close3d() { if ($('tug3d').hidden) return; $('tug3d').hidden = true; if (TUG3) TUG3.stop(); $('to3d').focus({ preventScroll: true }); }
+$('to3d').addEventListener('click', open3d);
+$('t3Done').addEventListener('click', close3d);
+$('t3Shades').addEventListener('click', e => { if (TUG3) e.currentTarget.setAttribute('aria-pressed', TUG3.shades()); });
+addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') close3d(); }, true);
 $('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
@@ -4210,7 +4257,7 @@ addEventListener('pagehide', bankNow);
 const CAN_UPDATE = /github\.io$/.test(location.hostname);
 const walkOn = () => (G && !G.demo && !G.over) || SAVED;
 async function checkUpdate() {
-  if (!CAN_UPDATE || document.hidden || walkOn()) return; // a walk is on or saved: wait for it to end
+  if (!CAN_UPDATE || document.hidden || walkOn() || !$('tug3d').hidden) return; // a walk is on or saved: wait for it to end
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   try {
     const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
@@ -4224,7 +4271,8 @@ async function checkUpdate() {
 }
 setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 90000);
 // offline play (web version only): sw.js saves the game and its files after the first visit; the network always comes first
-if (CAN_UPDATE && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
+if (CAN_UPDATE && 'serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.ready.then(r => setTimeout(() => r.active && r.active.postMessage('save3d'), 12000)); }); // the 3D files wait until the game itself is in
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
@@ -4583,7 +4631,7 @@ addEventListener('keydown', e => { if (HOW && !ROT && !LOCKED && ['Space', 'Arro
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (LOCKED) drawLock(now, dt); else if (ROT) drawRotTug(now); else if (HOW) howTick(dt); else if (G) { update(dt); draw(); }
+  if (LOCKED) drawLock(now, dt); else if (ROT) drawRotTug(now); else if (!$('tug3d').hidden) {} else if (HOW) howTick(dt); else if (G) { update(dt); draw(); } // 3D Tug covers the game: leave the phone's power to him
   { const h = !!(G && G.stop && G.stop.hint && !G.paused), b = $('bCloset'); if (b.classList.contains('hint') !== h) b.classList.toggle('hint', h);
     const ps = !!(G && G.stop && G.stop.k === 'photo'); if (document.body.classList.contains('atphoto') !== ps) document.body.classList.toggle('atphoto', ps); } // no Jump button over the photo: a tap anywhere goes on
   musicTick();

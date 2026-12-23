@@ -19,8 +19,21 @@ function filesIn(html) {
   return out;
 }
 
+// Tug in 3D is big and only opened from the Closet, so it is saved last, when the page says it has settled in
+const is3d = u => u.startsWith(PAGE + '3d/');
+function files3d(html) { return [...new Set([...html.matchAll(/["'`](3d\/[\w\-.]+\.(?:js|json))["'`]/g)].map(m => new URL(m[1], PAGE).href))]; }
+async function save3d() {
+  const c = await caches.open(CACHE), p = await c.match(PAGE); if (!p) return;
+  const html = await p.text(), set = (html.match(/const T3SET = '(\w+)'/) || [])[1], mark = PAGE + '3d/set', had = await c.match(mark);
+  const fresh = !had || await had.text() !== set; let all = true;
+  for (const u of files3d(html)) if (fresh || !await c.match(u)) all = await saveFile(c, u) && all;
+  if (fresh && all) await c.put(mark, new Response(set));
+}
+self.addEventListener('message', e => { if (e.data === 'save3d') e.waitUntil(save3d()); });
+
 async function saveFile(c, url) {
-  try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await c.put(url, r); } catch (e) {}
+  try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) { await c.put(url, r); return true; } } catch (e) {}
+  return false;
 }
 
 async function saveFonts(c, html) {
@@ -40,9 +53,9 @@ async function saveGame(html) {
   const c = await caches.open(CACHE), old = await c.match(PAGE);
   const changed = !old || await old.text() !== html;
   if (changed) await c.put(PAGE, page(html));
-  const want = filesIn(html);
+  const want = new Set([...filesIn(html)].filter(u => !is3d(u)));
   await Promise.all([saveFonts(c, html), ...[...want].map(async u => { if (changed || !await c.match(u)) await saveFile(c, u); })]);
-  if (changed) for (const k of await c.keys()) if (k.url !== PAGE && k.url.startsWith(PAGE) && !want.has(k.url)) await c.delete(k);
+  if (changed) for (const k of await c.keys()) if (k.url !== PAGE && k.url.startsWith(PAGE) && !want.has(k.url) && !is3d(k.url)) await c.delete(k);
 }
 
 // iPhone asks for sound and video in byte ranges and refuses a plain 200 answer
