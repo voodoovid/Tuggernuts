@@ -24,6 +24,9 @@
 #coolOv.noVid .coolPhone{display:none}
 .coolTxt{text-align:center;color:#fff}
 .coolTxt h1{white-space:nowrap;font-size:clamp(44px,min(8vw,20vh),116px);line-height:.95;color:#ffd23f;-webkit-text-stroke:.05em var(--ink);text-shadow:.05em .07em 0 var(--ink)}
+.coolTxt h1.golden{font-size:clamp(38px,min(6.6vw,19vh),100px)}
+.coolTxt h1.golden+h2+.score{margin-top:12px}
+.coolTxt h2[hidden]{display:none}
 .coolTxt h2{font-size:clamp(24px,min(4vw,8vh),44px);margin:14px 0 0;color:#fff;-webkit-text-stroke:.07em var(--ink)}
 .coolTxt .score{font-size:clamp(46px,min(8vw,16vh),96px);margin:4px 0 0}
 .coolTxt .big{width:auto;min-width:min(280px,100%);margin:16px auto 0;padding:14px 26px 8px}
@@ -474,7 +477,7 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 <div id="coolOv" class="ov" hidden>
   <div class="coolPhone"><video id="coolVid" muted playsinline loop preload="none" disablepictureinpicture aria-label="The real Tug in sunglasses with his ball"></video></div>
-  <div class="coolTxt"><h1>Tug’s<br>Too Cool!</h1><h2 id="coolSub"></h2><div class="score" id="coolNum"></div><button id="coolGo" class="big"></button></div>
+  <div class="coolTxt"><h1 id="coolT"></h1><h2 id="coolSub"></h2><div class="score" id="coolNum"></div><button id="coolGo" class="big"></button></div>
 </div>
 <div id="over" class="ov" hidden>
   <div class="card cols">
@@ -3284,7 +3287,7 @@ function update(dt) {
     if (st.y0 === undefined) { st.hint = st.k !== 'cool' && closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
-    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('Golden ball!', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
+    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', 'Golden Ball -<br>Tug’s Happy!', '', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
     if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
@@ -3725,7 +3728,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.5.7';
+const VERSION = '2.5.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4098,20 +4101,22 @@ $('oPromo').addEventListener('click', () => {
 // Thomas (v2.5.5): the real Tug in his shades, on a phone beside the words, for a new high score and for the rare golden ball.
 // The video is fetched once the game is up and kept in memory, so it plays even if the connection drops mid-walk; without it the still picture shows, and without that just the words.
 const coolVid = $('coolVid'); coolVid.muted = true;
-let coolURL = '', coolNext = null, coolAt = 0, coolBusy = false, coolStill = false;
-async function coolLoad() {
-  if (coolURL || coolBusy) return; coolBusy = true;
-  if (!coolStill) { const im = new Image(); im.onload = () => { coolStill = true; coolVid.style.backgroundImage = 'url(tug-shades.jpg)'; coolFit(); }; im.src = 'tug-shades.jpg'; }
-  try { const r = await fetch('tug-shades.mp4'); if (r.ok) coolURL = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch (e) {}
-  coolBusy = false;
-  if (!coolURL) { coolVid.onloadeddata = () => { coolURL = coolVid.src; coolFit(); if (!$('coolOv').hidden) coolPlay(); }; coolVid.preload = 'auto'; coolVid.src = 'tug-shades.mp4'; return; } // can't be kept in memory here: play it straight from the file
-  coolVid.onloadeddata = null; coolVid.preload = 'auto'; coolVid.src = coolURL; coolFit(); if (!$('coolOv').hidden) coolPlay();
+// Thomas (v2.5.8): two videos: 'shades' (his own red and blue ball) for a high score, 'golden' (the ball turned gold) for the golden ball only.
+const COOL = { shades: { mp4: 'tug-shades.mp4', jpg: 'tug-shades.jpg' }, golden: { mp4: 'tug-golden.mp4', jpg: 'tug-golden.jpg' } };
+let coolK = 'shades', coolNext = null, coolAt = 0;
+async function coolLoad(k) {
+  if (!k) { await coolLoad('shades'); return coolLoad('golden'); }
+  const c = COOL[k]; if (c.url || c.busy) return; c.busy = true;
+  if (!c.still) { const im = new Image(); im.onload = () => { c.still = true; coolFit(); }; im.src = c.jpg; }
+  try { const r = await fetch(c.mp4); if (r.ok) c.url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch (e) {}
+  c.busy = false; if (k === coolK && !$('coolOv').hidden) coolPlay();
 }
-function coolFit() { $('coolOv').classList.toggle('noVid', !coolURL && !coolStill); }
-function coolPlay() { if (!coolURL) return; const p = coolVid.play(); if (p) p.catch(() => {}); }
-function coolShow(sub, num, btn, next) {
-  coolNext = next; coolAt = performance.now(); coolLoad(); coolFit();
-  $('coolSub').textContent = sub; $('coolNum').textContent = num; $('coolGo').textContent = btn;
+function coolFit() { const c = COOL[coolK]; $('coolOv').classList.toggle('noVid', !c.url && !c.still); coolVid.style.backgroundImage = c.still ? 'url(' + c.jpg + ')' : ''; }
+// from memory if it is there, straight from the file if not
+function coolPlay() { const c = COOL[coolK], u = c.url || c.mp4; if (coolVid.getAttribute('src') !== u) { coolVid.preload = 'auto'; coolVid.src = u; } coolFit(); const p = coolVid.play(); if (p) p.catch(() => {}); }
+function coolShow(k, title, sub, num, btn, next) {
+  coolK = k; coolNext = next; coolAt = performance.now(); coolLoad(k); coolFit();
+  $('coolT').innerHTML = title; $('coolT').className = k; $('coolSub').textContent = sub; $('coolSub').hidden = !sub; $('coolNum').textContent = num; $('coolGo').textContent = btn;
   show('coolOv'); try { coolVid.currentTime = 0; } catch (e) {} coolPlay();
 }
 function coolDone() { if ($('coolOv').hidden || !coolNext || performance.now() - coolAt < 1500) return; const n = coolNext; coolNext = null; sfx('treat'); n(); } // a late jump tap doesn't skip it
@@ -4119,7 +4124,7 @@ $('coolGo').addEventListener('click', coolDone); // Thomas: it loops until the p
 coolVid.addEventListener('ended', coolPlay);
 addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (e.code === 'Enter' && !e.repeat) coolDone(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('coolOv').hidden) coolPlay(); });
-setTimeout(coolLoad, 5000);
+setTimeout(() => coolLoad(), 5000);
 function showOver(sc, best) {
   if (!G || !G.over) return;
   $('finalScore').textContent = sc.toLocaleString();
@@ -4129,7 +4134,7 @@ function showOver(sc, best) {
   const go = () => { show('over');
   // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
   if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tug earned treats! Green = he can buy it'); show('closetOv'); } };
-  if (sc > best) coolShow('New high score!', sc.toLocaleString(), 'See the board', go); else go();
+  if (sc > best) coolShow('shades', 'Tug’s<br>Too Cool!', 'New high score!', sc.toLocaleString(), 'See the board', go); else go();
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
