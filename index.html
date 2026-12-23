@@ -16,6 +16,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
+/* Tug in shades (v2.5.5): a phone with the real Tug's video beside big words; one tap goes on */
+#coolOv{background:radial-gradient(circle at 32% 50%,#ffb02e,#ff5c8a 48%,#5b2bd6);grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(18px,5vw,64px);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));cursor:pointer}
+#coolOv[hidden]{display:none}
+.coolPhone{--h:min(calc(100dvh - 32px),720px,76vw);height:var(--h);width:calc((var(--h) - 20px)*.5625 + 20px);border:4px solid var(--ink);border-radius:clamp(22px,6vh,40px);background:#16121a;padding:6px;box-shadow:8px 8px 0 var(--ink);transform:rotate(-3deg);animation:coolIn .55s cubic-bezier(.2,1.5,.4,1)}
+.coolPhone video{display:block;width:100%;height:100%;object-fit:cover;border-radius:clamp(14px,4.6vh,32px);background:#16121a center/cover}
+#coolOv.noVid .coolPhone{display:none}
+.coolTxt{text-align:center;color:#fff}
+.coolTxt h1{font-size:clamp(50px,min(10vw,21vh),124px);line-height:.95;color:#ffd23f;-webkit-text-stroke:.05em var(--ink);text-shadow:.05em .07em 0 var(--ink)}
+.coolTxt h2{font-size:clamp(24px,min(4vw,8vh),44px);margin:14px 0 0;color:#fff;-webkit-text-stroke:.07em var(--ink)}
+.coolTxt .score{font-size:clamp(46px,min(8vw,16vh),96px);margin:4px 0 0}
+.coolTxt .big{width:auto;min-width:min(280px,100%);margin:16px auto 0;padding:10px 26px}
+@keyframes coolIn{from{transform:translateY(110vh) rotate(-16deg)}}
+@media (prefers-reduced-motion:reduce){.coolPhone{animation:none}}
 body.atphoto #bJump{visibility:hidden}
 body.atphoto #bCloset.hint::after{display:none}
 #bJump.off{opacity:.35;filter:grayscale(1)}
@@ -438,7 +451,7 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card">
     <h1>Settings</h1>
     <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta"></button></div>
-    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tug-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button><i class="brk"></i><button data-k="starry">🌌 Starry Night</button><button data-k="sunflowers">🌻 Sunflowers</button><button data-k="monet">🪷 Water lilies</button></div>
+    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tug-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button><button data-k="gball">🟡 Golden ball (new)</button><i class="brk"></i><button data-k="starry">🌌 Starry Night</button><button data-k="sunflowers">🌻 Sunflowers</button><button data-k="monet">🪷 Water lilies</button></div>
     <p id="betaNote" class="small" style="margin:4px 0 0;text-align:center"></p>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
@@ -458,6 +471,10 @@ claude-share{display:inline-block;margin-top:10px}
     <button id="homeGo" class="big">▶ Keep walking</button>
     <button id="homeStop" class="big alt">🛋 Call it a day</button>
   </div>
+</div>
+<div id="coolOv" class="ov" hidden>
+  <div class="coolPhone"><video id="coolVid" muted playsinline loop preload="none" disablepictureinpicture aria-label="The real Tug in sunglasses with his ball"></video></div>
+  <div class="coolTxt"><h1>Too<br>cool!</h1><h2 id="coolSub"></h2><div class="score" id="coolNum"></div><button id="coolGo" class="big"></button></div>
 </div>
 <div id="over" class="ov" hidden>
   <div class="card cols">
@@ -1116,6 +1133,11 @@ function drawItem(it, t) {
     ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
     P('#d8f03a', () => E(0, 0, 13, 13));
     ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-13, 0, 11, -1, 1); ctx.moveTo(24, 0); ctx.arc(13, 0, 11, Math.PI - 1, Math.PI + 1); ctx.stroke(); ctx.restore();
+  } else if (it.k === 'gball') { // the rare golden ball: spinning rays and a shiny ball
+    ctx.save(); ctx.rotate(t * 1.2); ctx.fillStyle = 'rgba(255,225,90,.55)'; for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-8, -48); ctx.lineTo(8, -48); ctx.closePath(); ctx.fill(); } ctx.restore();
+    ctx.lineWidth = 4; ctx.strokeStyle = OL; P('#ffc41f', () => E(0, 0, 21, 21));
+    ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(-21, 0, 18, -1, 1); ctx.moveTo(21 - 18 * Math.cos(1), -18 * Math.sin(1)); ctx.arc(21, 0, 18, Math.PI + 1, Math.PI - 1, true); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-6, -11, 6, 3.5, -.6, 0, 7); ctx.fill(); ctx.restore();
   } else if (it.k === 'plant') {
     const g = .5 + .5 * Math.sin(t * 5);
     ctx.save(); ctx.fillStyle = `rgba(255,240,120,${.25 + g * .25})`; ctx.beginPath(); ctx.arc(0, -6, 34, 0, 7); ctx.fill(); ctx.restore();
@@ -1719,7 +1741,7 @@ function drawStop(g) {
   const st = g.stop, a = Math.min(1, st.t * 4), cx = W / 2;
   ctx.save(); ctx.globalAlpha = a;
   ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
-  if (st.k === 'home') { ctx.restore(); return; }
+  if (st.k === 'home' || st.k === 'cool') { ctx.restore(); return; }
   if (st.k === 'photo') {
     const L = photoLay(); tugAward(L.cx, L.top, L.pw, L.ph, 38, 25);
     if (st.t > .6) { const f = Math.sin(st.t * 5) * 1.5, x = L.left / 2, y = Math.max(HUDR, 110); // the words sit in the sky over Brian and Tug, beside the photo
@@ -2215,6 +2237,19 @@ function spawnSky(g) {
   for (let i = 0; i < n; i++) g.items.push({ k, x: W + 40 + i * 56, y: GY - base - (n > 1 ? Math.sin(i / (n - 1) * Math.PI) * 30 : 0) });
   g.skyT = R(.9, 1.4);
 }
+// Thomas (v2.5.5): a rare golden ball. About 1 walk in 3 has one early on, long walks get one now and then. It only comes with nothing
+// else going on, and nothing else may start while it is on screen, so the stop it causes never lands on top of another effect
+function spawnGoldBall(g) {
+  g.items.push({ k: 'gball', x: W + 60, y: GY - 185 }); g.gballT = R(240, 400);
+  for (const k of ['evT', 'ballT', 'chaseT', 'plantT', 'wxT']) if (g[k] !== undefined) g[k] = Math.max(g[k], 7);
+  sfx('life');
+}
+function goldBallTick(g, dt) {
+  if (g.demo || g.tut || g.over) return;
+  if (g.gballT === undefined) g.gballT = Math.random() < .35 ? R(35, 80) : R(150, 260);
+  if ((g.gballT -= dt) > 0 || g.who !== 'tug' || g.park || anyFx(g) || high(g) || swp(g) || g.nightA > .02 || calmZone(g) || g.items.some(i => i.k === 'ball' || i.k === 'plant' || i.k === 'bacon')) return;
+  spawnGoldBall(g);
+}
 function spawnItem() {
   const g = G, n = 3 + (Math.random() * 3 | 0), arc = Math.random() < .4;
   for (let i = 0; i < n; i++) g.items.push({ k: 'bone', x: W + 40 + i * 40, y: GY - 30 - (arc ? Math.sin(i / (n - 1) * Math.PI) * 70 : 0) });
@@ -2225,7 +2260,7 @@ function spawnItem() {
 let duckHeld = false;
 function act(a) {
   const g = G; if (ROT || LOCKED || !g || g.demo || g.paused || g.over || g.smoke > 0) return;
-  if (g.stop && g.stop.k === 'home') return; // the choice at home is made with the two buttons
+  if (g.stop && (g.stop.k === 'home' || g.stop.k === 'cool')) return; // the choice at home is made with the two buttons
   if (g.stop) { if (g.stop.t > .6) { if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); } return; }
   if (g.wacky > 0 && g.fx.includes('reverse')) a = a === 'jump' ? 'duck' : 'jump';
   if (isMini(g.park) && g.park.phase !== 'gate') { miniTap(g, g.park); return; } // Howl-Along and Tug-of-War: every tap is a howl or a pull
@@ -3247,9 +3282,10 @@ function update(dt) {
   if (g.stop) { // stopped at a sign until a tap; at the park sign Tug bounces in place, excited
     const st = g.stop, b0 = Math.floor(st.t / .45); st.t += rdt; g.frz = (g.frz || 0) + rdt; g.shake = 0; g.pops = []; g.banner = null; g.place = null;
     // Thomas: Tug stands on the ground below the pop-up and hops, excited, at both stops
-    if (st.y0 === undefined) { st.hint = closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
+    if (st.y0 === undefined) { st.hint = st.k !== 'cool' && closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
+    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('Golden ball!', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
     if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
@@ -3306,6 +3342,7 @@ function update(dt) {
     if ((g.itemT -= dt) <= 0) spawnItem();
     if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
+    goldBallTick(g, dt);
     if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
     if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !calmZone(g)) startChase(g);
     if ((g.carT -= dt) <= 0 && !inWoods(g.dist + W / 2)) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
@@ -3416,6 +3453,7 @@ function update(dt) {
       if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = wears('rainbow') ? 16 : 8; banner(wears('rainbow') ? '🌈 ZOOMIES ×2!' : 'ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
+      if (it.k === 'gball') { const p = 500 * mult(g); g.score += p; addTreats(g, 20); earn(g); sfx('life'); if (anyFx(g)) windDown(g); g.items = g.items.filter(i => i !== it); g.stop = { k: 'cool', t: 0, pts: p }; continue; }
       const pts = (it.k === 'gold' ? 150 : it.k === 'steak' ? 60 : it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
       const val = TREATVAL[it.k] || 1; g.score += pts; addTreats(g, val); earn(g); g.got[it.k] = (g.got[it.k] || 0) + 1; mprog(it.k); sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
       if (it.hi || it.k === 'bacon' || it.k === 'steak') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
@@ -3915,7 +3953,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['closetOv',
     if (out && e.target === el) $(btn).click();
   });
 }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv']) $(k).hidden = k !== id; HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -3978,6 +4016,7 @@ function drawTut(g) {
 let SAVED = null;
 function menuState() { $('cont').hidden = !SAVED; $('play').textContent = SAVED ? 'Start a new walk' : 'Start the walk'; if (!$('menu').hidden) fitAll(); }
 function startGame(practice) {
+  coolLoad();
   unlock(); lockLandscape();
   if (SAVED) { bankTreats(SAVED); SAVED = null; menuState(); }
   const n = nick.value.trim().slice(0, 16); store.set('name', n);
@@ -4034,6 +4073,7 @@ function togglePause() {
   if (G.paused) { renderPause();
     betaLabel();
     $('pMiss').textContent = '📋 Missions ' + missions().list.filter(x => x.done).length + '/3'; }
+  if (!G.paused && G.stop) G.stop.shown = false; // the home choice or the shades video was up: it comes back
   show(G.paused ? 'pauseOv' : null);
 }
 let g0treats = 0;
@@ -4055,14 +4095,38 @@ $('oPromo').addEventListener('click', () => {
   if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); return; }
   closetFrom = 'over'; closetTab = gl.slot; renderCloset(); show('closetOv');
 });
+// Thomas (v2.5.5): the real Tug in his shades, on a phone beside the words, for a new high score and for the rare golden ball.
+// The video is fetched once the game is up and kept in memory, so it plays even if the connection drops mid-walk; without it the still picture shows, and without that just the words.
+const coolVid = $('coolVid'); coolVid.muted = true;
+let coolURL = '', coolNext = null, coolAt = 0, coolBusy = false, coolStill = false;
+async function coolLoad() {
+  if (coolURL || coolBusy) return; coolBusy = true;
+  if (!coolStill) { const im = new Image(); im.onload = () => { coolStill = true; coolVid.style.backgroundImage = 'url(tug-shades.jpg)'; coolFit(); }; im.src = 'tug-shades.jpg'; }
+  try { const r = await fetch('tug-shades.mp4'); if (r.ok) coolURL = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch (e) {}
+  coolBusy = false; if (coolURL) { coolVid.preload = 'auto'; coolVid.src = coolURL; coolFit(); if (!$('coolOv').hidden) coolPlay(); }
+}
+function coolFit() { $('coolOv').classList.toggle('noVid', !coolURL && !coolStill); }
+function coolPlay() { if (!coolURL) return; const p = coolVid.play(); if (p) p.catch(() => {}); }
+function coolShow(sub, num, btn, next) {
+  coolNext = next; coolAt = performance.now(); coolLoad(); coolFit();
+  $('coolSub').textContent = sub; $('coolNum').textContent = num; $('coolGo').textContent = btn;
+  show('coolOv'); try { coolVid.currentTime = 0; } catch (e) {} coolPlay();
+}
+function coolDone() { if ($('coolOv').hidden || !coolNext || performance.now() - coolAt < 900) return; const n = coolNext; coolNext = null; sfx('treat'); n(); } // a late jump tap doesn't skip it
+$('coolOv').addEventListener('click', coolDone);
+addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter', 'ArrowUp'].includes(e.code)) { e.preventDefault(); if (!e.repeat) coolDone(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('coolOv').hidden) coolPlay(); });
+setTimeout(coolLoad, 5000);
 function showOver(sc, best) {
   if (!G || !G.over) return;
   $('finalScore').textContent = sc.toLocaleString();
   $('overNote').textContent = (sc > best ? 'New personal best!' : 'Your best: ' + best.toLocaleString()) + (g0treats ? ' · 🦴 +' + g0treats + ' treats for the closet' : '') + (G.lap ? ' · 🏠 Made it home ' + (G.lap > 1 ? G.lap + ' times' : 'once') : '');
   const first = !store.get('closetSeen', '') && canBuy();
-  G = Object.assign(newGame(true), {}); renderPromo(); show('over');
+  G = Object.assign(newGame(true), {}); renderPromo();
+  const go = () => { show('over');
   // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
-  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tug earned treats! Green = he can buy it'); show('closetOv'); }
+  if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tug earned treats! Green = he can buy it'); show('closetOv'); } };
+  if (sc > best) coolShow('New high score!', sc.toLocaleString(), 'See the board', go); else go();
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
@@ -4071,14 +4135,14 @@ $('resume').addEventListener('click', togglePause);
 // Thomas (v2.3.2): a beta switch in Pause. When it is on, any mini game can be started right from the Pause menu
 let betaOn = store.get('beta', '0') === '1';
 let BETAQ = null;
-const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero', starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Water lilies' };
+const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero', starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Water lilies', gball: 'Golden ball' };
 const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
 function betaLabel() { $('pBeta').textContent = '🧪 Beta: ' + (betaOn ? 'on' : 'off'); $('pBeta').setAttribute('aria-pressed', betaOn); $('betaRow').hidden = !betaOn; $('betaRow').querySelectorAll('button').forEach(b => b.disabled = false); $('betaNote').textContent = BETAQ && betaOn ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
 betaLabel();
 $('pBeta').addEventListener('click', () => { betaOn = !betaOn; store.set('beta', betaOn ? '1' : '0'); betaLabel(); fitAll(); });
 // Thomas (v2.3.6): the mini-game buttons were greyed out whenever a game could not start that instant (tutorial, a sign stop, the raccoon, or no walk on).
 // They are always tappable now: the game starts right away if it can, otherwise as soon as the walk allows (or at the start of the next walk)
-function betaStart(g, k) { windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false; if (PAINTS[k]) paintShow(g, k); else startEvent(g, k); }
+function betaStart(g, k) { windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false; if (k === 'gball') spawnGoldBall(g); else if (PAINTS[k]) paintShow(g, k); else startEvent(g, k); }
 // Thomas (v2.4.9): the Beta switch also shows any of the painted high backgrounds: just the painting, no other plant effect, for 20 sec
 function paintShow(g, k) { g.paint = k; g.paintK = 0; g.fx = ['paint']; g.wacky = g.wackyMax = 20; g.inv = Math.max(g.inv, 1.5); }
 function betaTick(g) { if (g.betaQ && !g.paused && betaOK(g)) { const k = g.betaQ; g.betaQ = null; betaStart(g, k); } }
