@@ -2115,7 +2115,7 @@ function bossTick(g, rdt) {
     if (g.photoAt !== tp || g.bossAt === tp || x < tp + 500 || x > ws[1] - 900 || g.who !== 'tug' || g.smoke > 0) return;
     if (anyFx(g)) { windDown(g); return; }
     g.bossAt = tp; g.boss = { t: 0, phase: 'in', x: W + 180, hp: 12, max: 12, throwT: .8, n: 0, wind: 0, hop: 0 };
-    const tx = posT(g); g.obs = g.obs.filter(o => o.x < tx - 20); g.walls = g.walls.filter(w => w.x < tx + 150);
+    const tx = posT(g); g.obs = g.obs.filter(o => o.x < tx - 20); g.walls = g.walls.filter(w => !g.d.ground ? false : w.x < tx + 152 && w.x + w.w > tx + 40 && Math.abs(GY - w.h - g.d.y) < 3); // clear every wall except one Tug is standing on right now
     banner('Giant raccoon!', 'It won\'t share the trail · jump the trash it throws', '#d6dbe0', 2.4); critter('growl'); bark(2);
     return;
   }
@@ -2293,6 +2293,7 @@ function addWall(x, h, w) {
 function spawnWall() {
   const g = G, r = Math.random(), x0 = W + 60; let x = x0;
   if (signBlocked(g.dist + x0 - 40, g.dist + x0 + 700)) { g.wallT = .35; return; } // no walls across a cross-street or in front of a sign
+  { const tp = photoX(g.dist + x0); if (g.bossAt !== tp && g.dist + x0 + 700 > tp && g.dist + x0 - 40 < tp + 900 + W) { g.wallT = .35; return; } } // Thomas (v2.6.5): no walls anywhere near the raccoon fight
   if (r < .3) { const h = pick([42, 65, 90, 115, 140]) + R(-6, 6); const w = R(110, 230); addWall(x, h, w); x += w; }
   else if (r < .62) { const n = 3 + (Math.random() < .45 ? 1 : 0); let h = R(38, 55); for (let i = 0; i < n; i++) { const w = R(90, 130); addWall(x, h, w); x += w + R(55, 95); h += R(24, 34); } }
   else if (r < .85) { for (const h of pick([[50, 105, 60, 125], [95, 45, 120], [60, 140, 70]])) { const w = R(90, 140); addWall(x, h + R(-5, 5), w); x += w + R(55, 100); } }
@@ -3795,7 +3796,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.4';
+const VERSION = '2.6.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
