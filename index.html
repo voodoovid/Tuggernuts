@@ -768,22 +768,23 @@ function fir(x, base, h, w, col, trunk) {
 const TUG_PIC = new Image(); TUG_PIC.src = 'tug-award.jpg'; // 5:4, all four paws in the picture (Thomas)
 const photoX = X => { const w = woodsSpan(X); return (w[0] + w[1]) / 2; };
 function drawTugPhoto(sx) {
-  const sy = GY - 36, pw = 210, ph = 168, top = sy - 286;
+  const sy = GY - 36, pw = 210, ph = 168, top = sy - 290;
   for (const px of [sx - 84, sx + 84]) P('#8a5a30', () => RR(px - 6, top + 20, 12, sy - top - 20, 2));
   ctx.save(); ctx.translate(sx, 0); if (MIR) ctx.scale(-1, 1);
   tugAward(0, top, pw, ph, 28, 17);
   ctx.restore();
 }
-// Thomas: the framed photo with its two-line label, "TUG" over "Pacific Spirit Award" (trail board and close-up)
+// Thomas: the framed photo, "TUG" above it and "Pacific Spirit Award" below (trail board and close-up). Total height: ph + f1 + f2 + 34
 function tugAward(cx, top, pw, ph, f1, f2) {
-  P('#a86f3a', () => RR(cx - pw / 2 - 12, top, pw + 24, ph + 22 + f1 + f2, 9));
-  P('#f6e7b8', () => RR(cx - pw / 2 - 4, top + 8, pw + 8, ph + 8, 4));
-  if (TUG_PIC.complete && TUG_PIC.naturalWidth) ctx.drawImage(TUG_PIC, cx - pw / 2, top + 12, pw, ph);
-  else { ctx.fillStyle = '#333'; ctx.fillRect(cx - pw / 2, top + 12, pw, ph); }
-  ctx.strokeRect(cx - pw / 2, top + 12, pw, ph);
+  const py = top + f1 + 14;
+  P('#a86f3a', () => RR(cx - pw / 2 - 12, top, pw + 24, ph + f1 + f2 + 34, 9));
+  P('#f6e7b8', () => RR(cx - pw / 2 - 4, py - 4, pw + 8, ph + 8, 4));
+  if (TUG_PIC.complete && TUG_PIC.naturalWidth) ctx.drawImage(TUG_PIC, cx - pw / 2, py, pw, ph);
+  else { ctx.fillStyle = '#333'; ctx.fillRect(cx - pw / 2, py, pw, ph); }
+  ctx.strokeRect(cx - pw / 2, py, pw, ph);
   const m = MIR; MIR = false; // the caller has already turned the board the right way round
-  T('TUG', cx, top + ph + 18 + f1 / 2, f1, '#ffd23f', 'center', pw);
-  T('Pacific Spirit Award', cx, top + ph + 18 + f1 + f2 / 2, f2, '#fff4cf', 'center', pw);
+  T('TUG', cx, top + 8 + f1 / 2, f1, '#ffd23f', 'center', pw);
+  T('Pacific Spirit Award', cx, py + ph + 11 + f2 / 2, f2, '#fff4cf', 'center', pw);
   MIR = m;
 }
 
@@ -1800,7 +1801,7 @@ function heart(x, y, s, fill) {
 }
 // Thomas: the photo is as big as fits under the Pause and Closet pills, to the right of Tug. On narrow screens Brian and Tug step left (shift) to make room
 function photoLay() {
-  const top = PILLB + 8, ph = Math.min(284, H - 10 - top - 85), pw = ph * 1.25, bw = pw + 24, tugR = BX + 150 + 185;
+  const top = PILLB + 8, ph = Math.min(284, H - 8 - top - 97), pw = ph * 1.25, bw = pw + 24, tugR = BX + 150 + 185;
   const left = Math.max(tugR + 14 - 175, Math.min(W - 12 - bw, Math.max(tugR + 14, (tugR + W - bw) / 2)));
   return { top, ph, pw, left, cx: left + bw / 2, shift: Math.max(0, tugR + 14 - left) };
 }
@@ -3794,7 +3795,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.3';
+const VERSION = '2.6.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
