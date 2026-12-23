@@ -26,12 +26,14 @@
 .coolTxt h1{white-space:nowrap;font-size:clamp(44px,min(8vw,20vh),116px);line-height:.95;color:#ffd23f;-webkit-text-stroke:.05em var(--ink);text-shadow:.05em .07em 0 var(--ink)}
 .coolTxt h1.golden{font-size:clamp(38px,min(6.6vw,19vh),100px)}
 .coolTxt h1.golden+h2+.score{margin-top:12px}
-.coolTxt h2[hidden]{display:none}
+.coolTxt h2[hidden],.coolTxt .score[hidden]{display:none}
 .coolTxt h2{font-size:clamp(24px,min(4vw,8vh),44px);margin:14px 0 0;color:#fff;-webkit-text-stroke:.07em var(--ink)}
 .coolTxt .score{font-size:clamp(46px,min(8vw,16vh),96px);margin:4px 0 0}
 .coolTxt .big{width:auto;min-width:min(280px,100%);margin:16px auto 0;padding:14px 26px 8px}
 @keyframes coolIn{from{transform:translateY(110vh) rotate(-16deg)}}
 @media (prefers-reduced-motion:reduce){.coolPhone{animation:none}}
+#picOv{background:radial-gradient(circle at 42% 45%,#7fbf5a,#2f6b3a 60%,#17402a);grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(18px,4vw,56px)}#picOv[hidden]{display:none}
+#picC{display:block;border:0;border-radius:0;background:none;box-shadow:none;height:min(calc(100dvh - 24px),72vw,760px);width:auto}#picOv .big{width:auto;margin:0;padding:14px 30px 8px}
 body.atphoto #bJump{visibility:hidden}
 body.atphoto #bCloset.hint::after{display:none}
 #bJump.off{opacity:.35;filter:grayscale(1)}
@@ -325,7 +327,10 @@ claude-share{display:inline-block;margin-top:10px}
 #pauseOv .pmini{display:flex;justify-content:flex-end;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
 #pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}
 #betaOv .card{width:min(860px,100%)}.betaTop{display:flex;align-items:center;gap:18px}#betaNote{flex:1;margin:0;font-weight:800;font-size:19px;line-height:1.15;text-align:right}
-#betaRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}#betaRow button{background:#d9c8ff;font-size:19px;line-height:1.1;padding:8px 4px}#betaRow button[aria-pressed=true]{background:#ffd23f}#betaRow i{display:block;font-style:normal;font-size:34px;line-height:1.15;margin-bottom:3px}
+#betaOv #btBack{width:auto;margin:0;padding:9px 24px 4px;flex:none}
+#betaRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}#betaRow button,#betaSee button{background:#d9c8ff;font-size:19px;line-height:1.1;padding:6px 4px}
+#betaSee{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}#betaSee button{background:#ffc2d4;display:flex;align-items:center;justify-content:center;gap:9px;text-align:left}#betaSee img{width:56px;height:56px;flex:none;object-fit:cover;object-position:50% 30%;border:2.5px solid var(--ink);border-radius:12px}
+#betaRow button[aria-pressed=true]{background:#ffd23f}#betaRow i{display:block;font-style:normal;font-size:34px;line-height:1.15;margin-bottom:3px}
 #pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.7);padding:.45em .3em;white-space:nowrap}
 #pauseOv .psmall{flex-wrap:wrap;gap:calc(var(--u)*.7);margin:0}#pauseOv .psmall button{font-size:calc(var(--u)*1.75);padding:.3em .6em}
 #pauseOv #resume{margin:0 auto;width:auto;align-self:center;font-size:calc(var(--u)*3.4);padding:.35em 1.3em .45em;line-height:1}
@@ -490,9 +495,9 @@ claude-share{display:inline-block;margin-top:10px}
 
 <div id="betaOv" class="ov" hidden>
   <div class="card">
-    <div class="betaTop"><h1>Beta</h1><p id="betaNote" role="status"></p></div>
+    <div class="betaTop"><h1>Beta</h1><p id="betaNote" role="status"></p><button id="btBack" class="big">Back</button></div>
     <div id="betaRow"><button data-k="park"><i>🐕</i>Dog park</button><button data-k="howl"><i>🎵</i>Howl-Along</button><button data-k="tow"><i>🪵</i>Tug-of-War</button><button data-k="dig"><i>🦴</i>Dig!</button><button data-k="shake"><i>💦</i>Shake It Off</button><button data-k="hyd"><i>🚒</i>Hydrant Hero</button><button data-k="gball"><i>🟡</i>Golden ball</button><button data-k="starry"><i>🌌</i>Starry Night</button><button data-k="sunflowers"><i>🌻</i>Sunflowers</button><button data-k="monet"><i>🪷</i>Water lilies</button></div>
-    <button id="btBack" class="big">Back</button>
+    <div id="betaSee"><button data-v="shades"><img src="tug-shades.jpg" alt="" loading="lazy"><span>Too Cool!<br>▶ video</span></button><button data-v="golden"><img src="tug-golden.jpg" alt="" loading="lazy"><span>Tug’s&nbsp;Happy!<br>▶ video</span></button><button data-v="photo"><img src="tug-award.jpg" alt="" loading="lazy"><span>Award<br>photo</span></button></div>
   </div>
 </div>
 
@@ -512,6 +517,10 @@ claude-share{display:inline-block;margin-top:10px}
     <button id="homeGo" class="big">▶ Keep walking</button>
     <button id="homeStop" class="big alt">🛋 Call it a day</button>
   </div>
+</div>
+<div id="picOv" class="ov" hidden>
+  <canvas id="picC" width="850" height="854" role="img" aria-label="The real Tug, Pacific Spirit Award"></canvas>
+  <button id="picBack" class="big">Back</button>
 </div>
 <div id="coolOv" class="ov" hidden>
   <div class="coolPhone"><video id="coolVid" muted playsinline loop preload="none" disablepictureinpicture aria-label="The real Tug in sunglasses with his ball"></video></div>
@@ -3383,7 +3392,7 @@ function update(dt) {
     if (st.y0 === undefined) { st.hint = st.k !== 'cool' && closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
-    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', 'Golden Ball -<br>Tug’s Happy!', '', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
+    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', HAPPY, '', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
     if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
@@ -3826,7 +3835,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.3';
+const VERSION = '2.7.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4104,7 +4113,7 @@ const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase === 'count' || pk.phase === 'run'); $('bJump').textContent = !on ? 'Jump' : MGX[pk.k] ? MGX[pk.k].btn : pk.k === 'howl' ? 'Howl' : pk.k === 'tow' ? 'Pull!' : '⇅'; }
 // Thomas (v2.4.1): a tap outside a menu pop-up closes it, the same as its Back button (Pause: keep walking; an open item picture closes first).
 // The press must start outside too. Not on the end-of-walk screen or the choice at home, which need a real answer.
-for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['betaOv', 'btBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
+for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['betaOv', 'btBack'], ['picOv', 'picBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
   let out = false; const el = $(ov);
   el.addEventListener('pointerdown', e => { out = e.target === el; });
   el.addEventListener('click', e => {
@@ -4112,7 +4121,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
     if (out && e.target === el) $(btn).click();
   });
 }
-function show(id) { if (id === 'settings') $('quit').hidden = !(G && !G.demo && G.paused && !G.over); /* Quit only mid-walk (Pause > Settings) */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
+function show(id) { if (id === 'settings') $('quit').hidden = !(G && !G.demo && G.paused && !G.over); /* Quit only mid-walk (Pause > Settings) */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -4260,7 +4269,7 @@ $('oPromo').addEventListener('click', () => {
 const coolVid = $('coolVid'); coolVid.muted = true;
 // Thomas (v2.5.8): two videos: 'shades' (his own red and blue ball) for a high score, 'golden' (the ball turned gold) for the golden ball only.
 const COOL = { shades: { mp4: 'tug-shades.mp4', jpg: 'tug-shades.jpg' }, golden: { mp4: 'tug-golden.mp4', jpg: 'tug-golden.jpg' } };
-let coolK = 'shades', coolNext = null, coolAt = 0;
+let coolK = 'shades', coolNext = null, coolAt = 0, coolSee = false; // coolSee: only being watched from the Beta screen
 async function coolLoad(k) {
   if (!k) { await coolLoad('shades'); return coolLoad('golden'); }
   const c = COOL[k]; if (c.url || c.busy) return; c.busy = true;
@@ -4271,12 +4280,13 @@ async function coolLoad(k) {
 function coolFit() { const c = COOL[coolK]; $('coolOv').classList.toggle('noVid', !c.url && !c.still); coolVid.style.backgroundImage = c.still ? 'url(' + c.jpg + ')' : ''; }
 // from memory if it is there, straight from the file if not
 function coolPlay() { const c = COOL[coolK], u = c.url || c.mp4; if (coolVid.getAttribute('src') !== u) { coolVid.preload = 'auto'; coolVid.src = u; } coolFit(); const p = coolVid.play(); if (p) p.catch(() => {}); }
-function coolShow(k, title, sub, num, btn, next) {
+function coolShow(k, title, sub, num, btn, next, see) {
+  coolSee = !!see;
   coolK = k; coolNext = next; coolAt = performance.now(); coolLoad(k); coolFit();
-  $('coolT').innerHTML = title; $('coolT').className = k; $('coolSub').textContent = sub; $('coolSub').hidden = !sub; $('coolNum').textContent = num; $('coolGo').textContent = btn;
+  $('coolT').innerHTML = title; $('coolT').className = k; $('coolSub').textContent = sub; $('coolSub').hidden = !sub; $('coolNum').textContent = num; $('coolNum').hidden = !num; $('coolGo').textContent = btn;
   show('coolOv'); try { coolVid.currentTime = 0; } catch (e) {} coolPlay();
 }
-function coolDone() { if ($('coolOv').hidden || !coolNext || performance.now() - coolAt < 1500) return; const n = coolNext; coolNext = null; sfx('treat'); n(); } // a late jump tap doesn't skip it
+function coolDone() { if ($('coolOv').hidden || !coolNext || (!coolSee && performance.now() - coolAt < 1500)) return; const n = coolNext; coolNext = null; if (!coolSee) sfx('treat'); n(); } // a late jump tap doesn't skip it
 $('coolGo').addEventListener('click', coolDone); // Thomas: it loops until the player taps the button; a tap anywhere else does nothing
 coolVid.addEventListener('ended', coolPlay);
 addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (e.code === 'Enter' && !e.repeat) coolDone(); } });
@@ -4291,7 +4301,7 @@ function showOver(sc, best) {
   const go = () => { show('over');
   // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
   if (first) { closetFrom = 'over'; if (promoGoal) closetTab = promoGoal.slot; renderCloset('Tug earned treats! Green = he can buy it'); show('closetOv'); } };
-  if (sc > best) coolShow('shades', 'Tug’s<br>Too Cool!', 'New high score!', sc.toLocaleString(), 'See the board', go); else go();
+  if (sc > best) coolShow('shades', TOOCOOL, 'New high score!', sc.toLocaleString(), 'See the board', go); else go();
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
@@ -4305,6 +4315,17 @@ function betaLabel() { const q = BETAQ || (G && !G.demo && !G.over && G.betaQ); 
 betaLabel();
 $('pBeta').addEventListener('click', () => { betaLabel(); show('betaOv'); });
 $('btBack').addEventListener('click', () => show('settings'));
+// Thomas: Beta also shows the two videos and the award photo. Only for looking: no points, no treats, a paused walk is left alone, and Back returns to Beta
+const TOOCOOL = 'Tug’s<br>Too Cool!', HAPPY = 'Golden Ball -<br>Tug’s Happy!';
+const picDraw = () => paintOn($('picC'), () => { ctx.setTransform(2.2, 0, 0, 2.2, 425, 6); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; tugAward(0, 0, 355, 284, 38, 25); });
+const toBeta = () => { betaLabel(); show('betaOv'); };
+$('betaSee').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.v; b.blur();
+  if (v === 'photo') { picDraw(); show('picOv'); } else coolShow(v, v === 'golden' ? HAPPY : TOOCOOL, '', '', 'Back', toBeta, true);
+}));
+$('picBack').addEventListener('click', toBeta);
+TUG_PIC.addEventListener('load', () => { if (!$('picOv').hidden) picDraw(); });
+$('coolOv').addEventListener('click', e => { if (coolSee && e.target === e.currentTarget) coolDone(); });
 // Thomas (v2.3.6): the mini-game buttons were greyed out whenever a game could not start that instant (tutorial, a sign stop, the raccoon, or no walk on).
 // They are always tappable now: the game starts right away if it can, otherwise as soon as the walk allows (or at the start of the next walk)
 function betaStart(g, k) { windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false; if (k === 'gball') spawnGoldBall(g); else if (PAINTS[k]) paintShow(g, k); else startEvent(g, k); }
