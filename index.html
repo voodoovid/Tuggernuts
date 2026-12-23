@@ -2700,7 +2700,11 @@ function howlBand(ev, st) { // the busker's guitar: one bar of clicks to count i
 }
 function howlVoice(ev, n, perfect) {
   if (!AC) return; const t = AC.currentTime + .005, f = mf(n.m), d = n.long ? 1.5 : Math.min(.42, ev.beat * .8);
-  voice(t, n.long ? [f * .7, f, f * 1.02, f, f * .9] : [f * .8, f, f, f * .96], d, 'sawtooth', perfect ? .5 : .4, f * 2.2, f * 2.8, 1.4);
+  // v2.4.7 (Thomas: "Tug barking to the tune"): each beat is a real bark pitched to the song's note (middle of the tune = his normal bark);
+  // the last long note is three barks climbing to it. The old synth howl only plays if the recording isn't ready
+  const r = 2 ** ((n.m - 66) / 12), v = perfect ? 1.7 : 1.4;
+  if (n.long ? barkNote(r * .84, v, .3) : barkNote(r, v, Math.min(.4, ev.beat * .85))) { if (n.long) { barkNote(r * .94, v, .3, t + ev.beat / 2); barkNote(r, v, .44, t + ev.beat); } }
+  else voice(t, n.long ? [f * .7, f, f * 1.02, f, f * .9] : [f * .8, f, f, f * .96], d, 'sawtooth', perfect ? .5 : .4, f * 2.2, f * 2.8, 1.4);
   if (ev.choir >= 2) voice(t + .03, [f * 1.2, f * 1.5, f * 1.5], d, 'triangle', .16, f * 3, f * 3.4, 1.5);
   if (ev.choir >= 4) voice(t + .05, [f * 1.7, f * 2, f * 2], d, 'triangle', .12, f * 3.6, f * 4, 1.5);
 }
@@ -2772,7 +2776,7 @@ function drawHowl(g, ev) {
     pawIcon(x, LY, n.long ? 23 : 19, n.st === 3 ? '#8a8794' : n.long ? '#ffd23f' : '#fff8e7', -Math.PI / 2 + Math.sin(n.b * 7) * .12); ctx.restore(); }
   if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, TX + 6, LY + 46 - (0.55 - ev.fb.t) * 14, 22, ev.fb.c, 'center'); ctx.restore(); }
   miniFxDraw(ev);
-  if (ev.sing > .25) { const m = tugPt(L.x0, ty, s, rot, 108 + 64 * Math.cos(hr) + 10 * Math.sin(hr), -70 + 64 * Math.sin(hr) - 10 * Math.cos(hr)); T('AWOOO!', m[0] + 34, m[1] - 4 - (1 - ev.sing) * 10, 15 + ev.sing * 7, '#fff', 'center'); }
+  if (ev.sing > .25) { const m = tugPt(L.x0, ty, s, rot, 108 + 64 * Math.cos(hr) + 10 * Math.sin(hr), -70 + 64 * Math.sin(hr) - 10 * Math.cos(hr)); T(ev.singSlow ? 'WOOF! WOOF! WOOF!' : 'WOOF!', m[0] + 34, m[1] - 4 - (1 - ev.sing) * 10, 15 + ev.sing * 7, '#fff', 'center'); }
   if (run) { const py = Math.min(HUDY, 60); T('🎵 Howl-Along', W / 2, 30 + py, 24, '#ffb86b', 'center', HUDW); T(ev.bt < 4 * ev.beat ? 'Get ready… tap when a paw lands in the ring' : 'Beats ' + ev.hits + ' of ' + ev.notes.length + (ev.choir > 0 ? ' · ' + Math.min(5, ev.choir) + (ev.choir > 1 ? ' dogs' : ' dog') + ' singing along' : ''), W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
   miniCount(ev, 'HOWL-ALONG', '#ffb86b', 'TAP ON THE BEAT', '🐾  tap when a paw print lands in the ring');
   miniResult(ev);
@@ -2796,7 +2800,8 @@ function towTick(g, ev, rdt, go) {
 }
 function towTap(g, ev) {
   ev.p += TOW_TAP; ev.taps++; ev.yank = 1;
-  if (AC) tone(150 + (ev.taps % 3) * 18, AC.currentTime, .07, 'sawtooth', .1, master, 85);
+  // v2.4.7 (Thomas: "Tug should bark each hit"): a short real bark on every tap, cut off quickly so fast tapping stays crisp
+  if (AC && !barkNote(.96 + (ev.taps % 3) * .05, 1.1, .17)) tone(150 + (ev.taps % 3) * 18, AC.currentTime, .07, 'sawtooth', .1, master, 85);
   const L = towLay(ev); ev.fx.push({ x: L.tx + R(30, 60) * L.s, y: GS + 6, vx: R(-90, -30), vy: R(-70, -30), t: 0, max: .4, ch: '•', c: '#b9b2a3' });
 }
 function towLay(ev) {
@@ -2922,7 +2927,7 @@ function digTick(g, ev, rdt, go) {
   ev.run -= rdt; if (ev.run <= 0) digEnd(g, ev, go);
 }
 function digTap(g, ev) {
-  const L = digLay(); ev.depth = Math.min(1, ev.depth + 1 / (50 + 1.25 * (ev.lv || 0))); // 50 taps to the bottom, up to 60 ev.taps++; ev.yank = 1;
+  const L = digLay(); ev.depth = Math.min(1, ev.depth + 1 / (50 + 1.25 * (ev.lv || 0))); ev.taps++; ev.yank = 1; // 50 taps to the bottom, up to 60 at the top level
   if (AC) { const t = AC.currentTime; noise(t, .07, .16, master, 900); tone(120 + (ev.taps % 2) * 25, t, .06, 'triangle', .14, master, 70); }
   for (let i = 0; i < 3; i++) ev.dirt.push({ x: L.hx - 30, y: DIG_SY - 4, vx: R(-300, -90), vy: R(-420, -200), t: 0, r: R(3, 6.5) });
   while (ev.got < DIG_ITEMS.length && ev.depth >= DIG_ITEMS[ev.got][0] - 1e-6) {
@@ -3496,6 +3501,15 @@ function loadWoof() {
   try { const bin = atob(WOOF.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     AC.decodeAudioData(u.buffer, b => { woofBuf = b; }, () => {}); } catch (e) {}
 }
+// Thomas (v2.4.7): in the mini games Tug's real bark is the instrument. One recorded woof, played at a chosen pitch
+// (rate 1 = his normal bark) and length. Returns false if the recording isn't ready, so callers can fall back to the synth
+function barkNote(rate, vol, len, at) {
+  if (!AC || !woofBuf) return false; if (AC.state !== 'running') AC.resume();
+  const t = (at || AC.currentTime) + .005, src = AC.createBufferSource(), g = AC.createGain(), d = len || .4;
+  src.buffer = woofBuf; src.playbackRate.value = rate; g.gain.setValueAtTime(vol || 1.4, t); g.gain.setValueAtTime(vol || 1.4, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d);
+  src.connect(g); g.connect(master); src.start(t, ((G && G.bkV | 0) % 3) * .5, d * rate + .02); if (G) G.bkV = (G.bkV | 0) + 1;
+  return true;
+}
 let barkCurve = null;
 function bark(n) {
   if (!AC) return; if (AC.state !== 'running') AC.resume();
@@ -3640,7 +3654,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.6';
+const VERSION = '2.4.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
