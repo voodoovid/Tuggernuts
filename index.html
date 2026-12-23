@@ -2237,7 +2237,7 @@ function bossTick(g, rdt) {
     if (g.photoAt !== tp || g.bossAt === tp || x < tp + RAC || x > ws[1] - 900 || g.who !== 'tug' || g.smoke > 0) return;
     { const tx = posT(g); if (!g.d.ground || g.d.y < GY - 1 || g.walls.some(w => w.x < tx + 320 && w.x + w.w > tx - 10)) return; } // Thomas: the raccoon waits until Tug is down on the trail with no wall near him
     if (anyFx(g)) { windDown(g); return; }
-    g.bossAt = tp; g.boss = { t: 0, phase: 'in', x: W + 180, hp: 12, max: 12, throwT: .8, n: 0, wind: 0, hop: 0 };
+    g.bossAt = tp; g.boss = { t: 0, phase: 'in', x: W + 180, hp: 10, max: 10, throwT: .9, n: 0, wind: 0, hop: 0 };
     const tx = posT(g); g.obs = g.obs.filter(o => o.x < tx - 20); g.walls = []; // no walls at all for the fight
     banner('Giant raccoon!', 'It won\'t share the trail · jump the trash it throws', '#d6dbe0', 2.4); critter('raccoon'); bark(2);
     return;
@@ -2247,7 +2247,7 @@ function bossTick(g, rdt) {
   else if (bs.phase === 'fight') {
     bs.x += (home + Math.sin(bs.t * 1.3) * 14 - bs.x) * Math.min(1, rdt * 4);
     if (bs.wind > 0) { bs.wind -= rdt; if (bs.wind <= 0) bossThrow(g, bs); }
-    else if ((bs.throwT -= rdt) <= 0) { bs.wind = .45; bs.throwT = R(1.0, 1.45) * (bs.hp <= bs.max / 2 ? .8 : 1); }
+    else if ((bs.throwT -= rdt) <= 0) { bs.wind = .45; bs.throwT = R(1.05, 1.5) * (bs.hp <= bs.max / 2 ? .82 : 1); } // Thomas (v2.9.1): "a hair too tough", so 10 HP (was 12) and a touch more time between throws
     if (bs.hp <= 0 || bs.t > 35) {
       bs.phase = 'out'; bs.t = 0; g.obs = g.obs.filter(o => !o.bs || o.x < posT(g));
       if (bs.hp <= 0) { const p = 1000 * mult(g); g.score += p; banner('Raccoon defeated!', 'You outjumped it · +' + p, '#ffd23f', 2.6); sfx('life'); bark(2); mprog('boss');
@@ -3450,31 +3450,37 @@ function endChase(g) {
   if (!g.demo && !g.over) { const p = 100 * (g.wacky > 0 ? 2 : 1); g.score += p; pop(W / 2, H * .25, 'It got away up a tree! +' + p, '#ffd23f', 24); }
 }
 function startSmoke(g) {
-  g.paint = pickPaint(); g.paintK = 0; // brushed while Brian smokes, in case this plant is a painting
+  { const k = highPeek(g); g.paint = k.startsWith('paint:') ? k.slice(6) : pickPaint(); g.paintK = 0; } // brushed while Brian smokes, in case this plant is a painting
   g.smoke = 2.6; g.inv = 3.6; g.lunge = 0; g.sniff = 0;
   pop(BX + 60, g.b.y - 160, 'Ooh, what\'s this?', '#7dff8a', 22); sfx('plant');
 }
+/* Thomas (v2.9.1): every high is picked at random from a shuffled list, and each one comes up once before any repeats
+   (carried over between walks, never the same one twice in a row when the list starts over). Replaces "the first plant swaps"
+   and "a swap at least every 3rd plant". A high that can't happen right now (a painting at night, Tug walking Brian on a
+   night walk) waits in the list for a later plant. */
+const HIGHS = ['swap', 'flip', 'wobble', 'slow', 'psych', 'paint:starry', 'paint:sunflowers', 'paint:monet'];
+function highQ() {
+  let q = []; try { q = JSON.parse(store.get('hiQ', '[]')) || []; } catch (e) {}
+  q = q.filter(k => HIGHS.includes(k));
+  if (!q.length) { q = HIGHS.slice(); for (let i = q.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [q[i], q[j]] = [q[j], q[i]]; } if (q[0] === store.get('hiLast', '')) q.push(q.shift()); store.set('hiQ', JSON.stringify(q)); }
+  return q;
+}
+const highOk = (g, k) => { const dark = g.nightA > .01 || (g.ev && g.ev.k === 'night'); return k.startsWith('paint:') ? !dark : k === 'swap' ? !(g.ev && g.ev.k === 'night') : true; };
+function highPeek(g) { const q = highQ(); return q.find(k => highOk(g, k)) || 'wobble'; }
+function highTake(g) { const q = highQ(), k = q.find(x => highOk(g, x)) || 'wobble', i = q.indexOf(k); if (i >= 0) q.splice(i, 1); store.set('hiQ', JSON.stringify(q)); store.set('hiLast', k); return k; }
 function startWacky(g) {
-  const all = ['wobble', 'slow', 'psych', 'flip', 'paint'], dark = g.nightA > .01 || (g.ev && g.ev.k === 'night');
-  // Thomas: never the same plant change twice in a row. A role swap is never followed by another swap,
-  // and a mix of effects is never the same mix as the plant before (g.lastFx remembers it).
-  const key = fx => fx.slice().sort().join(), wasSwap = (g.lastFx || '').includes('swap');
-  for (let tries = 0; tries < 30; tries++) {
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
-    g.fx = all.slice(0, 2 + (Math.random() < .4 ? 1 : 0));
-    if (g.fx.includes('paint') && (dark || g.fx.includes('psych'))) continue; // a painting keeps its own colors, and needs daylight to be seen
-    if (key(g.fx) !== g.lastFx) break;
-  }
+  const k = g.demo ? pick(['wobble', 'slow', 'psych']) : highTake(g), extra = ['wobble', 'slow', 'psych'];
   g.wacky = g.wackyMax = 12; g.spawnT = Math.max(g.spawnT, 1.8); g.inv = Math.max(g.inv, 1.5);
-  if (!wasSwap && (!g.firstSwap || Math.random() < .4 || (g.noSwap || 0) >= 2) && !(g.ev && g.ev.k === 'night')) {
-    g.noSwap = 0; g.firstSwap = true;
-    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(dark ? ['psych', 'wobble'] : ['psych', 'wobble', 'paint'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0; g.lastFx = key(g.fx);
+  if (k === 'swap') {
+    g.fx = ['swap'].concat(Math.random() < .5 ? [pick(['psych', 'wobble'])] : []); g.wacky = g.wackyMax = 14; g.inv = 2.5; g.ride = 0; g.chase = 0;
     banner('Whoa, dude...', g.fx.filter(e => e !== 'swap').map(e => fxName(g, e)).join(' · '), '#c58cff', 2.4);
     setTimeout(() => G && G.fx.includes('swap') && pop(posB(G) + 40, G.b.y - 120, pick(['Woof?', 'Arf arf!', 'Who\'s a good boy?']), '#fff', 20), 1200);
-    return;
+  } else {
+    if (k.startsWith('paint:')) { const p = k.slice(6); if (g.paint !== p) { g.paint = p; g.paintK = 0; } store.set('paint', p); g.fx = ['paint'].concat(Math.random() < .4 ? [pick(['wobble', 'slow'])] : []); }
+    else g.fx = [k].concat(Math.random() < .4 ? [pick(extra.filter(e => e !== k))] : []);
+    banner('Whoa, dude...', g.fx.map(e => fxName(g, e)).join(' · '), '#c58cff', 2.4);
   }
-  g.noSwap = (g.noSwap || 0) + 1; g.lastFx = key(g.fx);
-  banner('Whoa, dude...', g.fx.map(e => fxName(g, e)).join(' · '), '#c58cff', 2.4);
+  g.lastFx = g.fx.slice().sort().join();
 }
 function boxB(g) { const cx = posB(g); if (swp(g)) return [cx - 50, g.b.y - 75, cx + 60, g.b.y - 2]; const top = isDucking(g) ? 84 : 130; return [cx - 13, g.b.y - top, cx + 13, g.b.y - 2]; }
 function boxT(g) { const tx = posT(g); if (swp(g)) return [tx + 48, g.d.y - 165, tx + 108, g.d.y - 4]; return [tx + 40, g.d.y - 92, tx + 152, g.d.y - 8]; }
@@ -3956,7 +3962,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.0';
+const VERSION = '2.9.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
