@@ -59,6 +59,7 @@ const furMat=movable(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5
     if(vH>.01&&uHide>.5){float x=vRoot.x-4.45,y=vRoot.y-7.75,s=(vRoot.x-3.62)*.731+(vRoot.y-6.95)*.682;
       if(uHide<1.5){if(y>mix(mix(.68,.52,smoothstep(.3,.95,x)),uHide<1.2?.45:.02,smoothstep(-.55,-1.3,x))&&abs(vRoot.z)<1.03)discard;}
       else if(vRoot.y>4.3&&vRoot.x>-3.45&&(s<-.4||(s>-.6&&x+.22*y+1.25*smoothstep(-.95,-1.95,y)<.4)))discard;}
+    if(vH>.01&&vRoot.x>2.&&vRoot.y>5.&&abs((vRoot.x-3.62)*.731+(vRoot.y-6.95)*.682+.13)<.21)discard; // no hairs through the collar
     if(vH>.01){float tall=clamp((hair.r-.5)*1.3+.66,0.,1.);if(vH>tall||bare>.8)discard;}
     vec3 coat=mix(vec3(.0025),vec3(.021,.020,.0205),vH)*(.55+.9*hair.g);
     vec3 skinC=mix(vec3(.012,.011,.012),vec3(.16,.035,.045),vC.y);
@@ -78,7 +79,7 @@ const M={
   black:std({color:0x0b0c0f,roughness:.55}),
   collar:std({color:0xffffff,roughness:.5},{key:'collar',uniforms:CU,vHead:'varying vec3 vP;',vPos:'vP=position;',fHead:'varying vec3 vP;uniform vec3 uCol;uniform float uRain,uT;',
     frag:[['#include <map_fragment>',`{vec3 c=uCol;if(uRain>.5){float h=fract(atan(vP.z,(vP.y-6.95)*.73-(vP.x-3.62)*.68)/6.28318*2.+uT*.12);c=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);c=c*c*.9+.02;}
-      float s=(vP.x-3.62)*.731+(vP.y-6.95)*.682;c*=mix(1.,.72,smoothstep(.014,.0,abs(abs(s+.13)-.2)));diffuseColor.rgb=c;}`]]}),
+      float s=(vP.x-3.62)*.731+(vP.y-6.95)*.682;c*=mix(1.,.72,smoothstep(.014,.0,abs(abs(s+.13)-.105)));diffuseColor.rgb=c;}`]]}),
   rain:std({color:0xffc400,roughness:.42,clearcoat:.3,clearcoatRoughness:.35,side:2}),
   rainD:std({color:0xd99a00,roughness:.5,side:2}),
   wood:std({color:0x7a4a24,roughness:.6}),
@@ -211,10 +212,22 @@ function dress(G,hx,hy,at){
   add('cap',new THREE.SphereGeometry(.08,16,10).scale(1,.6,1),T(...at.button.p),M.white);
   {const g=new THREE.SphereGeometry(1,28,8,0,6.2832,0,.32).rotateX(Math.PI/2).translate(0,0,-1).scale(.75,.75,.9);add('cap',g,frameAt(at.badge.p,at.badge.n,[0,1]).multiply(T(0,0,.035)),M.white)}
   // bandana: spotted cloth, knotted at the back
-  // Thomas: weed leaves on the plant bandana
-  const leaf=(x,cx,cy,r)=>{x.save();x.translate(cx,cy);x.lineJoin='round';x.fillStyle='#7be04a';x.strokeStyle='#14501c';x.lineWidth=r*.07;for(const[a,l]of[[112,.4],[-112,.4],[72,.68],[-72,.68],[36,.9],[-36,.9],[0,1]]){x.save();x.rotate(a*Math.PI/180);const L=r*l,w=L*.2;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-w*1.5,-L*.5,0,-L);x.quadraticCurveTo(w*1.5,-L*.5,0,0);x.closePath();x.fill();x.stroke();x.restore()}x.restore()};
-  M.spots=std({color:0xffffff,roughness:.9,side:2,map:picture(2048,1024,(x,w,h)=>{x.fillStyle='#c8221c';x.fillRect(0,0,w,h);for(let i=0;i<5;i++){x.save();x.translate((i+.5)*w/5,h*.5);x.scale(1.02,1);leaf(x,0,0,h*.36);x.restore()}})},{key:'spots'});
-  {const g=G.bandana,p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const X=p.getX(i)-hx+.1,Y=p.getY(i)-hy-.05,Z=p.getZ(i);u[i*2]=.5+Math.atan2(Z,X)/6.28318;u[i*2+1]=1-Math.acos(Math.min(1,Y/Math.hypot(X,Y,Z)))/Math.PI*1.45}g.setAttribute('uv',new THREE.BufferAttribute(u,2))}
+  // Thomas: whole marijuana leaves on the plant bandana, none cut off. Seven thin saw-toothed fingers from one point, the lowest pair hanging back, and a stem.
+  // The cloth is painted as seen from straight above, unrolled from the crown: 1 step out from the middle = the same step down the cloth.
+  const leaf=(x,r)=>{x.save();x.lineJoin='round';x.lineCap='round';
+    const F=[[136,.4],[-136,.4],[84,.74],[-84,.74],[41,.95],[-41,.95],[0,1.08]],finger=(a,l)=>{const L=r*l,w=L*.125,n=7,q=[];
+      for(let i=1;i<=n;i++){const t=i/(n+1),b=w*Math.sin(Math.PI*Math.min(1,t*.86+.1))**.8;q.push([b*1.22,-L*(t+.035)],[b*.84,-L*(t+.045)])}
+      x.save();x.rotate(a*Math.PI/180);x.beginPath();x.moveTo(0,0);for(const[X,Y]of q)x.lineTo(X,Y);x.lineTo(0,-L);for(const[X,Y]of q.reverse())x.lineTo(-X,Y);x.closePath();
+      return()=>{x.beginPath();x.moveTo(0,0);x.lineTo(0,-L*.86);x.stroke();x.restore()}};
+    const stem=()=>{x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(r*.02,r*.2,r*.05,r*.36);x.stroke()};
+    x.strokeStyle='#0c3312';x.lineWidth=r*.15;stem();x.lineWidth=r*.09;for(const[a,l]of F){finger(a,l);x.stroke();x.restore()}
+    x.strokeStyle='#2f9a26';x.lineWidth=r*.075;stem();for(const[a,l]of F){const vein=finger(a,l);x.fillStyle='#3fb52e';x.fill();x.strokeStyle='#17601a';x.lineWidth=r*.018;vein()}
+    x.restore()};
+  const REACH=2.3;                                                             // radians from the crown to the edge of the picture
+  M.spots=std({color:0xffffff,roughness:.9,side:2,map:picture(2048,2048,(x,w,h)=>{x.fillStyle='#c8221c';x.fillRect(0,0,w,h);const k=w/2/REACH;
+    // which way round his head (0 = front), how far down the cloth the middle sits, size
+    for(const[a,d,r]of[[0,.77,.62],[108,.72,.55],[-108,.72,.55],[180,1.02,.56]]){x.save();x.translate(w/2,h/2);x.rotate(a*Math.PI/180);x.translate(0,d*k);leaf(x,r*k);x.restore()}})},{key:'spots'});
+  {const g=G.bandana,p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const X=p.getX(i)-hx+.1,Y=p.getY(i)-hy-.05,Z=p.getZ(i),t=Math.acos(Math.min(1,Y/Math.hypot(X,Y,Z)))/REACH/2,l=Math.hypot(X,Z)||1;u[i*2]=.5+t*Z/l;u[i*2+1]=.5-t*X/l}g.setAttribute('uv',new THREE.BufferAttribute(u,2))}
   hats.bandana=[part(G.bandana,M.spots),part(G.band,M.red)];
   {const[kx,ky]=at.knot.p;   // the knot, and two loose tails
    for(const[y,z,a]of[[.05,.09,.5],[-.05,-.09,-.5]])add('bandana',new THREE.SphereGeometry(1,20,14).scale(.12,.1,.17),T(kx-.03,ky+y,z,a,0,0),M.red);
@@ -260,12 +273,14 @@ const mid=new THREE.Vector3(-.2,4.55,0);ctl.target.copy(mid);
 const VIEWS={photo:[-62,12],front:[-8,7],side:[-90,5],back:[-205,12]};   // degrees round from the nose, degrees up
 let hold=0,fly=null,fit=30;
 const spot=(az,el,d)=>new THREE.Vector3().setFromSphericalCoords(d,Math.PI/2-el*Math.PI/180,Math.PI/2-az*Math.PI/180);
-function size(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const old=fit;fit=Math.max(11.8/cam.aspect,h<480?13.2:11.6)/(2*Math.tan(13*Math.PI/180))+1;
+let seenW=0,seenH=0;
+function size(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;seenW=w;seenH=h;R.setSize(w,h,false);cam.aspect=w/h;const old=fit;fit=Math.max(11.8/cam.aspect,h<480?13.2:11.6)/(2*Math.tan(13*Math.PI/180))+1;
   cam.setViewOffset(w,h,0,Math.round(h<480?h*.055:h*.03),w,h);cam.updateProjectionMatrix();return fit/old}
 function go(v,now){if(v==='photo')hold=2;const[a,e]=VIEWS[v],narrow=v==='front'||v==='back',d=narrow?Math.max(fit*.72,11.6/(2*Math.tan(13*Math.PI/180))+1):fit;const to=spot(a,e,Math.min(d,58));
   if(now||still){cam.position.copy(mid).add(to);fly=null}else{const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(mid)),t=new THREE.Spherical().setFromVector3(to);let q=t.theta-s.theta;q-=Math.round(q/6.28318)*6.28318;fly={s,t,q,k:0}}}
 canvas.addEventListener('pointerdown',()=>fly=null);
-addEventListener('resize',()=>{if(!canvas.clientWidth)return;const k=size();cam.position.sub(mid).multiplyScalar(k).add(mid)});
+// Looked at on every frame, not on the resize event: an iPhone sends that before the turned screen has its new size, which left him stretched.
+function refit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||(w===seenW&&h===seenH))return;const k=size();cam.position.sub(mid).multiplyScalar(k).add(mid);if(fly){fly.s.radius*=k;fly.t.radius*=k}}
 
 // ---------- life ----------
 let open=1,out=1,sway=0,swayV=0,az0=null,spin=0,idle=9,cyc=0,calm=9;
@@ -306,7 +321,7 @@ function mouth(t,dt,d){
   tongue.visible=out>.03;
 }
 let last=0;
-function frame(ms){const t=ms/1000,dt=last?Math.min(t-last,.1):9;last=t;
+function frame(ms){const t=ms/1000,dt=last?Math.min(t-last,.1):9;last=t;refit();
   if(fly){fly.k=Math.min(1,fly.k+Math.min(dt,.05)/.9);const e=1-(1-fly.k)**3,{s,t:g,q}=fly;cam.position.setFromSpherical(new THREE.Spherical(s.radius+(g.radius-s.radius)*e,s.phi+(g.phi-s.phi)*e,s.theta+q*e)).add(mid);if(fly.k===1)fly=null}
   pace(dt);ctl.update();live(t,dt);R.render(scene,cam)}
 size();go('photo',true);

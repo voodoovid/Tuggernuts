@@ -3978,7 +3978,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.5';
+const VERSION = '2.9.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4235,7 +4235,7 @@ $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
 // Thomas (v2.6.9): no button for him. He is loaded ahead, and opens by himself when a collar or hat is bought or put on.
 // The free red collar counts as nothing worn, so he wears blue in 3D (Thomas), unless the player picked Red. On Dec 25 and 26 he gets the Santa hat, as in the game.
 // sw.js reads this list and saves these files last, for offline play. Raise T3SET when any of them changes, so phones fetch them again.
-const T3SET = '6';
+const T3SET = '7';
 const T3FILES = ['3d/tug.js', '3d/three.module.min.js', '3d/three.core.min.js', '3d/OrbitControls.js', '3d/tug.json', '3d/mesh.json'];
 let TUG3 = null, t3Try = 0, t3Busy = false, t3At = 0, t3From = '';
 let t3Buy = null; // an item he only tries on: { slot, it }. Nothing is bought, worn or saved by looking
