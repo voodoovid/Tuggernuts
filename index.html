@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 .small{font-size:14px;opacity:.85}
 #tbtns{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-end;padding:0 max(30px,calc(env(safe-area-inset-right) + 22px)) max(30px,calc(env(safe-area-inset-bottom) + 22px)) max(30px,calc(env(safe-area-inset-left) + 22px));pointer-events:none;z-index:3}
 body.leftJump #tbtns{justify-content:flex-start}
-body.leftJump #tbtns #bJump{background:rgba(255,154,31,.5)}
+body.overBrian #tbtns #bJump{background:rgba(255,154,31,.5)}
 #tbtns button{pointer-events:auto;width:128px;height:128px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:26px;transition:transform .45s cubic-bezier(.3,1.6,.5,1);font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
@@ -2089,7 +2089,9 @@ const homeX = n => XS0 + (n * XN + 2 * STREETS.length + 1) * XS;
 // After that photo stop the whole world is shown mirrored (Tug runs left) until the lap ends at home; the Jump button swaps sides with it.
 let HOMEM = false;
 const homeward = g => !g.demo && !g.stop && Math.abs((g.photoAt ?? -1e9) - photoX(XS0 + ((g.lap || 0) * XN + STREETS.length) * XS)) < 1;
-function applyJumpSide() { document.body.classList.toggle('leftJump', jumpLeft !== !!(G && !G.demo && !G.over && (G.dirK || 0) > .5)); }
+// Thomas (v2.6.6): the Jump button always stays on the side the player picked, also on the way home (it used to swap sides there).
+// Whenever it sits on Brian's side of the picture (left on the way out, right on the way home) it goes see-through so he still shows
+function applyJumpSide() { const home = !!(G && !G.demo && !G.over && (G.dirK || 0) > .5); document.body.classList.toggle('leftJump', jumpLeft); document.body.classList.toggle('overBrian', jumpLeft !== home); }
 function turnTick(g, rdt) {
   const want = homeward(g) ? 1 : 0, k0 = g.dirK || 0;
   if (want !== (g.dirW ?? want)) { g.dirIn = !!want; if (want) { banner('Heading home!', 'Tug turned around · the HOME arch at Wallace St. is the finish', '#ffd23f', 2.4); bark(2); } }
@@ -3796,7 +3798,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.5';
+const VERSION = '2.6.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
