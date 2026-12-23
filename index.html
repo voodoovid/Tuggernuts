@@ -137,7 +137,8 @@ body:not(.playing) #corner{display:none}
 #sReset{white-space:nowrap}
 #sReset.sure{background:#e0262b;color:#fff}
 #rotOv{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#2a2340;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;touch-action:none}
-#rotOv[hidden]{display:none}
+#rotOv[hidden],#updOv[hidden]{display:none}
+#updOv{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(42,35,64,.94);text-align:center;touch-action:none}
 .rotIn{max-width:100%}
 #rotTug{width:min(300px,72vw);height:auto;display:block;margin:0 auto;background:var(--sky);border-radius:18px}
 .rotPhone{height:96px;display:grid;place-items:center;margin:6px 0 10px}
@@ -378,6 +379,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="lkCount" id="lockCount"></div>
   </div>
 </div>
+<div id="updOv" hidden><h1>New version…</h1></div>
 <div id="rotOv" hidden>
   <div class="rotIn">
     <canvas id="rotTug" width="600" height="480" aria-hidden="true"></canvas>
@@ -3821,7 +3823,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.1';
+const VERSION = '2.7.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4105,7 +4107,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
     if (out && e.target === el) $(btn).click();
   });
 }
-function show(id) { if (id === 'settings') $('quit').hidden = !(G && !G.demo && G.paused && !G.over); /* Quit only mid-walk (Pause > Settings) */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
+function show(id) { if (id === 'settings') $('quit').hidden = !(G && !G.demo && G.paused && !G.over); /* Quit only mid-walk (Pause > Settings) */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -4168,6 +4170,7 @@ function drawTut(g) {
 let SAVED = null;
 function menuState() { $('cont').hidden = !SAVED; $('play').textContent = SAVED ? 'Start a new walk' : 'Start the walk'; if (!$('menu').hidden) fitAll(); }
 function startGame(practice) {
+  if (UPDATING) return;
   coolLoad();
   unlock(); lockLandscape();
   if (SAVED) { bankTreats(SAVED); SAVED = null; menuState(); }
@@ -4314,27 +4317,45 @@ $('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); lockLa
 // leaving mid-walk (closing the tab, switching apps) keeps the treats collected so far
 const bankNow = () => { const g0 = g0treats; if (SAVED) bankTreats(SAVED); if (G && !G.demo && !G.over) bankTreats(G); g0treats = g0; };
 addEventListener('pagehide', bankNow);
-/* ---------- auto update (Thomas): the web version checks for a newer release and reloads, never mid-walk ---------- */
+/* ---------- auto update (Thomas): the web version checks for a newer release, but only ever reloads on the plain title screen ---------- */
 const CAN_UPDATE = /github\.io$/.test(location.hostname);
 const walkOn = () => (G && !G.demo && !G.over) || SAVED;
-async function checkUpdate() {
-  if (!CAN_UPDATE || document.hidden || walkOn() || !$('tug3d').hidden) return; // a walk is on or saved: wait for it to end
-  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+let NEWV = null, UPDATING = false, lastChk = Date.now(), backLate = false;
+// Safe to reload: the title screen with nothing open over it, no name being typed and no mini game queued. Or the "Walk's over" screen, untouched since coming back after AWAY.
+function canReload() {
+  if (document.hidden || walkOn() || BETAQ || !$('tug3d').hidden) return false;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return false;
+  const open = [...document.querySelectorAll('.ov:not([hidden])')].map(e => e.id).join();
+  return open === 'menu' || (backLate && open === 'over');
+}
+function applyUpdate() {
+  if (!NEWV || UPDATING || !canReload()) return;
+  if (sessionStorage.getItem('tug.tried') === NEWV) { NEWV = null; return; } // tried once already, don't loop
+  sessionStorage.setItem('tug.tried', NEWV);
+  if (TRAINED) sessionStorage.setItem('tug.trained', '1'); // still the same visit: no second training
+  const n = nick.value.trim().slice(0, 16); if (n) store.set('name', n); // a name typed but not used yet
+  UPDATING = true; $('updOv').hidden = false; // blocks taps, so a walk can't start and then be cut off when the new page arrives
+  setTimeout(() => { window.stop(); UPDATING = false; NEWV = null; $('updOv').hidden = true; try { sessionStorage.removeItem('tug.trained'); } catch (e) {} }, 8000); // no luck: play on
+  const u = new URL(location.href); u.searchParams.set('v', NEWV); location.replace(u.href);
+}
+async function checkUpdate(now) {
+  if (!CAN_UPDATE || document.hidden || walkOn() || UPDATING) return; // nothing is even downloaded while a walk is on or saved
   try {
-    const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
-    const m = (await r.text()).match(/const VERSION = '([0-9.]+)'/);
-    if (!m || m[1] === VERSION || walkOn()) return;
-    if (sessionStorage.getItem('tug.tried') === m[1]) return; // tried once already, don't loop
-    sessionStorage.setItem('tug.tried', m[1]);
-    if (TRAINED) sessionStorage.setItem('tug.trained', '1'); // still the same visit: no second training
-    const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.href);
+    if (!NEWV && (now || Date.now() - lastChk > 60000)) {
+      lastChk = Date.now();
+      const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
+      const m = (await r.text()).match(/const VERSION = '([0-9.]+)'/);
+      if (m && m[1] !== VERSION) NEWV = m[1];
+    }
+    applyUpdate(); // looks at the screen again: something may have opened during the download. If so, the update waits for the title screen
   } catch (e) {}
 }
-setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 90000);
+setTimeout(checkUpdate, 4000, true); setInterval(checkUpdate, 90000, true);
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { backLate = false; }, true);
 // offline play (web version only): sw.js saves the game and its files after the first visit; the network always comes first
 if (CAN_UPDATE && 'serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   navigator.serviceWorker.ready.then(r => setTimeout(() => r.active && r.active.postMessage('save3d'), 12000)); }); // the 3D files wait until the game itself is in
-document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 800); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { backLate = !!awayAt && Date.now() - awayAt >= AWAY; setTimeout(checkUpdate, 800, true); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
 $('bCloset').addEventListener('click', () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; renderCloset(); show('closetOv'); });
