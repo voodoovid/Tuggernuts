@@ -16,17 +16,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* Tug in shades (v2.5.5): a phone with the real Tug's video beside big words; one tap goes on */
-#coolOv{background:radial-gradient(circle at 32% 50%,#ffb02e,#ff5c8a 48%,#5b2bd6);grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(18px,5vw,64px);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));cursor:pointer}
+/* Tug in shades (v2.5.5): a phone with the real Tug's video beside big words, looping until the button is tapped */
+#coolOv{background:radial-gradient(circle at 32% 50%,#ffb02e,#ff5c8a 48%,#5b2bd6);grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(18px,5vw,64px);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #coolOv[hidden]{display:none}
 .coolPhone{--h:min(calc(100dvh - 32px),720px,76vw);height:var(--h);width:calc((var(--h) - 20px)*.5625 + 20px);border:4px solid var(--ink);border-radius:clamp(22px,6vh,40px);background:#16121a;padding:6px;box-shadow:8px 8px 0 var(--ink);transform:rotate(-3deg);animation:coolIn .55s cubic-bezier(.2,1.5,.4,1)}
 .coolPhone video{display:block;width:100%;height:100%;object-fit:cover;border-radius:clamp(14px,4.6vh,32px);background:#16121a center/cover}
 #coolOv.noVid .coolPhone{display:none}
 .coolTxt{text-align:center;color:#fff}
-.coolTxt h1{font-size:clamp(50px,min(10vw,21vh),124px);line-height:.95;color:#ffd23f;-webkit-text-stroke:.05em var(--ink);text-shadow:.05em .07em 0 var(--ink)}
+.coolTxt h1{white-space:nowrap;font-size:clamp(44px,min(8vw,20vh),116px);line-height:.95;color:#ffd23f;-webkit-text-stroke:.05em var(--ink);text-shadow:.05em .07em 0 var(--ink)}
 .coolTxt h2{font-size:clamp(24px,min(4vw,8vh),44px);margin:14px 0 0;color:#fff;-webkit-text-stroke:.07em var(--ink)}
 .coolTxt .score{font-size:clamp(46px,min(8vw,16vh),96px);margin:4px 0 0}
-.coolTxt .big{width:auto;min-width:min(280px,100%);margin:16px auto 0;padding:10px 26px}
+.coolTxt .big{width:auto;min-width:min(280px,100%);margin:16px auto 0;padding:14px 26px 8px}
 @keyframes coolIn{from{transform:translateY(110vh) rotate(-16deg)}}
 @media (prefers-reduced-motion:reduce){.coolPhone{animation:none}}
 body.atphoto #bJump{visibility:hidden}
@@ -474,7 +474,7 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 <div id="coolOv" class="ov" hidden>
   <div class="coolPhone"><video id="coolVid" muted playsinline loop preload="none" disablepictureinpicture aria-label="The real Tug in sunglasses with his ball"></video></div>
-  <div class="coolTxt"><h1>Too<br>cool!</h1><h2 id="coolSub"></h2><div class="score" id="coolNum"></div><button id="coolGo" class="big"></button></div>
+  <div class="coolTxt"><h1>Tug’s<br>Too Cool!</h1><h2 id="coolSub"></h2><div class="score" id="coolNum"></div><button id="coolGo" class="big"></button></div>
 </div>
 <div id="over" class="ov" hidden>
   <div class="card cols">
@@ -3725,7 +3725,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.5.6';
+const VERSION = '2.5.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4114,9 +4114,10 @@ function coolShow(sub, num, btn, next) {
   $('coolSub').textContent = sub; $('coolNum').textContent = num; $('coolGo').textContent = btn;
   show('coolOv'); try { coolVid.currentTime = 0; } catch (e) {} coolPlay();
 }
-function coolDone() { if ($('coolOv').hidden || !coolNext || performance.now() - coolAt < 900) return; const n = coolNext; coolNext = null; sfx('treat'); n(); } // a late jump tap doesn't skip it
-$('coolOv').addEventListener('click', coolDone);
-addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter', 'ArrowUp'].includes(e.code)) { e.preventDefault(); if (!e.repeat) coolDone(); } });
+function coolDone() { if ($('coolOv').hidden || !coolNext || performance.now() - coolAt < 1500) return; const n = coolNext; coolNext = null; sfx('treat'); n(); } // a late jump tap doesn't skip it
+$('coolGo').addEventListener('click', coolDone); // Thomas: it loops until the player taps the button; a tap anywhere else does nothing
+coolVid.addEventListener('ended', coolPlay);
+addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (e.code === 'Enter' && !e.repeat) coolDone(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('coolOv').hidden) coolPlay(); });
 setTimeout(coolLoad, 5000);
 function showOver(sc, best) {
