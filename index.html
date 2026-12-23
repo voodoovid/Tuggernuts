@@ -285,10 +285,17 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv .shop.big6 canvas.pv{width:100%;max-width:none}
 #closetOv .shop.big6 .nm{font-size:1em;font-weight:900;min-height:0;line-height:1.05;white-space:nowrap}
 #closetOv .shop.big6 .perk{font-size:calc(var(--u)*2.2);min-height:2.3em;line-height:1.15;white-space:pre;font-weight:800}
+#closetOv #hatRow .rain .nm{white-space:pre;line-height:1}#closetOv #hatRow .rain .perk{min-height:0}
 #closetOv .shop.big6 button small{font-size:calc(var(--u)*2.7);font-weight:900;opacity:1;white-space:nowrap;line-height:1.1}
 #closetOv .shop.big6 button.locked small{opacity:.6}
 /* Thomas: make it clear that a tap shows Tug wearing it */
-#closetOv .shop.big6 button small.see{background:var(--pink);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:.1em .35em;margin-top:.1em;font-size:calc(var(--u)*2.1);animation:seeTug 1.6s ease-in-out infinite}
+#closetOv .shop.big6 button.locked small.see{opacity:1}#closetOv .shop.big6 button small.see{background:var(--pink);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:.1em .35em;margin-top:auto;font-size:calc(var(--u)*2.1);animation:seeTug 1.6s ease-in-out infinite}
+/* first visits: the three tabs hop in turn, unopened ones keep a dot */
+#closetOv .ctabs button{position:relative}
+#closetOv .ctabs.tour button{animation:tabHop .7s ease-in-out 1}#closetOv .ctabs.tour button.fresh{background:#ffd23f;animation:tabHop 2.4s ease-in-out infinite}
+#closetOv .ctabs.tour button:nth-child(2){animation-delay:.45s}#closetOv .ctabs.tour button:nth-child(3){animation-delay:.9s}
+#closetOv .ctabs button.fresh:after{content:'';position:absolute;right:-.3em;top:-.3em;width:.75em;height:.75em;border-radius:50%;background:#e0262b;border:2.5px solid var(--ink)}
+@keyframes tabHop{0%,30%,100%{transform:none}12%{transform:translateY(-14%) scale(1.13)}22%{transform:translateY(4%) scale(.98)}}@media (prefers-reduced-motion:reduce){#closetOv .ctabs button{animation:none !important}}
 @keyframes seeTug{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){#closetOv small.see{animation:none !important}}
 #closetOv #extraRow.big6{grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6)}
 #closetOv #extraRow>button{display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto auto auto;align-items:center;justify-items:center;column-gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2);font-size:calc(var(--u)*3.4)}
@@ -306,7 +313,7 @@ claude-share{display:inline-block;margin-top:10px}
 #tug3d .t3b{position:absolute;right:calc(18px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px;top:50%;transform:translateY(-50%)}
 #tug3d button{font-size:clamp(22px,6vh,30px);padding:.45em .9em}
 @media (max-aspect-ratio:3/2){#tug3d .t3b{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));right:0;left:0;transform:none;flex-direction:row-reverse;justify-content:center}#tug3d #t3Msg{flex-direction:row;align-items:baseline;gap:14px;max-width:none;font-size:clamp(17px,3.2vw,24px)}}
-#t3Go{background:var(--pink);color:#fff}#t3Shades[aria-pressed=true]{background:#ffd23f}
+#t3Go{background:var(--pink);color:#fff}#t3Go.buy{background:#35c46a;color:var(--ink)}#t3Go.cant{background:#fff;color:#777;opacity:1;box-shadow:none;border-style:dashed}#t3Go img{height:1.1em;vertical-align:-.2em}#t3Shades[aria-pressed=true]{background:#ffd23f}
 #t3Msg{position:absolute;left:calc(20px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));margin:0;max-width:34%;display:flex;flex-direction:column;gap:6px;line-height:1.1;font-size:clamp(19px,5.4vh,30px);font-weight:800;pointer-events:none}
 #t3Name{font-size:1.5em;font-weight:900}
 #oPp{line-height:1.15;display:block;white-space:nowrap;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -626,7 +633,7 @@ const COLLARS = [
   { id: 'blue', name: 'Blue', cost: 1500, c: '#3a7bff' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 30 }];
 const HATS = [
   { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 50 }, { id: 'bandana', name: 'Bandana', cost: 250 },
-  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
+  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
 const RAIN = '#ffd21f', RAIND = '#d9a400';
 // Thomas: the Lost Yellow Raincoat, hood + coat (worn in the hat slot)
 function tugCoat(up) {
@@ -2228,7 +2235,7 @@ function weatherTick(g, rdt) {
   else if (!g.park && (g.wxT -= rdt) <= 0) {
     if (anyFx(g) || g.nightA > .02 || calmZone(g) || g.who !== 'tug') g.wxT = R(3, 6);
     else { const ks = Object.keys(WX).filter(k => k !== (g.wxLast && g.wxLast.k)), k = pick(ks), w = WX[k];
-      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, coat() && k !== 'wind' ? (k === 'rain' ? '☔ Tug\'s raincoat keeps him dry · no effect' : '☔ The raincoat helps · only half as floaty') : w.sub, w.c, 2.2); mprog('weather'); }
+      g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, coat() && k !== 'wind' ? (k === 'rain' ? '☔ The Lost Raincoat keeps him dry · no effect' : '☔ The Lost Raincoat helps · only half as floaty') : w.sub, w.c, 2.2); mprog('weather'); }
   }
   g.wxA = (g.wxA || 0) + ((g.wx && g.wx.t < g.wx.dur - 1.2 ? 1 : 0) - (g.wxA || 0)) * Math.min(1, rdt * 1.6);
 }
@@ -2270,10 +2277,10 @@ const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo &&
 // Thomas (v2.1.3): perks for the pricey items while Tug wears them
 // Thomas (v2.3.1): every item has a power, sized to its price (one collar + one hat are worn at a time)
 const PERK = { blue: '🧲 Treat magnet', green: '🍀 Extra lives sooner', spiked: '😼 Scares 1 in 4 critters', gold: '🛡 1 free hit a lap', rainbow: '🌈 Zoomies ×2',
-  cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: 'Weatherproof\n❤️ +1 heart' };
+  cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', raincoat: '☔ Dry\n❤️ +1 heart' };
 const itemName = (slot, it) => it.name.toLowerCase() + (slot === 'collar' ? ' collar' : '');
 const PERKS = { blue: '🧲 Treat\nmagnet', green: '🍀 Lives\nsooner', spiked: '😼 Scares\ncritters', gold: '🛡 Free hit\neach lap', rainbow: '🌈 Zoomies\n×2',
-  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: 'Rainproof\n❤️ +1 heart' }; // the few big words on a Closet tile
+  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', raincoat: '☔ +1 ❤️' }; // the few big words on a Closet tile
 const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
 // the cheapest thing Tug does not own yet: what the treats are saving up for
 function nextGoal() { const own = owned(); let best = null, buy = null; for (const [slot, list] of [['collar', COLLARS], ['hat', HATS]]) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id)) { if (!best || it.cost < best.it.cost) best = { slot, it }; if (canPay(it) && (!buy || it.cost < buy.it.cost)) buy = { slot, it }; } return buy || best; }
@@ -3835,7 +3842,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.4';
+const VERSION = '2.7.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3983,12 +3990,14 @@ function renderCloset(note) {
       const top = document.createElement('span');
       { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Raincoat' : it.name;
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Lost\nRaincoat' : it.name; // two big lines
       const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || '';
-      const st = document.createElement('small'); st.textContent = have && TUG3 ? '👀 See Tug' : on ? '✓ On' : have ? 'Wear' : priceTxt(it); goldIc(st); if (have && TUG3) st.className = 'see';
+      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); goldIc(st);
       if (on) b.setAttribute('aria-current', 'true');
       b.append(top, nm, pk, st);
+      if (TUG3) { const see = document.createElement('small'); see.className = 'see'; see.textContent = '👀 See Tug'; b.append(see); }
       b.addEventListener('click', () => {
+        if (!have && TUG3) { open3d(it, 'closet', slot); return; } // Thomas: looking is free, buying is its own button on the 3D screen
         if (!have) {
           if (!canPay(it)) { renderCloset('Need ' + (needOf(it) - hasOf(it)) + ' more ' + CUR[it.cur || 'treat'].ic + (it.cur ? ' ' + CUR[it.cur].many.toLowerCase() : '')); return; }
           buyItem(slot, it);
@@ -4003,7 +4012,10 @@ function renderCloset(note) {
   };
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
   for (const r of ['collarRow', 'hatRow', 'extraRow']) $(r).hidden = $(r).dataset.t !== closetTab;
-  document.querySelectorAll('.ctabs button').forEach(b => b.classList.toggle('sel', b.dataset.t === closetTab));
+  // Thomas: Collars, Hats and Extras hop in turn, and one not opened yet keeps a red dot, until all three have been opened once
+  const seen = store.get('tabsSeen', '').split(',').filter(Boolean); if (!seen.includes(closetTab)) { seen.push(closetTab); store.set('tabsSeen', seen.join()); }
+  document.querySelectorAll('.ctabs button').forEach(b => { b.classList.toggle('sel', b.dataset.t === closetTab); b.classList.toggle('fresh', !seen.includes(b.dataset.t)); });
+  document.querySelector('.ctabs').classList.toggle('tour', seen.length < 3);
   { const cb = $('cBack'), t = closetToWalk() ? '▶ Walk' : 'Back'; if (cb.textContent !== t) cb.textContent = t; }
   { const box = $('extraRow'), n = +store.get('paws', 0) || 0, full = n >= PAWMAX, afford = bank >= PAWCOST && !full; box.textContent = '';
     const b = document.createElement('button'); b.className = full ? 'own' : afford ? 'buy' : 'locked';
@@ -4046,10 +4058,11 @@ $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
 // Thomas (v2.6.9): no button for him. He is loaded ahead, and opens by himself when a collar or hat is bought or put on.
 // The free red collar counts as nothing worn, so he wears blue in 3D (Thomas), unless the player picked Red. On Dec 25 and 26 he gets the Santa hat, as in the game.
 // sw.js reads this list and saves these files last, for offline play. Raise T3SET when any of them changes, so phones fetch them again.
-const T3SET = '4';
+const T3SET = '5';
 const T3FILES = ['3d/tug.js', '3d/three.module.min.js', '3d/three.core.min.js', '3d/OrbitControls.js', '3d/tug.json', '3d/mesh.json'];
 let TUG3 = null, t3Try = 0, t3Busy = false, t3At = 0, t3From = '';
-const t3Look = () => ({ collar: LOOK.collar === 'red' && store.get('redPick', '') !== '1' ? 'blue' : LOOK.collar, hat: LOOK.hat === 'none' && XMAS ? 'santa' : LOOK.hat });
+let t3Buy = null; // an item he only tries on: { slot, it }. Nothing is bought, worn or saved by looking
+const t3Look = () => ({ collar: LOOK.collar === 'red' && store.get('redPick', '') !== '1' ? 'blue' : LOOK.collar, hat: LOOK.hat === 'none' && XMAS ? 'santa' : LOOK.hat, ...(t3Buy ? { [t3Buy.slot]: t3Buy.it.id } : {}) });
 // Loading ahead: the files come first, in the background. The heavy part (building him) only runs while no walk is moving, and stops between steps if one starts.
 const t3Calm = () => !LOCKED && !document.hidden && (!G || G.demo || G.paused || G.over);
 const t3Wait = async () => { do await new Promise(r => setTimeout(r, 120)); while (!t3Calm()); };
@@ -4071,18 +4084,23 @@ async function load3d() {
 }
 addEventListener('load', () => setTimeout(load3d, 5000));
 // it = the item just put on; from = 'closet' or 'over'. If he isn't loaded yet, nothing opens and the game goes on as before.
-function open3d(it, from) {
+function open3d(it, from, trySlot) {
   if (!TUG3) return;
-  t3From = from; t3At = performance.now();
-  $('t3Name').textContent = it.id === 'raincoat' ? 'Raincoat' : it.name + (COLLARS.includes(it) ? ' collar' : '');
+  t3Buy = trySlot ? { slot: trySlot, it } : null;
+  t3From = from; t3At = Infinity;
+  $('t3Name').textContent = it.name + (COLLARS.includes(it) ? ' collar' : '');
   $('t3Perk').textContent = (PERK[it.id] || '').replace('\n', ' ');
-  $('t3Go').textContent = from === 'closet' ? $('cBack').textContent : 'Back';
+  const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
+  go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
   $('tug3d').hidden = false; if (document.activeElement) document.activeElement.blur();
   TUG3.wear(t3Look()); TUG3.play(); TUG3.go('photo', true);
+  requestAnimationFrame(() => requestAnimationFrame(() => t3At = performance.now())); // buttons wake up only after he has been drawn, also on a slow phone
 }
 function close3d() { $('tug3d').hidden = true; TUG3.stop(); }
-const t3Tap = (id, f) => $(id).addEventListener('click', () => { if (!$('tug3d').hidden && performance.now() - t3At > 450) f(); }); // a double tap on an item must not press what opens under the finger
-t3Tap('t3Go', () => { close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
+const t3Tap = (id, f) => $(id).addEventListener('click', e => { if (!$('tug3d').hidden && e.timeStamp - t3At > 450) f(); }); // a double tap on an item must not press what opens under the finger
+t3Tap('t3Go', () => {
+  if (t3Buy) { const { slot, it } = t3Buy; if (!buyItem(slot, it)) return; if (slot === 'collar') store.set('redPick', ''); renderCloset(); open3d(it, 'closet'); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
+  close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
 t3Tap('t3Shop', () => { close3d(); if (t3From === 'over') { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
 t3Tap('t3Shades', () => $('t3Shades').setAttribute('aria-pressed', TUG3.shades()));
 addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') $('t3Shop').click(); }, true);
@@ -4204,7 +4222,7 @@ function renderPause() {
   const buys = cur => [...COLLARS, ...HATS].find(i => (i.cur || 'treat') === cur && i.cur);
   for (const cur of ['treat', 'bacon', 'steak', 'gold']) { const n = cur === 'treat' ? (+store.get('bank', 0) || 0) : w[cur], cu = CUR[cur];
     const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('b'); c.width = 96; c.height = 72; itemPic(c, cu.k); t.textContent = n.toLocaleString(); b.append(c, t);
-    b.addEventListener('click', e => { e.stopPropagation(); itemPic($('pzPopC'), cu.k); $('pzPopT').textContent = n.toLocaleString() + ' ' + (n === 1 ? cu.one : cu.many); const it = buys(cur); $('pzPopS').textContent = it ? it.n + ' buys the ' + (it.id === 'raincoat' ? 'raincoat' : it.name.toLowerCase() + (COLLARS.includes(it) ? ' collar' : '')) : 'Treats buy most of the Closet'; $('pzPop').hidden = false; });
+    b.addEventListener('click', e => { e.stopPropagation(); itemPic($('pzPopC'), cu.k); $('pzPopT').textContent = n.toLocaleString() + ' ' + (n === 1 ? cu.one : cu.many); const it = buys(cur); $('pzPopS').textContent = it ? it.n + ' buys the ' + (it.id === 'raincoat' ? 'Lost Raincoat' : it.name.toLowerCase() + (COLLARS.includes(it) ? ' collar' : '')) : 'Treats buy most of the Closet'; $('pzPop').hidden = false; });
     st.append(b); }
   $('pzPop').hidden = true;
   // shelves: three of the things Tug does not own yet, the items themselves (Thomas: not Tug wearing them)
@@ -4253,7 +4271,7 @@ function renderPromo() {
   b.hidden = !gl; if (!gl) return;
   const can = canPay(gl.it), has = hasOf(gl.it), need = needOf(gl.it), cu = CUR[gl.it.cur || 'treat']; b.className = 'promo' + (can ? ' buy' : '');
   previewTug($('oPv'), gl.slot, gl.it.id);
-  $('oPt').textContent = gl.it.id === 'raincoat' ? 'Raincoat' : gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
+  $('oPt').textContent = gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
   $('oPp').textContent = PERK[gl.it.id] ? PERK[gl.it.id].replace('\n', ' · ') : '';
   $('oPb').style.width = Math.round(100 * Math.min(1, has / need)) + '%';
   $('oPs').textContent = cu.ic + ' ' + Math.min(has, need).toLocaleString() + ' / ' + need.toLocaleString(); goldIc($('oPs'));

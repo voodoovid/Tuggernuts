@@ -226,10 +226,10 @@ function dress(G,hx,hy,at){
    for(let i=0;i<N;i++)for(let k=0;k<K;k++){const q=i*(K+1)+k;ix.push(q,q+K+1,q+1,q+1,q+K+1,q+K+2)}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();add('santa',g,H(0,0),M.santa);
    add('santa',new THREE.TorusGeometry(1.06,.17,14,60).rotateX(Math.PI/2).scale(1.06,1,1),H(-.08,.66),M.white);add('santa',new THREE.IcosahedronGeometry(.23,3),H(-.5,.9,-1.5),M.white)}
-  // raincoat: coat, hood, toggles, pockets
+  // raincoat: coat, hood, toggles (the lowest pair is left off, it hid the name tag), pockets
   hats.raincoat=[part(G.coat,M.rain),part(G.hood,M.rain),part(G.hoodTrim,M.rainD)];
   for(const s of[1,-1]){const f=a=>[[a.p[0],a.p[1],a.p[2]*s],[a.n[0],a.n[1],a.n[2]*s]];
-    for(const a of at.toggles)hats.raincoat.push(fixed(new THREE.CapsuleGeometry(.065,.24,6,14).rotateZ(Math.PI/2),frameAt(...f(a),[0,-1]).multiply(T(0,0,.05)),a.w,M.wood));
+    for(const a of at.toggles.filter(q=>q.p[1]>Math.min(...at.toggles.map(v=>v.p[1]))))hats.raincoat.push(fixed(new THREE.CapsuleGeometry(.065,.24,6,14).rotateZ(Math.PI/2),frameAt(...f(a),[0,-1]).multiply(T(0,0,.05)),a.w,M.wood));
     hats.raincoat.push(fixed(slab(1.0,.42,.1,.04),frameAt(...f(at.pocket),[0,-1]).multiply(T(0,0,.03)),at.pocket.w,M.rainD))}
   for(const a of at.studs)studs.push(fixed(new THREE.ConeGeometry(.085,.24,16).rotateX(Math.PI/2),frameAt(a.p,a.n,[nd0,nd1]).multiply(T(0,0,.1)),a.w,M.metal));
 }
