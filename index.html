@@ -227,6 +227,19 @@ claude-share{display:inline-block;margin-top:10px}
 .mRow b{font-size:16px}.mRow .rw{font-weight:800;white-space:nowrap}
 .perk{white-space:pre-line;font-style:normal;font-size:.85em;color:#1d5fa8;font-weight:800}
 .cBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cBtns .big{margin:0}.big.alt{background:#ffd23f;color:var(--ink)}
+/* Thomas (v2.8.6): badges were too hard to read - now 5 big tiles a page with big arrows */
+#badgeOv .card{width:min(94vw,980px);padding:12px 16px 14px}
+.bgHead{display:flex;align-items:center;justify-content:center;gap:16px}.bgHead h1{margin:0}
+.bgCount{background:#ffd23f;border:3px solid var(--ink);border-radius:14px;padding:2px 14px;font-family:var(--font,inherit);font-weight:900;font-size:clamp(20px,5.5vh,32px)}
+.bgPager{display:flex;align-items:stretch;gap:10px;margin:10px 0 6px}
+.bgArrow{flex:0 0 auto;width:clamp(44px,7vw,64px);font-size:clamp(24px,6vh,36px);padding:0;background:#fff;min-height:0}.bgArrow:disabled{opacity:.25}
+.bgDots{display:flex;justify-content:center;gap:10px;margin-bottom:8px}.bgDots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);background:#fff}.bgDots i.on{background:var(--pink)}
+#badgeOv .bgList{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0}
+#badgeOv .bg{padding:8px 6px 10px;gap:4px;justify-content:flex-start;text-align:center}
+#badgeOv .bg i{font-size:clamp(40px,12vh,64px);line-height:1.05}
+#badgeOv .bg b{font-size:clamp(17px,4.6vh,24px);line-height:1.05}
+#badgeOv .bg small{font-size:clamp(14px,3.6vh,18px);line-height:1.15;color:#333;font-weight:700}
+#badgeOv .bg .pr{font-weight:900;font-size:clamp(17px,4.6vh,24px);margin-top:auto}#badgeOv .bg.got .pr{color:#1f8a3a}
 .bgList{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .bg{background:#eee;border:3px solid var(--ink);border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.75}
 .bg.got{background:#ffe680;opacity:1;box-shadow:0 0 0 3px #fff inset}
@@ -488,10 +501,10 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 <div id="badgeOv" class="ov" hidden>
   <div class="card">
-    <h1>Tug's badges</h1>
-    <p class="tag" id="bgTag">Earned on walks. They stay with you for good.</p>
-    <div id="bgList" class="bgList"></div>
-    <button id="bgBack" class="big">Back to the Closet</button>
+    <div class="bgHead"><h1>Tug's badges</h1><span id="bgTag" class="bgCount"></span></div>
+    <div class="bgPager"><button id="bgPrev" class="bgArrow" aria-label="Previous badges">◀</button><div id="bgList" class="bgList"></div><button id="bgNext" class="bgArrow" aria-label="More badges">▶</button></div>
+    <div id="bgDots" class="bgDots"></div>
+    <button id="bgBack" class="big">Back</button>
   </div>
 </div>
 
@@ -2094,13 +2107,17 @@ function ach(id, by, set) {
   if (a.c[id] >= b.n) { a.got.push(id); const g = G; let k = 0; if (g) { g.bgN = g.t - (g.bgT ?? -9) < 1.5 ? (g.bgN || 0) + 1 : 0; g.bgT = g.t; k = g.bgN % 4; } pop(W / 2, H * .2 + k * 32, '🏅 New badge: ' + b.nm + '!', '#ffd23f', 24); sfx('life'); }
   store.set('ach', JSON.stringify(a));
 }
+let BGP = 0; const BGN = 5; // badges page, 5 a page
 function renderBadges() {
-  const a = achData(), box = $('bgList'); box.textContent = '';
-  for (const b of BADGES) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
+  const a = achData(), box = $('bgList'); box.textContent = ''; const pages = Math.ceil(BADGES.length / BGN); BGP = Math.max(0, Math.min(pages - 1, BGP));
+  for (const b of BADGES.slice(BGP * BGN, BGP * BGN + BGN)) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
     const i = document.createElement('i'); i.textContent = b.i; goldIc(i); const nm = document.createElement('b'); nm.textContent = b.nm;
-    const sm = document.createElement('small'); sm.textContent = got ? '✓ ' + b.t : b.t + (b.n > 1 && !b.set ? ' (' + Math.min(a.c[b.id] || 0, b.n) + '/' + b.n + ')' : '');
-    d.append(i, nm, sm); box.append(d); }
-  $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
+    const sm = document.createElement('small'); sm.textContent = b.t;
+    const pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = got ? '✓ Got it!' : b.n > 1 && !b.set ? Math.min(a.c[b.id] || 0, b.n) + ' / ' + b.n : 'Not yet';
+    d.append(i, nm, sm, pr); box.append(d); }
+  $('bgTag').textContent = '🏅 ' + a.got.length + ' / ' + BADGES.length;
+  $('bgPrev').disabled = BGP === 0; $('bgNext').disabled = BGP >= pages - 1;
+  const dots = $('bgDots'); dots.textContent = ''; for (let k = 0; k < pages; k++) { const d = document.createElement('i'); if (k === BGP) d.className = 'on'; dots.append(d); }
   $('toBadges').textContent = '🏅 ' + a.got.length + '/' + BADGES.length;
 }
 function renderMissions(past) {
@@ -3917,7 +3934,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.5';
+const VERSION = '2.8.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4223,7 +4240,9 @@ t3Tap('t3Go', () => {
   close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
 t3Tap('t3Shop', () => { close3d(); if (t3From === 'over' && !t3Buy) { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
 addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') $('t3Shop').click(); }, true);
-$('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
+$('toBadges').addEventListener('click', () => { BGP = 0; renderBadges(); show('badgeOv'); });
+$('bgPrev').addEventListener('click', e => { e.stopPropagation(); BGP--; renderBadges(); fitAll(); });
+$('bgNext').addEventListener('click', e => { e.stopPropagation(); BGP++; renderBadges(); fitAll(); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
 $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
