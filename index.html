@@ -230,6 +230,19 @@ claude-share{display:inline-block;margin-top:10px}
 .mRow b{font-size:16px}.mRow .rw{font-weight:800;white-space:nowrap}
 .perk{white-space:pre-line;font-style:normal;font-size:.85em;color:#1d5fa8;font-weight:800}
 .cBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cBtns .big{margin:0}.big.alt{background:#ffd23f;color:var(--ink)}
+/* Thomas (v2.8.6): badges were too hard to read - now 5 big tiles a page with big arrows */
+#badgeOv .card{width:min(94vw,980px);padding:12px 16px 14px}
+.bgHead{display:flex;align-items:center;justify-content:center;gap:16px}.bgHead h1{margin:0}
+.bgCount{background:#ffd23f;border:3px solid var(--ink);border-radius:14px;padding:2px 14px;font-family:var(--font,inherit);font-weight:900;font-size:clamp(20px,5.5vh,32px)}
+.bgPager{display:flex;align-items:stretch;gap:10px;margin:10px 0 6px}
+.bgArrow{flex:0 0 auto;width:clamp(44px,7vw,64px);font-size:clamp(24px,6vh,36px);padding:0;background:#fff;min-height:0}.bgArrow:disabled{opacity:.25}
+.bgDots{display:flex;justify-content:center;gap:10px;margin-bottom:8px}.bgDots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);background:#fff}.bgDots i.on{background:var(--pink)}
+#badgeOv .bgList{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0}
+#badgeOv .bg{padding:8px 6px 10px;gap:4px;justify-content:flex-start;text-align:center}
+#badgeOv .bg i{font-size:clamp(40px,12vh,64px);line-height:1.05}
+#badgeOv .bg b{font-size:clamp(17px,4.6vh,24px);line-height:1.05}
+#badgeOv .bg small{font-size:clamp(14px,3.6vh,18px);line-height:1.15;color:#333;font-weight:700}
+#badgeOv .bg .pr{font-weight:900;font-size:clamp(17px,4.6vh,24px);margin-top:auto}#badgeOv .bg.got .pr{color:#1f8a3a}
 .bgList{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .bg{background:#eee;border:3px solid var(--ink);border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.75}
 .bg.got{background:#ffe680;opacity:1;box-shadow:0 0 0 3px #fff inset}
@@ -298,6 +311,7 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv #hatRow .rain .nm{white-space:pre;line-height:1}#closetOv #hatRow .rain .perk{min-height:0}
 #closetOv .shop.big6 button small{font-size:calc(var(--u)*2.7);font-weight:900;opacity:1;white-space:nowrap;line-height:1.1}
 #closetOv .shop.big6 button.locked small{opacity:.6}
+#closetOv .shop.big6 button small.ask{background:#35c46a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:.1em .5em;animation:seeTug .8s ease-in-out infinite}
 /* Thomas: make it clear that a tap shows Tug wearing it */
 #closetOv .shop.big6 button.locked small.see{opacity:1}#closetOv .shop.big6 button small.see{background:var(--pink);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:.1em .35em;margin-top:auto;font-size:calc(var(--u)*2.1);animation:seeTug 1.6s ease-in-out infinite}
 /* first visits: the three tabs hop in turn, unopened ones keep a dot */
@@ -490,10 +504,10 @@ claude-share{display:inline-block;margin-top:10px}
 </div>
 <div id="badgeOv" class="ov" hidden>
   <div class="card">
-    <h1>Tug's badges</h1>
-    <p class="tag" id="bgTag">Earned on walks. They stay with you for good.</p>
-    <div id="bgList" class="bgList"></div>
-    <button id="bgBack" class="big">Back to the Closet</button>
+    <div class="bgHead"><h1>Tug's badges</h1><span id="bgTag" class="bgCount"></span></div>
+    <div class="bgPager"><button id="bgPrev" class="bgArrow" aria-label="Previous badges">◀</button><div id="bgList" class="bgList"></div><button id="bgNext" class="bgArrow" aria-label="More badges">▶</button></div>
+    <div id="bgDots" class="bgDots"></div>
+    <button id="bgBack" class="big">Back</button>
   </div>
 </div>
 
@@ -2096,13 +2110,17 @@ function ach(id, by, set) {
   if (a.c[id] >= b.n) { a.got.push(id); const g = G; let k = 0; if (g) { g.bgN = g.t - (g.bgT ?? -9) < 1.5 ? (g.bgN || 0) + 1 : 0; g.bgT = g.t; k = g.bgN % 4; } pop(W / 2, H * .2 + k * 32, '🏅 New badge: ' + b.nm + '!', '#ffd23f', 24); sfx('life'); }
   store.set('ach', JSON.stringify(a));
 }
+let BGP = 0; const BGN = 5; // badges page, 5 a page
 function renderBadges() {
-  const a = achData(), box = $('bgList'); box.textContent = '';
-  for (const b of BADGES) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
+  const a = achData(), box = $('bgList'); box.textContent = ''; const pages = Math.ceil(BADGES.length / BGN); BGP = Math.max(0, Math.min(pages - 1, BGP));
+  for (const b of BADGES.slice(BGP * BGN, BGP * BGN + BGN)) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
     const i = document.createElement('i'); i.textContent = b.i; goldIc(i); const nm = document.createElement('b'); nm.textContent = b.nm;
-    const sm = document.createElement('small'); sm.textContent = got ? '✓ ' + b.t : b.t + (b.n > 1 && !b.set ? ' (' + Math.min(a.c[b.id] || 0, b.n) + '/' + b.n + ')' : '');
-    d.append(i, nm, sm); box.append(d); }
-  $('bgTag').textContent = a.got.length + ' of ' + BADGES.length + ' earned. They stay with you for good.';
+    const sm = document.createElement('small'); sm.textContent = b.t;
+    const pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = got ? '✓ Got it!' : b.n > 1 && !b.set ? Math.min(a.c[b.id] || 0, b.n) + ' / ' + b.n : 'Not yet';
+    d.append(i, nm, sm, pr); box.append(d); }
+  $('bgTag').textContent = '🏅 ' + a.got.length + ' / ' + BADGES.length;
+  $('bgPrev').disabled = BGP === 0; $('bgNext').disabled = BGP >= pages - 1;
+  const dots = $('bgDots'); dots.textContent = ''; for (let k = 0; k < pages; k++) { const d = document.createElement('i'); if (k === BGP) d.className = 'on'; dots.append(d); }
   $('toBadges').textContent = '🏅 ' + a.got.length + '/' + BADGES.length;
 }
 function renderMissions(past) {
@@ -3919,7 +3937,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.5';
+const VERSION = '2.8.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4061,7 +4079,17 @@ document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('clic
 let closetWalk = false, closetSig = null;
 const closetSigNow = () => [store.get('owned', ''), store.get('paws', 0), store.get('washer', 0), store.get('collar', ''), store.get('hat', ''), store.get('eyes', '')].join('|');
 const closetToWalk = () => !!(closetFrom !== 'over' && G && !G.demo && G.paused && !G.over && (closetWalk || (closetSig !== null && closetSig !== closetSigNow())));
-function renderCloset(note) {
+// Thomas: a tap must not buy by itself. What 3D Tug can't show (paw cleaner, paw washer, or anything while he isn't loaded) asks first: the second tap buys
+let ASK = null;
+function askFirst(k) {
+  const t = performance.now();
+  if (!ASK || ASK.k !== k) { ASK = { k, t }; renderCloset('Tap again to buy', true); return true; }
+  if (t - ASK.t < 450) return true; // a double tap is still one question
+  ASK = null; return false;
+}
+function renderCloset(note, asking) {
+  if (!asking) ASK = null;
+  const ask = (k, st) => { if (ASK && ASK.k === k) { st.textContent = 'Buy? Tap again'; st.classList.add('ask'); } };
   if (closetSig === null) closetSig = closetSigNow();
   const bank = +store.get('bank', 0) || 0, own = owned(); store.set('closetSeen', '1');
   $('bank').textContent = bank.toLocaleString();
@@ -4076,7 +4104,7 @@ function renderCloset(note) {
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Lost\nRaincoat' : it.name; // two big lines
       const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || '';
-      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); goldIc(st);
+      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); ask(slot + ':' + it.id, st); goldIc(st);
       if (on) b.setAttribute('aria-current', 'true');
       b.append(top, nm, pk, st);
       if (TUG3) { const see = document.createElement('small'); see.className = 'see'; see.textContent = '👀 See Tug'; b.append(see); }
@@ -4084,6 +4112,7 @@ function renderCloset(note) {
         if (!have && TUG3) { open3d(it, 'closet', slot); return; } // Thomas: looking is free, buying is its own button on the 3D screen
         if (!have) {
           if (!canPay(it)) { renderCloset('Need ' + (needOf(it) - hasOf(it)) + ' more ' + CUR[it.cur || 'treat'].ic + (it.cur ? ' ' + CUR[it.cur].many.toLowerCase() : '')); return; }
+          if (askFirst(slot + ':' + it.id)) return;
           buyItem(slot, it);
         }
         LOOK[slot] = it.id; store.set(slot, it.id); if (slot === 'collar') store.set('redPick', it.id === 'red' ? '1' : '');
@@ -4113,12 +4142,13 @@ function renderCloset(note) {
     const top = document.createElement('span'); { const c = document.createElement('canvas'); c.width = 420; c.height = 300; c.className = 'pv'; top.append(c); drawWasher(c, true); }
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = 'Paw cleaner';
     const pk0 = document.createElement('em'); pk0.className = 'perk'; pk0.textContent = 'No slowing\nfor ' + PAWSECS + ' sec';
-    const st = document.createElement('small'); st.textContent = full ? '✓ Full ' + PAWMAX + '/' + PAWMAX : '🦴 ' + PAWCOST + ' · have ' + n + '/' + PAWMAX;
+    const st = document.createElement('small'); st.textContent = full ? '✓ Full ' + PAWMAX + '/' + PAWMAX : '🦴 ' + PAWCOST + ' · have ' + n + '/' + PAWMAX; ask('paw', st);
     b.append(top, nm, pk0, st);
     b.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
       if ((+store.get('paws', 0) || 0) >= PAWMAX) { renderCloset('Bag is full: ' + PAWMAX + ' at most'); return; }
       if (bk < PAWCOST) { renderCloset('Need ' + (PAWCOST - bk) + ' more 🦴'); return; }
+      if (askFirst('paw')) return;
       store.set('bank', bk - PAWCOST); sfx('life');
       // Thomas: it waits in the bag (mid-walk too) and its 30 sec start at the first mud or water.
       store.set('paws', (+store.get('paws', 0) || 0) + 1); store.set('gotPaw', '1'); renderCloset('Bought! It kicks in at the first mud');
@@ -4129,12 +4159,13 @@ function renderCloset(note) {
     { const t2 = document.createElement('span'), c = document.createElement('canvas'); c.width = 420; c.height = 300; c.className = 'pv'; t2.append(c); drawWasher(c);
       const n2 = document.createElement('span'); n2.className = 'nm'; n2.textContent = 'Paw washer';
       const p2 = document.createElement('em'); p2.className = 'perk'; p2.textContent = 'No slowing for\n' + WASHTRIPS + ' round trips';
-      const s2 = document.createElement('small'); s2.textContent = wOn ? '✓ ' + WASH + ' trip' + (WASH > 1 ? 's' : '') + ' left' : '🦴 ' + WASHCOST;
+      const s2 = document.createElement('small'); s2.textContent = wOn ? '✓ ' + WASH + ' trip' + (WASH > 1 ? 's' : '') + ' left' : '🦴 ' + WASHCOST; ask('wash', s2);
       w.append(t2, n2, p2, s2); }
     w.addEventListener('click', () => {
       const bk = +store.get('bank', 0) || 0;
       if (WASH > 0) { renderCloset('Still good for ' + WASH + ' round trip' + (WASH > 1 ? 's' : '')); return; }
       if (bk < WASHCOST) { renderCloset('Need ' + (WASHCOST - bk) + ' more 🦴'); return; }
+      if (askFirst('wash')) return;
       store.set('bank', bk - WASHCOST); WASH = WASHTRIPS; store.set('washer', WASH); store.set('gotWash', '1'); sfx('life'); bark(1);
       renderCloset('Bought! Clean paws for ' + WASHTRIPS + ' round trips');
       if (grantShades()) { SHWON = true; shadesWin(() => renderCloset()); }
@@ -4197,6 +4228,7 @@ function open3d(it, from, trySlot) {
   $('t3Perk').textContent = (it.id === 'shades' && t3Buy ? 'FREE when Tug owns it all · ' : '') + (PERK[it.id] || '').replace('\n', ' ');
   const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
   go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : locked(it) ? priceTxt(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
+  $('t3Shop').textContent = from === 'over' && t3Buy ? 'Back' : 'Closet'; // only looking, from Walk's over: back to that card
   $('tug3d').hidden = false; if (document.activeElement) document.activeElement.blur();
   TUG3.wear(t3Look()); TUG3.play(); TUG3.go('photo', true);
   requestAnimationFrame(() => requestAnimationFrame(() => t3At = performance.now())); // buttons wake up only after he has been drawn, also on a slow phone
@@ -4204,11 +4236,16 @@ function open3d(it, from, trySlot) {
 function close3d() { $('tug3d').hidden = true; TUG3.stop(); }
 const t3Tap = (id, f) => $(id).addEventListener('click', e => { if (!$('tug3d').hidden && e.timeStamp - t3At > 450) f(); }); // a double tap on an item must not press what opens under the finger
 t3Tap('t3Go', () => {
-  if (t3Buy) { const { slot, it } = t3Buy; if (!buyItem(slot, it)) return; if (slot === 'collar') store.set('redPick', ''); renderCloset(); if (shadesWin(() => { closetTab = 'extra'; renderCloset(); })) return; open3d(it, 'closet'); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
+  if (t3Buy) { const { slot, it } = t3Buy; if (!buyItem(slot, it)) return; if (slot === 'collar') store.set('redPick', '');
+    if (t3From === 'over') { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(slot, it) + (PERK[it.id] ? ' · ' + PERK[it.id].replace('\n', ' · ') : '') + '.'; fitAll(); if (shadesWin()) return; }
+    else { renderCloset(); if (shadesWin(() => { closetTab = 'extra'; renderCloset(); })) return; }
+    open3d(it, t3From); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
   close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
-t3Tap('t3Shop', () => { close3d(); if (t3From === 'over') { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
+t3Tap('t3Shop', () => { close3d(); if (t3From === 'over' && !t3Buy) { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
 addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') $('t3Shop').click(); }, true);
-$('toBadges').addEventListener('click', () => { renderBadges(); show('badgeOv'); });
+$('toBadges').addEventListener('click', () => { BGP = 0; renderBadges(); show('badgeOv'); });
+$('bgPrev').addEventListener('click', e => { e.stopPropagation(); BGP--; renderBadges(); fitAll(); });
+$('bgNext').addEventListener('click', e => { e.stopPropagation(); BGP++; renderBadges(); fitAll(); });
 $('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
 $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
@@ -4384,9 +4421,10 @@ function renderPromo() {
   $('oPs').textContent = cu.ic + ' ' + Math.min(has, need).toLocaleString() + ' / ' + need.toLocaleString(); goldIc($('oPs'));
   $('oBuy').textContent = can ? 'Buy here' : 'Closet ›'; $('oBuy').className = 'oBuy' + (can ? ' go' : ' no');
 }
-$('oPromo').addEventListener('click', () => {
+$('oPromo').addEventListener('click', e => {
   const gl = promoGoal; if (!gl) return;
-  if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); if (!shadesWin()) open3d(gl.it, 'over'); return; }
+  // Thomas: a tap on the item never buys. It shows 3D Tug wearing it, and he is bought there. Only the "Closet ›" button goes to the Closet
+  if (TUG3 && (canPay(gl.it) || !$('oBuy').contains(e.target))) { open3d(gl.it, 'over', gl.slot); return; }
   closetFrom = 'over'; closetTab = tabOf(gl.slot); renderCloset(); show('closetOv');
 });
 // Thomas (v2.5.5): the real Tug in his shades, on a phone beside the words, for a new high score and for the rare golden ball.
@@ -4490,7 +4528,7 @@ adVid.addEventListener('playing', () => { // the sound starts with the picture, 
   if (!adOn || adSrc || muted || !AC) return;
   sndLoad(ADSND).then(b => { if (!adOn || adSrc || adVid.currentTime > b.duration - .2) return; const g = AC.createGain(); g.gain.value = 1.5; g.connect(master); adSrc = AC.createBufferSource(); adSrc.buffer = b; adSrc.connect(g); adSrc.start(0, adVid.currentTime); }).catch(() => {});
 });
-// Thomas (v2.8.5): "pause on the last screen until there is an entry by player of either skip or shop now"
+// Thomas (v2.8.7): "pause on the last screen until there is an entry by player of either skip or shop now"
 adVid.addEventListener('ended', () => { if (adOn) adHeld = performance.now(); }); adVid.addEventListener('error', adEnd);
 function adShop() { adEnd(); if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; closetTab = 'extra'; renderCloset(); show('closetOv'); } // the Closet's "▶ Walk" brings the home choice back
 $('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; if (e.target.closest('#adShop')) adShop(); else adEnd(); });
