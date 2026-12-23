@@ -287,7 +287,7 @@ claude-share{display:inline-block;margin-top:10px}
 .pzSide .row{margin:0}
 #pauseOv #pCloset{font-size:calc(var(--u)*2.3);padding:.25em .3em;font-weight:900;width:100%;white-space:nowrap;margin:0 auto;display:block}.pzLeft{display:flex;flex-direction:column;min-width:0}
 #pauseOv .pmini{display:flex;justify-content:center;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
-#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}#settings #betaRow{justify-content:center;margin-top:8px;flex-wrap:wrap}#settings #betaRow button{font-size:15px;padding:6px 10px}
+#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}#settings #betaRow{justify-content:center;margin-top:8px;flex-wrap:wrap}#betaRow .brk{flex-basis:100%;height:0}#settings #betaRow button{font-size:15px;padding:6px 10px}
 #pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.7);padding:.45em .3em;white-space:nowrap}
 #pauseOv .psmall{flex-wrap:wrap;gap:calc(var(--u)*.7);margin:0}#pauseOv .psmall button{font-size:calc(var(--u)*1.75);padding:.3em .6em}
 #pauseOv #resume{margin:0 auto;width:auto;align-self:center;font-size:calc(var(--u)*3.4);padding:.35em 1.3em .45em;line-height:1}
@@ -436,7 +436,7 @@ claude-share{display:inline-block;margin-top:10px}
   <div class="card">
     <h1>Settings</h1>
     <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta"></button></div>
-    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tug-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button></div>
+    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tug-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button><i class="brk"></i><button data-k="starry">🌌 Starry Night</button><button data-k="sunflowers">🌻 Sunflowers</button><button data-k="monet">🪷 Water lilies</button></div>
     <p id="betaNote" class="small" style="margin:4px 0 0;text-align:center"></p>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
@@ -3654,7 +3654,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.8';
+const VERSION = '2.4.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4037,14 +4037,16 @@ $('resume').addEventListener('click', togglePause);
 // Thomas (v2.3.2): a beta switch in Pause. When it is on, any mini game can be started right from the Pause menu
 let betaOn = store.get('beta', '0') === '1';
 let BETAQ = null;
-const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero' };
+const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero', starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Water lilies' };
 const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
 function betaLabel() { $('pBeta').textContent = '🧪 Beta: ' + (betaOn ? 'on' : 'off'); $('pBeta').setAttribute('aria-pressed', betaOn); $('betaRow').hidden = !betaOn; $('betaRow').querySelectorAll('button').forEach(b => b.disabled = false); $('betaNote').textContent = BETAQ && betaOn ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
 betaLabel();
 $('pBeta').addEventListener('click', () => { betaOn = !betaOn; store.set('beta', betaOn ? '1' : '0'); betaLabel(); fitAll(); });
 // Thomas (v2.3.6): the mini-game buttons were greyed out whenever a game could not start that instant (tutorial, a sign stop, the raccoon, or no walk on).
 // They are always tappable now: the game starts right away if it can, otherwise as soon as the walk allows (or at the start of the next walk)
-function betaStart(g, k) { windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false; startEvent(g, k); }
+function betaStart(g, k) { windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false; if (PAINTS[k]) paintShow(g, k); else startEvent(g, k); }
+// Thomas (v2.4.9): the Beta switch also shows any of the painted high backgrounds: just the painting, no other plant effect, for 20 sec
+function paintShow(g, k) { g.paint = k; g.paintK = 0; g.fx = ['paint']; g.wacky = g.wackyMax = 20; g.inv = Math.max(g.inv, 1.5); }
 function betaTick(g) { if (g.betaQ && !g.paused && betaOK(g)) { const k = g.betaQ; g.betaQ = null; betaStart(g, k); } }
 $('betaRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   const g = G, k = b.dataset.k, live = g && !g.demo && !g.over && g.paused;
