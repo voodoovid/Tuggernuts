@@ -25,8 +25,8 @@
 #adPill{position:absolute;left:68.75%;top:83.05%;transform:translate(-50%,-50%) scale(var(--s,1));background:#ffd23f;color:#16121a;border:1cqh solid #16121a;border-radius:99cqh;font-weight:800;font-size:7.5cqh;line-height:1;padding:2.6cqh 6cqh;white-space:nowrap}#adPill[hidden]{display:none}
 #homeCool{display:block;margin:.6em auto 0;font-size:1.05em;font-weight:900;padding:.35em 1em;min-height:0;border-radius:999px;border:3px solid #ffd23f;background:linear-gradient(100deg,#2a1150,#7a1c6e 50%,#12224f);color:#ffe45c;box-shadow:0 0 10px 2px #ff5c8a;-webkit-text-stroke:0}#homeCool[hidden]{display:none}
 #adSkip,#adShop{position:absolute;margin:0;min-height:0;line-height:1;white-space:nowrap;font-weight:900;border-radius:99cqh;-webkit-text-stroke:0}
-#adSkip{right:1%;bottom:2%;font-size:5.4cqh;padding:2.2cqh 3.4cqh;background:#16121a;color:#fff;border:.7cqh solid #fff;box-shadow:none}
-#adShop{left:2%;bottom:3%;font-size:8cqh;padding:2.8cqh 5cqh;background:var(--pink);color:#fff;border:1cqh solid #16121a;box-shadow:.9cqh .9cqh 0 #16121a;animation:seeTug 1.2s ease-in-out infinite}
+#adSkip{right:1.1%;bottom:2.6%;font-size:3.9cqh;padding:1.3cqh 2.2cqh;background:#16121a;color:#fff;border:.5cqh solid #fff;box-shadow:none}
+#adShop{left:1.2%;bottom:2.6%;font-size:4.6cqh;padding:1.5cqh 2.6cqh;background:var(--pink);color:#fff;border:.6cqh solid #16121a;box-shadow:.5cqh .5cqh 0 #16121a;animation:seeTug 1.2s ease-in-out infinite}
 #coolBar{flex:none;display:flex;align-items:center;gap:calc(var(--u)*1);margin:0;min-height:0;width:100%;padding:calc(var(--u)*.25) calc(var(--u)*1.6);border-radius:999px;border:3px solid #ffd23f;background:linear-gradient(100deg,#2a1150,#7a1c6e 50%,#12224f);color:#fff;font-weight:900;font-size:calc(var(--u)*2.3);line-height:1.1;white-space:nowrap;box-shadow:0 0 calc(var(--u)*1.2) 2px #ff5c8a;-webkit-text-stroke:0}
 #coolBar canvas{background:none;border:0;border-radius:0;box-shadow:none;height:calc(var(--u)*3.6);width:auto;margin:calc(var(--u)*-.5) 0}#coolBar b{font-family:"Luckiest Guy";font-weight:400;color:#ffe45c;font-size:calc(var(--u)*2.6);letter-spacing:.5px}#coolBar i{flex:1}
 #coolBar .pips{display:flex;gap:calc(var(--u)*.4)}#coolBar .pips u{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);border-radius:50%;border:2.5px solid #ffd23f;box-sizing:border-box}#coolBar .pips u.f{background:#35e07a}
@@ -3971,7 +3971,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.3';
+const VERSION = '2.9.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
