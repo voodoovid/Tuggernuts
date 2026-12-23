@@ -96,7 +96,6 @@ const M={
   claw:std({color:0xb9ab98,roughness:.5}),
   metal:std({color:0xd2d5da,roughness:.22,metalness:1}),
   tag:std({color:0xf4f4f0,roughness:.35,clearcoat:.4}),
-  ink:std({color:0x8c93a3,roughness:.6}),
   frame:std({color:0x3f1207,roughness:.2,clearcoat:1,emissive:0x1c0500,emissiveIntensity:.5}),
   lens:std({color:0x0c0806,roughness:.05,clearcoat:1,transparent:true,opacity:.9}),
 };
@@ -146,7 +145,7 @@ function build(J,buf){
   for(const n of['body','head']){part(G[n],furMat,false);
     // one plain copy casts the shadow, so the fur layers are only drawn once
     const g=new THREE.BufferGeometry();for(const a of['position','normal','aw'])g.setAttribute(a,G[n].attributes[a]);g.setIndex(G[n].index);part(g,ghost).receiveShadow=false;coats.push(G[n])}
-  harness.push(part(G.harness,M.navy),part(G.webbing,M.web),part(G.flap,M.web),part(G.pull,M.red));part(G.collar,M.collar);
+  harness.push(part(G.harness,M.navy),part(G.webbing,M.web),part(G.flap,M.web));part(G.collar,M.collar);
   part(G.nose,M.nose);tongue=part(G.tongue,M.tongue);part(G.teeth,M.teeth);part(G.claws,M.claw);
 
   // eyes: the iris is drawn toward wherever Tug is looking
@@ -165,14 +164,17 @@ function build(J,buf){
     put(.5,h,0,.03,M.black,.07);for(let i=-1;i<=1;i+=2)put(.4,.045,i*h*.24,.09,M.black,.03);if(k==='b3')put(.26,.2,.02,.1,M.black,.03)}
   // chest ring
   harness.push(fixed(new THREE.TorusGeometry(.15,.032,10,28),T(at.ring.p[0]+.03,at.ring.p[1]-.1,0,0,Math.PI/2,0),at.ring.w,M.metal));
-  // collar rings and tag (its writing is only grey lines)
+  // collar rings and tag
   const t=at.tag.p,w=at.tag.w;
   fixed(new THREE.TorusGeometry(.12,.026,10,28),T(t[0]+.06,t[1]-.12,0,0,.3,0),w,M.metal);
-  fixed(new THREE.TorusGeometry(.13,.024,10,28),T(t[0]+.1,t[1]-.4,0,0,1.4,0),w,M.metal);
+  fixed(new THREE.TorusGeometry(.2,.026,10,32),T(t[0]+.12,t[1]-.5,0,0,1.4,0),w,M.metal);
   fixed(new THREE.TorusGeometry(.13,.028,10,28),T(t[0]+.02,t[1]+.0,.42,0,1.1,0),w,M.metal);
-  const tm=T(t[0]+.12,t[1]-.82,0,0,Math.PI/2,0);
-  fixed(slab(.78,.5,.09,.05),tm,w,M.tag);
-  for(let i=0;i<4;i++)for(const z of[.05,-.05])fixed(new THREE.BoxGeometry(i===3?.42:.58,.028,.012),tm.clone().multiply(T(i===3?-.08:0,.14-i*.095,z)),w,M.ink);
+  const tm=T(t[0]+.17,t[1]-1.02,0,0,Math.PI/2,0);
+  fixed(slab(.92,.56,.1,.05),tm,w,M.tag);
+  // his name, on both sides
+  M.name=std({color:0xffffff,roughness:.45,map:picture(512,312,(x,w,h)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,w,h);x.fillStyle='#14203c';x.textAlign='center';x.textBaseline='alphabetic';x.font='900 100px "Arial Black",Arial,Helvetica,sans-serif';
+    const m=x.measureText('TUG'),k=Math.min(w*.94/m.width,h*.8/m.actualBoundingBoxAscent);x.translate(w/2,h/2);x.scale(w*.94/m.width,k*1.0);x.fillText('TUG',0,m.actualBoundingBoxAscent/2)})},{key:'name'});
+  for(const[z,a]of[[.048,0],[-.048,Math.PI]])fixed(new THREE.PlaneGeometry(.86,.5),tm.clone().multiply(T(0,0,z,0,a,0)),w,M.name);
 
   dress(G,hx,hy,at);
 
@@ -230,7 +232,7 @@ function dress(G,hx,hy,at){
   for(const a of at.studs)studs.push(fixed(new THREE.ConeGeometry(.085,.24,16).rotateX(Math.PI/2),frameAt(a.p,a.n,[nd0,nd1]).multiply(T(0,0,.1)),a.w,M.metal));
 }
 const nd0=.731,nd1=.682;
-const COLLAR={red:'#1f5fe0',blue:'#1f5fe0',green:'#2f9e38',spiked:'#17171d',gold:'#f0ab14',rainbow:'#ffffff'}; // Thomas: with nothing bought he wears blue in 3D
+const COLLAR={red:'#d42222',blue:'#1f5fe0',green:'#2f9e38',spiked:'#17171d',gold:'#f0ab14',rainbow:'#ffffff'}; // Thomas: with nothing bought he wears blue in 3D
 function wear({collar='blue',hat='none'}={}){
   CU.uCol.value.set(COLLAR[collar]||COLLAR.blue);CU.uRain.value=collar==='rainbow'?1:0;M.collar.metalness=collar==='gold'?.65:0;M.collar.roughness=collar==='gold'?.3:.5;
   HIDE.value=hat==='cap'||hat==='bandana'?1:0;
@@ -295,9 +297,11 @@ function frame(ms){const t=ms/1000,dt=last?Math.min(t-last,.1):9;last=t;
 size();go('photo',true);
 const at=f=>new URL(f,import.meta.url),json=f=>fetch(at(f)).then(r=>{if(!r.ok)throw Error(f);return r.json()});
 const[J,mesh]=await Promise.all([json('tug.json'),json('mesh.json')]);
-build(J,Uint8Array.from(atob(mesh.mesh),c=>c.charCodeAt(0)).buffer);wear(opt);
+const rest=opt.wait||(()=>{});await rest();const buf=Uint8Array.from(atob(mesh.mesh),c=>c.charCodeAt(0)).buffer;await rest();build(J,buf);wear(opt);
 const tug={wear,go,shades(){const on=!shades[0].visible;shades.forEach(o=>o.visible=on);return on},
   play(){last=0;size();R.setAnimationLoop(frame)},stop(){R.setAnimationLoop(null)}};
-if(self.HOLD)self.T3={THREE,scene,cam,ctl,R,U,live,go,frame,dog,mid,look,wear,tongue:()=>tongue,shades:tug.shades};else tug.play();
+if(self.HOLD)self.T3={THREE,scene,cam,ctl,R,U,live,go,frame,dog,mid,look,wear,tongue:()=>tongue,shades:tug.shades};
+else if(opt.wait){await rest();if(R.compileAsync)await R.compileAsync(scene,cam);await rest();live(1,9);R.render(scene,cam)}   // made ready out of sight
+else tug.play();
 return tug;
 }
