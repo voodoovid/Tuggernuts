@@ -299,7 +299,7 @@ claude-share{display:inline-block;margin-top:10px}
 @keyframes seeTug{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){#closetOv small.see{animation:none !important}}
 #closetOv #extraRow.big6{grid-template-columns:1fr 1fr 1fr;gap:calc(var(--u)*1.6)}
 #closetOv #extraRow>button{font-size:calc(var(--u)*3.3)}
-#closetOv #extraRow>button>span:first-of-type{width:62%}
+#closetOv #extraRow>button>span:first-of-type{width:54%}
 
 #closetOv #extraRow .perk{font-size:calc(var(--u)*2.5);min-height:0;color:#1d5fa8}
 #closetOv #extraRow small{font-size:calc(var(--u)*3)}
@@ -381,7 +381,7 @@ claude-share{display:inline-block;margin-top:10px}
 @media (max-aspect-ratio:3/2){#howOv{--u:min(1.25vw,var(--vh)*1.5)}#howOv h1{font-size:calc(var(--u)*5.4)}.hTiles{grid-template-columns:repeat(3,1fr)}}
 /* Cool Shades tile: night-club dark, gold rim, a glow that changes colour and a shine that sweeps across */
 #closetOv .shop button.rain.cool{background:linear-gradient(135deg,#2a1150,#7a1c6e 48%,#12224f);color:#fff;border-color:#ffd23f;animation:coolGlow 1.7s ease-in-out infinite}
-#closetOv .shop button.cool .nm{color:#ffe45c;text-shadow:0 2px 0 #000}
+#closetOv .shop button.cool .nm{color:#ffe45c;text-shadow:0 2px 0 #000;white-space:pre;line-height:1}
 #closetOv #extraRow button.cool .perk{color:#8ff3ff}
 #closetOv .shop button.cool.locked small{opacity:1;color:#fff}
 #closetOv .shop button.cool::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);background-size:260% 100%;animation:coolShine 2.4s linear infinite;pointer-events:none}
@@ -643,8 +643,11 @@ const COLLARS = [
 const HATS = [
   { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 50 }, { id: 'bandana', name: 'Bandana', cost: 250 },
   { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
-// Thomas (v2.7.6): Cool Shades, the last prize of all. They sit in their own slot (worn with a collar and a hat) and can only be bought once every collar and hat is owned.
-const EYES = [{ id: 'shades', name: 'Cool Shades', cost: 5000 }];
+// Thomas (v2.7.6): Cool Shades, the last prize of all. They sit in their own slot (worn with a collar and a hat).
+// Thomas (v2.7.8): they are "Tug's Cool Shades" and cannot be bought: they are FREE the moment every collar and hat is owned (cost is only their rank, above the raincoat).
+const EYES = [{ id: 'shades', name: 'Tug’s Cool Shades', cost: 5000 }];
+let SHWON = false; // the shades were just won: the next screen celebrates
+function grantShades() { const own = owned(); if (own.includes('eyes:shades') || shadesLeft() > 0) return false; store.set('owned', JSON.stringify(own.concat('eyes:shades'))); LOOK.eyes = 'shades'; store.set('eyes', 'shades'); return true; }
 const SLOTS = [['collar', COLLARS], ['hat', HATS], ['eyes', EYES]];
 function shadesLeft() { const own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].filter(([sl, i]) => i.cost > 0 && !own.includes(sl + ':' + i.id)).length; }
 const tabOf = slot => slot === 'eyes' ? 'extra' : slot; // the shades hang in Extras
@@ -674,17 +677,18 @@ function wallet() {
   return WAL;
 }
 function walAdd(k, by) { const w = wallet(); w[k] = Math.max(0, (w[k] || 0) + by); store.set('wallet', JSON.stringify(w)); }
-const hasOf = it => it.cur ? wallet()[it.cur] : (+store.get('bank', 0) || 0), needOf = it => it.cur ? it.n : it.cost, locked = it => it.id === 'shades' && shadesLeft() > 0, canPay = it => !locked(it) && hasOf(it) >= needOf(it);
+const hasOf = it => it.cur ? wallet()[it.cur] : (+store.get('bank', 0) || 0), needOf = it => it.cur ? it.n : it.cost, locked = it => it.id === 'shades' && shadesLeft() > 0, canPay = it => it.id === 'shades' ? false : hasOf(it) >= needOf(it); // the shades are never for sale
 // Thomas (v2.4.1): golden bones must look like golden bones, not a star: the star is only a marker that goldIc() swaps for the game's own golden bone picture
 let GOLDURL = '';
 function goldIc(el) { if (!el || !el.textContent.includes('🌟')) return;
   try { if (!GOLDURL) { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, 'gold'); GOLDURL = c.toDataURL(); } } catch (e) { return; }
   const parts = el.textContent.split('🌟'); el.textContent = '';
   parts.forEach((t, i) => { if (i) { const im = document.createElement('img'); im.className = 'gbIc'; im.alt = 'golden bone'; im.src = GOLDURL; el.append(im); } if (t) el.append(t); }); }
-const priceTxt = it => locked(it) ? '🔒 ' + shadesLeft() + ' to go' : CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
+const priceTxt = it => it.id === 'shades' ? '🔒 ' + shadesLeft() + ' to go' : CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
 function pay(it) { if (!canPay(it)) return false; if (it.cur) walAdd(it.cur, -it.n); else store.set('bank', hasOf(it) - it.cost); return true; }
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 let LOOK = { collar: store.get('collar', 'red'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'none') };
+grantShades(); // someone who already owns everything gets them too
 let PVONLY = null; // set while a Closet picture is drawn
 function collarFill(t) {
   const c = (COLLARS.find(x => x.id === LOOK.collar) || COLLARS[0]).c;
@@ -2309,11 +2313,11 @@ const PERK = { blue: '🧲 Treat magnet', green: '🍀 Extra lives sooner', spik
   cap: '🎾 More tennis balls', bandana: '🌿 Plant points ×3', party: '🎉 Streak from 4', crown: '👑 Treats ×1.5', shades: '😎 All points ×2', raincoat: '☔ Dry\n❤️ +1 heart' };
 const itemName = (slot, it) => it.name.toLowerCase() + (slot === 'collar' ? ' collar' : '');
 const PERKS = { blue: '🧲 Treat\nmagnet', green: '🍀 Lives\nsooner', spiked: '😼 Scares\ncritters', gold: '🛡 Free hit\neach lap', rainbow: '🌈 Zoomies\n×2',
-  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', shades: '😎 All points\n×2', raincoat: '☔ +1 ❤️' }; // the few big words on a Closet tile
+  cap: '🎾 More\nballs', bandana: '🌿 Plant\n×3', party: '🎉 Streak\nfrom 4', crown: '👑 Treats\n×1.5', shades: '😎 Points ×2\nFREE with all items', raincoat: '☔ +1 ❤️' }; // the few big words on a Closet tile
 const wornPerks = () => [PERK[LOOK.collar], PERK[LOOK.hat], PERK[LOOK.eyes], WASH > 0 ? '🫧 Paw washer (' + WASH + ' trips left)' : ''].filter(Boolean);
 // the cheapest thing Tug does not own yet: what the treats are saving up for
 function nextGoal() { const own = owned(); let best = null, buy = null; for (const [slot, list] of SLOTS) for (const it of list) if (it.cost > 0 && !own.includes(slot + ':' + it.id)) { if (!best || it.cost < best.it.cost) best = { slot, it }; if (canPay(it) && (!buy || it.cost < buy.it.cost)) buy = { slot, it }; } return buy || best; }
-function buyItem(slot, it) { const own = owned(); if (own.includes(slot + ':' + it.id) || !pay(it)) return false; store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); return true; }
+function buyItem(slot, it) { const own = owned(); if (own.includes(slot + ':' + it.id) || !pay(it)) return false; store.set('owned', JSON.stringify(own.concat(slot + ':' + it.id))); LOOK[slot] = it.id; store.set(slot, it.id); sfx('life'); bark(1); if (grantShades()) SHWON = true; return true; }
 function closetLabels() {
   const gl = nextGoal(), t = !gl ? '' : canPay(gl.it) ? 'Buy!' : (gl.it.cur ? CUR[gl.it.cur].ic + ' ' : '') + Math.min(hasOf(gl.it), needOf(gl.it)) + '/' + needOf(gl.it);
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.dataset.v !== v) { e.dataset.v = v; e.textContent = v; goldIc(e); } };
@@ -3871,7 +3875,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.7';
+const VERSION = '2.7.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4035,6 +4039,7 @@ function renderCloset(note) {
         LOOK[slot] = it.id; store.set(slot, it.id); if (slot === 'collar') store.set('redPick', it.id === 'red' ? '1' : '');
         const pw = PERK[it.id] ? ' Power: ' + PERK[it.id] + '.' : '';
         renderCloset(have ? '' : 'Bought!' + (PERK[it.id] ? ' ' + PERK[it.id].replace('\n', ' · ') : ''));
+        if (shadesWin(() => { closetTab = 'extra'; renderCloset(); })) return;
         open3d(it, 'closet'); // Thomas (v2.6.9), also for what he already has on and for No hat
       });
       box.append(b);
@@ -4080,16 +4085,12 @@ function renderCloset(note) {
     const sh = EYES[0], sHave = own.includes('eyes:shades'), sOn = LOOK.eyes === 'shades', sCan = !sHave && canPay(sh);
     const s = document.createElement('button'); s.className = (sOn ? 'on' : sHave ? 'own' : sCan ? 'buy' : 'locked') + ' rain cool'; addStars(s);
     { const t3 = document.createElement('span'), c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; t3.append(c); previewTug(c, 'eyes', 'shades');
-      const n3 = document.createElement('span'); n3.className = 'nm'; n3.textContent = sh.name;
-      const p3 = document.createElement('em'); p3.className = 'perk'; p3.textContent = PERKS.shades;
+      const n3 = document.createElement('span'); n3.className = 'nm'; n3.textContent = 'Tug’s\nCool Shades';
+      const p3 = document.createElement('em'); p3.className = 'perk'; p3.textContent = sHave ? '😎 All points\n×2' : PERKS.shades;
       const s3 = document.createElement('small'); s3.textContent = sOn ? '✓ On' : sHave ? 'Wear' : priceTxt(sh);
       s.append(t3, n3, p3, s3); }
     s.addEventListener('click', () => {
-      if (!sHave) {
-        if (TUG3) { open3d(sh, 'closet', 'eyes'); return; } // looking is free, as with the collars and hats
-        if (!canPay(sh)) { renderCloset(locked(sh) ? 'Buy the other ' + shadesLeft() + ' first' : 'Need ' + (needOf(sh) - hasOf(sh)) + ' more 🦴'); return; }
-        buyItem('eyes', sh); renderCloset('Bought! ' + PERK.shades); return;
-      }
+      if (!sHave) { if (TUG3) open3d(sh, 'closet', 'eyes'); else renderCloset('FREE when Tug owns it all: ' + shadesLeft() + ' to go'); return; } // looking is free; they can't be bought
       LOOK.eyes = sOn ? 'none' : 'shades'; store.set('eyes', LOOK.eyes); renderCloset(); if (!sOn) open3d(sh, 'closet'); // a tap takes them off again
     });
     box.append(s, b, w); }
@@ -4135,7 +4136,7 @@ function open3d(it, from, trySlot) {
   t3Buy = trySlot ? { slot: trySlot, it } : null;
   t3From = from; t3At = Infinity;
   $('t3Name').textContent = it.name + (COLLARS.includes(it) ? ' collar' : '');
-  $('t3Perk').textContent = (PERK[it.id] || '').replace('\n', ' ');
+  $('t3Perk').textContent = (it.id === 'shades' && t3Buy ? 'FREE when Tug owns it all · ' : '') + (PERK[it.id] || '').replace('\n', ' ');
   const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
   go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : locked(it) ? priceTxt(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
   $('tug3d').hidden = false; if (document.activeElement) document.activeElement.blur();
@@ -4145,7 +4146,7 @@ function open3d(it, from, trySlot) {
 function close3d() { $('tug3d').hidden = true; TUG3.stop(); }
 const t3Tap = (id, f) => $(id).addEventListener('click', e => { if (!$('tug3d').hidden && e.timeStamp - t3At > 450) f(); }); // a double tap on an item must not press what opens under the finger
 t3Tap('t3Go', () => {
-  if (t3Buy) { const { slot, it } = t3Buy; if (!buyItem(slot, it)) return; if (slot === 'collar') store.set('redPick', ''); renderCloset(); open3d(it, 'closet'); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
+  if (t3Buy) { const { slot, it } = t3Buy; if (!buyItem(slot, it)) return; if (slot === 'collar') store.set('redPick', ''); renderCloset(); if (shadesWin(() => { closetTab = 'extra'; renderCloset(); })) return; open3d(it, 'closet'); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
   close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
 t3Tap('t3Shop', () => { close3d(); if (t3From === 'over') { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
 addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') $('t3Shop').click(); }, true);
@@ -4325,7 +4326,7 @@ function renderPromo() {
 }
 $('oPromo').addEventListener('click', () => {
   const gl = promoGoal; if (!gl) return;
-  if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); open3d(gl.it, 'over'); return; }
+  if (buyItem(gl.slot, gl.it)) { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(gl.slot, gl.it) + (PERK[gl.it.id] ? ' · ' + PERK[gl.it.id].replace('\n', ' · ') : '') + '.'; fitAll(); if (!shadesWin()) open3d(gl.it, 'over'); return; }
   closetFrom = 'over'; closetTab = tabOf(gl.slot); renderCloset(); show('closetOv');
 });
 // Thomas (v2.5.5): the real Tug in his shades, on a phone beside the words, for a new high score and for the rare golden ball.
@@ -4356,6 +4357,13 @@ coolVid.addEventListener('ended', coolPlay);
 addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (e.code === 'Enter' && !e.repeat) coolDone(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('coolOv').hidden) coolPlay(); });
 setTimeout(() => coolLoad(), 5000);
+// Thomas (v2.7.8): the last collar or hat is bought, so the shades are his, free: the real Tug in his shades says so, then cartoon Tug puts them on
+function shadesWin(back) {
+  if (!SHWON) return false; SHWON = false; if (!$('tug3d').hidden) close3d();
+  const was = [...document.querySelectorAll('.ov')].find(o => !o.hidden);
+  coolShow('shades', 'Tug’s Cool<br>Shades!', 'Tug owns it all. They’re FREE!', '😎 Points ×2', 'Put them on', () => { show(was ? was.id : null); if (back) back(); if (TUG3) open3d(EYES[0], was && was.id === 'over' ? 'over' : 'closet'); });
+  return true;
+}
 function showOver(sc, best) {
   if (!G || !G.over) return;
   $('finalScore').textContent = sc.toLocaleString();
