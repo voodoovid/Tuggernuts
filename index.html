@@ -605,7 +605,7 @@ const HDAY = (() => {
 const XMAS = !!HDAY;
 /* ---------- Tug's closet: collars and hats bought with banked treats ---------- */
 const COLLARS = [
-  // Thomas (v2.7.0): the treat magnet is one of the dearer items, not the cheapest. Each list runs cheapest to dearest, weakest power to strongest.
+  // Thomas (v2.7.1): the treat magnet is one of the dearer items, not the cheapest. Each list runs cheapest to dearest, weakest power to strongest.
   // The ball cap (50) is the one that sells on the first walk. Treats come in at about 430 a lap.
   { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'green', name: 'Green', cost: 120, c: '#3fae45' },
   { id: 'spiked', name: 'Spiked', cost: 400, c: '#2a2a33' }, { id: 'gold', name: 'Gold', cost: 900, c: '#ffcc33' },
@@ -676,7 +676,7 @@ function tugHat(t) {
     P('#fff', () => E(125, -132, 4, 3));
   } else if (h === 'bandana') {
     P('#e23b3b', () => { ctx.moveTo(101, -106); ctx.bezierCurveTo(104, -132, 144, -134, 149, -106); ctx.closePath(); });
-    weedLeaf(ctx, 125, -108, 16); // Thomas (v2.7.0): the plant bandana shows a weed leaf
+    weedLeaf(ctx, 125, -108, 16); // Thomas (v2.7.1): the plant bandana shows a weed leaf
     P('#e23b3b', () => { ctx.moveTo(101, -110); ctx.lineTo(86, -118 + Math.sin(t * 10) * 3); ctx.lineTo(90, -104); ctx.closePath(); });
   } else if (h === 'party') {
     P('#b89cff', () => { ctx.moveTo(108, -112); ctx.lineTo(126, -158); ctx.lineTo(144, -112); ctx.closePath(); });
@@ -3821,7 +3821,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.0';
+const VERSION = '2.7.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
