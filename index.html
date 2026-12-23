@@ -745,7 +745,7 @@ function drawSpikes(x, y, h) { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWi
 // a marijuana leaf: seven pointed, saw-toothed leaflets fanning out from one point (x, y), the middle one r tall, short stem below.
 // Thomas (v2.9.5): it must read as a marijuana leaf, whole, never cut off. The two smallest leaflets point out sideways, not down.
 function weedLeaf(c, x, y, r) {
-  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'round'; c.fillStyle = '#5fcf3a'; c.strokeStyle = '#14501c'; c.lineWidth = Math.max(.8, r * .065);
+  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'round'; c.fillStyle = '#3fb52e'; c.strokeStyle = '#0c3312'; c.lineWidth = Math.max(.8, r * .065);
   c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r * .2); c.stroke();
   const N = 6;
   for (const [a, l] of [[98, .36], [-98, .36], [66, .66], [-66, .66], [33, .9], [-33, .9], [0, 1]]) {
