@@ -3794,7 +3794,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.2';
+const VERSION = '2.6.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3813,12 +3813,22 @@ function renderTracks() {
   const ga = document.createElement('a'); ga.href = 'https://commons.wikimedia.org/wiki/File:Dogs%27-Expectation-about-Signalers%27-Body-Size-by-Virtue-of-Their-Growls-pone.0015175.s007.ogg'; ga.textContent = 'Faragó et al. 2010, PLoS ONE (Wikimedia Commons), CC BY 2.5, trimmed'; cr.append(document.createElement('br'), 'Growl: ', ga);
 }
 function setTrack(i) { trackIx = i; store.set('track', i); mus.src = TRACKS[i].file; if (musicOn && !muted) mus.play().catch(() => {}); renderTracks(); }
-let rateT = 0;
+let rateT = 0, musAt = -1, musSeen = 0, musKick = 0;
 function musicTick() {
   if (!TRACKS.length) return;
   const want = musicOn && !muted && G && !G.paused && !document.hidden && !(G.park && (G.park.k === 'howl' || G.park.k === 'shake') && G.park.phase !== 'gate'); // the walking tune stops for the busker's song
   if (want && mus.paused) mus.play().catch(() => {});
   if (!want && !mus.paused) mus.pause();
+  // Thomas (v2.6.3, iPhone): "After dog park music stopped until i chased a squirrel". Nothing in the game pauses the tune there, and this
+  // function asks for play() every frame while it is paused, so the player still counted as playing but had stalled without a sound;
+  // the chase's speed change happened to shake it loose. So watch the clock: if the tune should be playing and its time has not moved
+  // for 1.5 s, restart it from the same spot (a seek, then a full reload if that didn't help)
+  { const now = performance.now(), ct = mus.currentTime;
+    if (!want || mus.paused || ct !== musAt) { musAt = ct; musSeen = now; musKick = 0; }
+    else if (now - musSeen > 1500 && (ct > 0 || mus.ended)) { musSeen = now; musKick++; // only once it has played: a tune still loading is left alone, and it is reloaded once at most
+      try { if (musKick === 2 || (musKick < 2 && (mus.ended || mus.error))) { const src = mus.src; mus.src = src; mus.load(); }
+        mus.currentTime = mus.ended ? 0 : ct; } catch (e) {}
+      mus.play().catch(() => {}); } }
   if (!G || (rateT = (rateT + 1) % 6)) return;
   const wk = G.wacky > 0, slow = wk && G.fx.includes('slow');
   const joy = G.joy > 0 && !G.demo; // bacon joy: the tune speeds up and rises in pitch for a moment
