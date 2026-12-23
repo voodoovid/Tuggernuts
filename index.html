@@ -1944,7 +1944,7 @@ function drawStop(g) {
 }
 function drawHUD(g) {
   if (g.demo) return;
-  if (g.tut) { drawTut(g); return; }
+  if (g.tut) { if (g.paused) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, H); } else drawTut(g); return; } // paused: no training words behind the menu
   if (g.stop) { drawStop(g); return; }
   T(String(Math.floor(g.score)), 16, 30, 34, '#fff');
   for (let i = 0; i < Math.max(g.lives, 3); i++) heart(30 + i * 30, 66, 1.15, i < g.lives ? '#ff3b5c' : '#ffffff55');
@@ -3956,7 +3956,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.9';
+const VERSION = '2.9.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4293,10 +4293,10 @@ function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase =
 // The press must start outside too. Not on the end-of-walk screen or the choice at home, which need a real answer.
 for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['betaOv', 'btBack'], ['picOv', 'picBack'], ['sndOv', 'sndBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
   let out = false; const el = $(ov);
-  el.addEventListener('pointerdown', e => { out = e.target === el; });
+  el.addEventListener('pointerdown', e => { out = e.target === el && !(ov === 'pauseOv' && performance.now() - pausedAt < 500); }); // a quick double tap on Pause must not close it again
   el.addEventListener('click', e => {
     if (ov === 'pauseOv' && !$('pzPop').hidden) { $('pzPop').hidden = true; return; }
-    if (out && e.target === el) $(btn).click();
+    if (out && e.target === el) { out = false; $(btn).click(); }
   });
 }
 const midWalk = () => !!(G && !G.demo && G.paused && !G.over);
@@ -4416,9 +4416,10 @@ function itemOnly(c, slot, id) {
       ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 40, 8.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#b8901a'; ctx.beginPath(); ctx.arc(0, 40, 2.5, 0, 7); ctx.fill(); }
   } finally { PVONLY = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; Object.assign(LOOK, was); }
 }
+let pausedAt = -1e9;
 function togglePause() {
   if (!G || G.demo || G.over) return;
-  G.paused = !G.paused;
+  G.paused = !G.paused; if (G.paused) pausedAt = performance.now();
   $('pCloset').classList.toggle('hint', G.paused && closetHint(G));
   if (G.paused) { renderPause();
     betaLabel();
@@ -4636,8 +4637,16 @@ if (CAN_UPDATE && 'serviceWorker' in navigator) addEventListener('load', () => {
   navigator.serviceWorker.ready.then(r => setTimeout(() => r.active && r.active.postMessage('save3d'), 12000)); }); // the 3D files wait until the game itself is in
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { backLate = !!awayAt && Date.now() - awayAt >= AWAY; setTimeout(checkUpdate, 800, true); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
-$('bPause').addEventListener('click', togglePause);
-$('bCloset').addEventListener('click', () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; renderCloset(); show('closetOv'); });
+// Thomas (v2.9.0): "I should be able to pause at any time." Phones drop the click when the thumb slides a little or another finger is still on Jump,
+// so the two pills at the top act the moment they are touched. The click that may follow is ignored; Enter and screen readers still come in as a click.
+function press(el, fn) {
+  let at = -1e9;
+  el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); at = performance.now(); unlock(); fn(); });
+  el.addEventListener('touchend', e => e.preventDefault()); // no late click on the screen that just opened under the thumb
+  el.addEventListener('click', e => { if (!e.detail || performance.now() - at > 1500) fn(); });
+}
+press($('bPause'), togglePause);
+press($('bCloset'), () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; renderCloset(); show('closetOv'); });
 for (const id of ['bPause', 'pMute', 'bCloset']) $(id).addEventListener('click', e => e.currentTarget.blur());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
