@@ -1782,11 +1782,11 @@ function drawHUD(g) {
     ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / (wears("rainbow") ? 16 : 8)), 6);
     hy += 46;
   }
-  if (g.place && !g.park) { const pl = g.place, a = Math.min(1, pl.t * 2, (3 - pl.t) * 5);
-    ctx.save(); ctx.globalAlpha = a; ctx.font = '22px ' + FONT; const tw = Math.min(HUDW - 10, ctx.measureText(pl.text).width + 34);
-    ctx.lineWidth = 3; ctx.strokeStyle = OL; P(pl.park ? '#a86f3a' : '#14713c', () => RR(cx - tw / 2, hy - 18, tw, 36, 8));
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); RR(cx - tw / 2 + 4, hy - 14, tw - 8, 28, 5); ctx.stroke();
-    T(pl.text, cx, hy + 1, 22, '#fff', 'center', tw - 20); ctx.restore(); hy += 44; }
+  if (g.place && !g.park) { const pl = g.place, a = Math.min(1, pl.t * 2, (4.5 - pl.t) * 5); // Thomas (v2.5.6): the street sign scrolls by too fast to read, so its name holds still up here, big, for 4.5 sec
+    ctx.save(); ctx.globalAlpha = a; ctx.font = '34px ' + FONT; const tw = Math.min(HUDW - 6, ctx.measureText(pl.text).width + 44); hy += 8;
+    ctx.lineWidth = 4; ctx.strokeStyle = OL; P(pl.park ? '#a86f3a' : '#14713c', () => RR(cx - tw / 2, hy - 26, tw, 52, 10));
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); RR(cx - tw / 2 + 5, hy - 21, tw - 10, 42, 6); ctx.stroke();
+    T(pl.text, cx, hy + 2, 34, '#fff', 'center', tw - 24); ctx.restore(); hy += 40; }
   if (g.chase > 0) { T('Chase ' + Math.ceil(g.chase) + ' sec', cx, hy, 22, '#ff9a1f', 'center', HUDW); hy += 28; }
   if (g.boss && g.boss.phase !== 'out') { const bs = g.boss, bw = Math.min(220, HUDW - 20); T('🦝 Giant raccoon', cx, hy, 22, '#f2f2f2', 'center', HUDW); hy += 18;
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#333', () => RR(cx - bw / 2, hy, bw, 14, 6)); if (bs.hp > 0) P('#e0464a', () => RR(cx - bw / 2 + 2, hy + 2, (bw - 4) * bs.hp / bs.max, 10, 4)); ctx.restore(); hy += 30; }
@@ -3314,7 +3314,7 @@ function update(dt) {
     g.score += dx * .04 * mult(g);
     if (g.chase <= 0 && inWoods(g.dist + W / 2) && Math.random() < rdt * .18) bark(1); // the odd happy woof in the woods
     // Thomas: signs are hard to read at speed, so the name also shows at the top for a few seconds
-    { const xs = xStreet(g.dist), nm = xsName(xs.k), sx = xs.x - XW / 2 - 22; if (nm && g.placeK !== xs.k && sx < W - 40 && sx > 0) { g.placeK = xs.k; g.place = { text: nm, t: 3, park: false }; }
+    { const xs = xStreet(g.dist), nm = xsName(xs.k), sx = xs.x - XW / 2 - 22; if (nm && g.placeK !== xs.k && sx < W - 40 && sx > 0) { g.placeK = xs.k; g.place = { text: nm, t: 4.5, park: false }; }
 }
     if (g.place && (g.place.t -= dt) <= 0) g.place = null;
     // Thomas (v2.1.5): a goal beyond the high score. The route loops from Wallace St. out to Pacific Spirit and back; every time Tug gets back to Wallace he has made it home: one lap
@@ -3725,7 +3725,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.5.5';
+const VERSION = '2.5.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
