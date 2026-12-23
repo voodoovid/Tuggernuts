@@ -2119,13 +2119,15 @@ function drawWeather(g) {
     for (let i = 0; i < 120; i++) { const sp = 34 + (i % 5) * 12, x = (((i * 131.7 + Math.sin(wt * .9 + i) * 18 - g.dist * .3 * (1 + i % 3 * .3)) % (W + 40)) + W + 40) % (W + 40) - 20;
       const y = (i * 47.3 + wt * sp) % (H + 20) - 10, r = 2 + (i % 3) * 1.2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
     ctx.fill();
-  } else {
-    ctx.strokeStyle = `rgba(255,255,255,${.55 * a})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath();
-    for (let i = 0; i < 26; i++) { const L = 60 + (i % 4) * 30, x = ((i * 211.3 - wt * (900 + (i % 3) * 200)) % (W + 300) + W + 300) % (W + 300) - 150, y = 30 + (i * 73.1) % (H - 90) + Math.sin(wt * 3 + i) * 6;
-      ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L / 2, y - 6, x + L, y); }
-    ctx.stroke();
+  } else { // Thomas (v2.5.1): a TAILWIND blows the way Tugg walks, so the gusts and leaves rush past him from behind
+    ctx.strokeStyle = `rgba(255,255,255,${.85 * a})`; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = `rgba(60,110,160,${.45 * a})`; ctx.shadowBlur = 3;
+    for (let i = 0; i < 24; i++) { const L = 70 + (i % 4) * 30, x = ((i * 211.3 + wt * (620 + (i % 3) * 160)) % (W + 300) + W + 300) % (W + 300) - 150 - L, y = 30 + (i * 73.1) % (H - 90) + Math.sin(wt * 3 + i) * 6, cu = i % 3 === 0;
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L * .5, y + 5, x + L * .8, y); ctx.stroke(); // thin tail behind
+      ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(x + L * .45, y + 3); ctx.quadraticCurveTo(x + L * .8, y + 1, x + L, y - 4); // thick front, out ahead
+      if (cu) { ctx.arc(x + L - 9, y - 4, 9, 0, -Math.PI * 1.4, true); } // a curl at the front end, like a cartoon gust
+      ctx.stroke(); }
     const lc = ['#e07b2a', '#d9b23a', '#7fbf4a', '#b5542a'];
-    for (let i = 0; i < 16; i++) { const x = ((i * 173.9 - wt * (520 + (i % 3) * 130)) % (W + 100) + W + 100) % (W + 100) - 50, y = 40 + (i * 59.3) % (H - 120) + Math.sin(wt * 2.2 + i * 1.7) * 26;
+    for (let i = 0; i < 16; i++) { const x = ((i * 173.9 + wt * (480 + (i % 3) * 130)) % (W + 100) + W + 100) % (W + 100) - 50, y = 40 + (i * 59.3) % (H - 120) + Math.sin(wt * 2.2 + i * 1.7) * 26;
       ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(wt * (3 + i % 3) + i); ctx.fillStyle = lc[i % 4]; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.5, 0, 0, 7); ctx.fill(); ctx.restore(); }
   }
   ctx.restore();
@@ -3667,7 +3669,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
