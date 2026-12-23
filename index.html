@@ -1939,7 +1939,7 @@ function drawStop(g) {
     // Thomas: Tug gets excited waiting at the park sign (he bounces in place, see update); exclamation marks over him
     if (Math.sin(st.t * 7) > .3) { const x = posT(g) + (swp(g) ? 110 : 160), y = g.d.y - (swp(g) ? 200 : 140); T('!', x, y, 36, '#ffd23f', 'center'); T('!', x + 22, y + 14, 28, '#ffd23f', 'center'); }
   }
-  if (st.t > .6 && st.k !== 'photo') T('Tap to continue', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
+  if (st.t > .6 && st.k !== 'photo') T('Tap for forest walk', cx, H - 26, 26 + Math.sin(st.t * 5) * 2, '#ffd23f', 'center', W - 340);
   ctx.restore();
 }
 function drawHUD(g) {
@@ -3962,7 +3962,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.1';
+const VERSION = '2.9.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
