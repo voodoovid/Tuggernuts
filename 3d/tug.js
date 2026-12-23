@@ -203,7 +203,9 @@ function dress(G,hx,hy,at){
   add('cap',new THREE.SphereGeometry(.09,16,10).scale(1,.6,1),H(-.07,1.3),M.white);
   add('cap',new THREE.CircleGeometry(.27,28),H(.905,1.0,0,0,Math.PI/2,0).multiply(T(0,0,0,-.72,0,0)),M.white);
   // bandana: spotted cloth, knotted at the back
-  M.spots=std({color:0xffffff,roughness:.85,side:2,map:picture(1024,256,(x,w,h)=>{x.fillStyle='#d42b2b';x.fillRect(0,0,w,h);x.fillStyle='#fff';for(let r=0;r<5;r++)for(let i=0;i<20;i++){x.beginPath();x.ellipse((i+r%2/2)*w/20,30+r*50,8+(4-r)*2.2,9,0,0,7);x.fill()}})},{key:'spots'});
+  // Thomas: weed leaves on the plant bandana
+  const leaf=(x,cx,cy,r)=>{x.save();x.translate(cx,cy);x.lineJoin='round';x.fillStyle='#7be04a';x.strokeStyle='#14501c';x.lineWidth=r*.07;for(const[a,l]of[[112,.4],[-112,.4],[72,.68],[-72,.68],[36,.9],[-36,.9],[0,1]]){x.save();x.rotate(a*Math.PI/180);const L=r*l,w=L*.2;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-w*1.5,-L*.5,0,-L);x.quadraticCurveTo(w*1.5,-L*.5,0,0);x.closePath();x.fill();x.stroke();x.restore()}x.restore()};
+  M.spots=std({color:0xffffff,roughness:.85,side:2,map:picture(1024,256,(x,w,h)=>{x.fillStyle='#d42b2b';x.fillRect(0,0,w,h);for(let i=0;i<8;i++)leaf(x,(i+.5)*w/8,h*.86,h*.5)})},{key:'spots'});
   add('bandana',dome(1.3,.72,1.18),H(-.1,.48,0,0,0,-.05),M.spots);
   add('bandana',new THREE.TorusGeometry(1,.05,10,60).rotateX(Math.PI/2).scale(1.3,1.1,1.18),H(-.1,.48,0,0,0,-.05),M.red);
   add('bandana',new THREE.SphereGeometry(.15,16,12),H(-1.45,.55),M.red);

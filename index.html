@@ -605,12 +605,14 @@ const HDAY = (() => {
 const XMAS = !!HDAY;
 /* ---------- Tug's closet: collars and hats bought with banked treats ---------- */
 const COLLARS = [
-  { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'blue', name: 'Blue', cost: 50, c: '#3a7bff' },
-  { id: 'green', name: 'Green', cost: 120, c: '#3fae45' }, { id: 'spiked', name: 'Spiked', cost: 300, c: '#2a2a33' },
-  { id: 'gold', name: 'Gold', cost: 750, c: '#ffcc33' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 30 }];
+  // Thomas (v2.7.0): the treat magnet is one of the dearer items, not the cheapest. Each list runs cheapest to dearest, weakest power to strongest.
+  // The ball cap (50) is the one that sells on the first walk. Treats come in at about 430 a lap.
+  { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'green', name: 'Green', cost: 120, c: '#3fae45' },
+  { id: 'spiked', name: 'Spiked', cost: 400, c: '#2a2a33' }, { id: 'gold', name: 'Gold', cost: 900, c: '#ffcc33' },
+  { id: 'blue', name: 'Blue', cost: 1500, c: '#3a7bff' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 30 }];
 const HATS = [
-  { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 100 }, { id: 'bandana', name: 'Bandana', cost: 250 },
-  { id: 'party', name: 'Party hat', cost: 500 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
+  { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 50 }, { id: 'bandana', name: 'Bandana', cost: 250 },
+  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Yellow Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
 const RAIN = '#ffd21f', RAIND = '#d9a400';
 // Thomas: the Lost Yellow Raincoat, hood + coat (worn in the hat slot)
 function tugCoat(up) {
@@ -655,6 +657,16 @@ function collarFill(t) {
   return c === 'rainbow' ? `hsl(${((t || 0) * 120) % 360},90%,55%)` : c;
 }
 function drawSpikes(x, y, h) { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const sy = y + 6 + i * (h - 12) / 2; ctx.beginPath(); ctx.moveTo(x, sy - 4); ctx.lineTo(x + 9, sy); ctx.lineTo(x, sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+// a seven-finger weed leaf standing on (x, y), r tall
+function weedLeaf(c, x, y, r) {
+  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.fillStyle = '#7be04a'; c.strokeStyle = '#14501c'; c.lineWidth = Math.max(1, r * .09);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r * .22); c.stroke();
+  for (const [a, l] of [[112, .4], [-112, .4], [72, .68], [-72, .68], [36, .9], [-36, .9], [0, 1]]) {
+    c.save(); c.rotate(a * Math.PI / 180); const L = r * l, w = L * .2;
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-w * 1.5, -L * .5, 0, -L); c.quadraticCurveTo(w * 1.5, -L * .5, 0, 0); c.closePath(); c.fill(); c.stroke(); c.restore();
+  }
+  c.restore();
+}
 function tugHat(t) {
   // head top sits around (104..146, -113)
   const h = LOOK.hat;
@@ -664,7 +676,7 @@ function tugHat(t) {
     P('#fff', () => E(125, -132, 4, 3));
   } else if (h === 'bandana') {
     P('#e23b3b', () => { ctx.moveTo(101, -106); ctx.bezierCurveTo(104, -132, 144, -134, 149, -106); ctx.closePath(); });
-    ctx.save(); ctx.fillStyle = '#fff'; for (const [x, y] of [[114, -116], [126, -124], [138, -115], [122, -110]]) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill(); } ctx.restore();
+    weedLeaf(ctx, 125, -108, 16); // Thomas (v2.7.0): the plant bandana shows a weed leaf
     P('#e23b3b', () => { ctx.moveTo(101, -110); ctx.lineTo(86, -118 + Math.sin(t * 10) * 3); ctx.lineTo(90, -104); ctx.closePath(); });
   } else if (h === 'party') {
     P('#b89cff', () => { ctx.moveTo(108, -112); ctx.lineTo(126, -158); ctx.lineTo(144, -112); ctx.closePath(); });
@@ -3805,7 +3817,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.9';
+const VERSION = '2.7.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4015,7 +4027,7 @@ $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
 // Thomas (v2.6.9): no button for him. He is loaded ahead, and opens by himself when a collar or hat is bought or put on.
 // The free red collar counts as nothing worn, so he wears blue in 3D (Thomas), unless the player picked Red. On Dec 25 and 26 he gets the Santa hat, as in the game.
 // sw.js reads this list and saves these files last, for offline play. Raise T3SET when any of them changes, so phones fetch them again.
-const T3SET = '2';
+const T3SET = '3';
 const T3FILES = ['3d/tug.js', '3d/three.module.min.js', '3d/three.core.min.js', '3d/OrbitControls.js', '3d/tug.json', '3d/mesh.json'];
 let TUG3 = null, t3Try = 0, t3Busy = false, t3At = 0, t3From = '';
 const t3Look = () => ({ collar: LOOK.collar === 'red' && store.get('redPick', '') !== '1' ? 'blue' : LOOK.collar, hat: LOOK.hat === 'none' && XMAS ? 'santa' : LOOK.hat });
