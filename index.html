@@ -3871,7 +3871,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.6';
+const VERSION = '2.7.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4104,7 +4104,7 @@ $('pzPop').addEventListener('click', () => { $('pzPop').hidden = true; });
 // Thomas (v2.6.9): no button for him. He is loaded ahead, and opens by himself when a collar or hat is bought or put on.
 // The free red collar counts as nothing worn, so he wears blue in 3D (Thomas), unless the player picked Red. On Dec 25 and 26 he gets the Santa hat, as in the game.
 // sw.js reads this list and saves these files last, for offline play. Raise T3SET when any of them changes, so phones fetch them again.
-const T3SET = '5';
+const T3SET = '6';
 const T3FILES = ['3d/tug.js', '3d/three.module.min.js', '3d/three.core.min.js', '3d/OrbitControls.js', '3d/tug.json', '3d/mesh.json'];
 let TUG3 = null, t3Try = 0, t3Busy = false, t3At = 0, t3From = '';
 let t3Buy = null; // an item he only tries on: { slot, it }. Nothing is bought, worn or saved by looking
@@ -4139,11 +4139,9 @@ function open3d(it, from, trySlot) {
   const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
   go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : locked(it) ? priceTxt(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
   $('tug3d').hidden = false; if (document.activeElement) document.activeElement.blur();
-  TUG3.wear(t3Look()); t3Eyes(); TUG3.play(); TUG3.go('photo', true);
+  TUG3.wear(t3Look()); TUG3.play(); TUG3.go('photo', true);
   requestAnimationFrame(() => requestAnimationFrame(() => t3At = performance.now())); // buttons wake up only after he has been drawn, also on a slow phone
 }
-// until tug.js's wear() knows the eyes slot, its Shades switch is flipped to match
-function t3Eyes() { if (!TUG3 || !TUG3.shades) return; const want = t3Look().eyes === 'shades'; if (TUG3.shades() !== want) TUG3.shades(); }
 function close3d() { $('tug3d').hidden = true; TUG3.stop(); }
 const t3Tap = (id, f) => $(id).addEventListener('click', e => { if (!$('tug3d').hidden && e.timeStamp - t3At > 450) f(); }); // a double tap on an item must not press what opens under the finger
 t3Tap('t3Go', () => {

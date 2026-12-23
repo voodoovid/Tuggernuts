@@ -55,7 +55,10 @@ const furMat=movable(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5
   frag:[['#include <map_fragment>',`
     vec4 hair=comb(.3,.022);
     float bare=vC.x;
-    if(uHide>.5&&vN0.y>-.5&&vRoot.y>8.24&&abs(vRoot.z)<1.02&&vRoot.x>3.3&&vRoot.x<6.)discard;   // under a cap
+    // cloth lies close, so the fur under it is pressed flat
+    if(vH>.01&&uHide>.5){float x=vRoot.x-4.45,y=vRoot.y-7.75,s=(vRoot.x-3.62)*.731+(vRoot.y-6.95)*.682;
+      if(uHide<1.5){if(y>mix(mix(.68,.52,smoothstep(.3,.95,x)),uHide<1.2?.45:.02,smoothstep(-.55,-1.3,x))&&abs(vRoot.z)<1.03)discard;}
+      else if(vRoot.y>4.3&&vRoot.x>-3.45&&(s<-.4||(s>-.6&&x+.22*y+1.25*smoothstep(-.95,-1.95,y)<.4)))discard;}
     if(vH>.01){float tall=clamp((hair.r-.5)*1.3+.66,0.,1.);if(vH>tall||bare>.8)discard;}
     vec3 coat=mix(vec3(.0025),vec3(.021,.020,.0205),vH)*(.55+.9*hair.g);
     vec3 skinC=mix(vec3(.012,.011,.012),vec3(.16,.035,.045),vC.y);
@@ -75,9 +78,9 @@ const M={
   black:std({color:0x0b0c0f,roughness:.55}),
   collar:std({color:0xffffff,roughness:.5},{key:'collar',uniforms:CU,vHead:'varying vec3 vP;',vPos:'vP=position;',fHead:'varying vec3 vP;uniform vec3 uCol;uniform float uRain,uT;',
     frag:[['#include <map_fragment>',`{vec3 c=uCol;if(uRain>.5){float h=fract(atan(vP.z,(vP.y-6.95)*.73-(vP.x-3.62)*.68)/6.28318*2.+uT*.12);c=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);c=c*c*.9+.02;}
-      float s=(vP.x-3.62)*.731+(vP.y-6.95)*.682;c*=mix(1.,.72,smoothstep(.012,.0,abs(abs(s)-.115)));diffuseColor.rgb=c;}`]]}),
-  rain:std({color:0xffc400,roughness:.34,clearcoat:.5,clearcoatRoughness:.3,side:2}),
-  rainD:std({color:0xc98a00,roughness:.45}),
+      float s=(vP.x-3.62)*.731+(vP.y-6.95)*.682;c*=mix(1.,.72,smoothstep(.014,.0,abs(abs(s+.13)-.2)));diffuseColor.rgb=c;}`]]}),
+  rain:std({color:0xffc400,roughness:.42,clearcoat:.3,clearcoatRoughness:.35,side:2}),
+  rainD:std({color:0xd99a00,roughness:.5,side:2}),
   wood:std({color:0x7a4a24,roughness:.6}),
   gold:std({color:0xffc94a,roughness:.3,metalness:.55,side:2}),
   cap:std({color:0x2563f0,roughness:.75,side:2}),
@@ -86,7 +89,7 @@ const M={
   pink:std({color:0xff3f78,roughness:.9}),
   ruby:std({color:0xd0142c,roughness:.15,clearcoat:1}),
   green:std({color:0x2c9a3a,roughness:.2,clearcoat:1}),
-  red:std({color:0xc4281c,roughness:.6}),
+  red:std({color:0xb81f18,roughness:.85,side:2}),
   nose:std({color:0x0b0a0b,roughness:.36,clearcoat:.45,clearcoatRoughness:.35},{key:'nose',vHead:'varying vec3 vP;',vPos:'vP=position;',fHead:'varying vec3 vP;',
     frag:[['#include <normal_fragment_maps>','{vec3 q=vP*34.;vec3 b=vec3(sin(q.x+2.*sin(q.y)),sin(q.y+2.*sin(q.z)),sin(q.z+2.*sin(q.x)));normal=normalize(normal+b*.07);}'],['#include <aomap_fragment>','{vec3 d=(vec3(vP.x,vP.y,abs(vP.z))-vec3(6.95,7.145,.115))/vec3(.12,.05,.06);float k=smoothstep(.55,1.25,length(d));reflectedLight.directSpecular*=k;reflectedLight.indirectSpecular*=k;reflectedLight.directDiffuse*=k;}']]}),
   tongue:std({color:0xe0868e,roughness:.42,clearcoat:.35,clearcoatRoughness:.3},{key:'tongue',vHead:'attribute vec4 tin;uniform float uTongue,uSway,uLoll;',
@@ -96,7 +99,8 @@ const M={
   claw:std({color:0xb9ab98,roughness:.5}),
   metal:std({color:0xd2d5da,roughness:.22,metalness:1}),
   tag:std({color:0xf4f4f0,roughness:.35,clearcoat:.4}),
-  frame:std({color:0x3f1207,roughness:.2,clearcoat:1,emissive:0x1c0500,emissiveIntensity:.5}),
+  frame:std({color:0xffffff,roughness:.28,clearcoat:.6,clearcoatRoughness:.15},{key:'tortoise',vHead:'varying vec3 vP;',vPos:'vP=position;',fHead:'varying vec3 vP;',   // tortoiseshell, as in the video
+    frag:[['#include <map_fragment>','{vec3 q=vP*vec3(9.,15.,9.);float n=sin(q.x+1.7*sin(q.y*.9+q.z))+sin(q.z*1.3+1.9*sin(q.x*.8))+.8*sin(q.y*1.2+2.*sin(q.z*.7+q.x));diffuseColor.rgb=mix(vec3(.022,.005,.003),mix(vec3(.115,.010,.008),vec3(.24,.036,.013),smoothstep(.6,2.,n)),smoothstep(-.9,.5,n));}']]}),
   lens:std({color:0x0c0806,roughness:.05,clearcoat:1,transparent:true,opacity:.9}),
 };
 
@@ -179,13 +183,17 @@ function build(J,buf){
   dress(G,hx,hy,at);
 
   // sunglasses from the video
-  const oval=(rx,ry)=>{const p=[];for(let i=0;i<40;i++){const a=i/40*6.28318,c=Math.cos(a),s=Math.sin(a);p.push(new THREE.Vector3(Math.sign(c)*Math.abs(c)**.8*rx,Math.sign(s)*Math.abs(s)**.85*ry,0))}return p};
   const tube=(p,r,closed)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,closed),64,r,10,closed);
-  const gx=hx+1.5,gy=hy+.02;
-  for(const s of[1,-1]){const m=T(gx,gy,s*.54,0,Math.PI/2-s*-.22,0),o=oval(.46,.27);shades.push(fixed(tube(o,.036,true),m,RIGID,M.frame));
-    const q=new THREE.Shape(o.map(v=>new THREE.Vector2(v.x,v.y)));shades.push(fixed(new THREE.ShapeGeometry(q),m,RIGID,M.lens));
-    shades.push(fixed(tube([new THREE.Vector3(gx-.08,gy+.1,s*1.0),new THREE.Vector3(gx-.5,gy+.13,s*1.1),new THREE.Vector3(gx-1.3,gy+.2,s*1.1)],.032,false),T(0,0,0),RIGID,M.frame))}
-  shades.push(fixed(tube([new THREE.Vector3(gx,gy+.07,.15),new THREE.Vector3(gx+.05,gy+.13,0),new THREE.Vector3(gx,gy+.07,-.15)],.045,false),T(0,0,0),RIGID,M.frame));
+  // narrow lens, flat on top, lifted a little at the outer corner; o=1 is the outline of the frame
+  const rimLine=(s,o)=>Array.from({length:56},(_,i)=>{const a=i/56*6.28318,c=Math.cos(a),n=Math.sin(a),X=Math.sign(c)*Math.abs(c)**.68*.45,Y=Math.sign(n)*Math.abs(n)**.7*(n>0?.2:.235),out=-s*X/.45,up=Math.max(0,n);
+    const w=o*(.018+.032*up+.075*Math.max(0,out)**3*(n>-.2?1:.3));return new THREE.Vector2(X+c*w,Y+.045*out+n*w+o*.03*Math.max(0,out)**3*up)});
+  const gx=hx+1.5,gy=hy+.03;
+  for(const s of[1,-1]){const m=T(gx,gy,s*.55,0,Math.PI/2+s*.22,0),f=new THREE.Shape(rimLine(s,1));f.holes.push(new THREE.Path(rimLine(s,0)));
+    shades.push(fixed(new THREE.ExtrudeGeometry(f,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.014,bevelSegments:2,curveSegments:4}).translate(0,0,-.025),m,RIGID,M.frame));
+    shades.push(fixed(new THREE.ShapeGeometry(new THREE.Shape(rimLine(s,.25))),m,RIGID,M.lens));
+    const e=new THREE.Vector3(-s*.53,.1,-.02).applyMatrix4(m);
+    shades.push(fixed(tube([e,new THREE.Vector3(e.x-.28,e.y+.02,s*1.1),new THREE.Vector3(gx-.95,gy+.16,s*1.14),new THREE.Vector3(gx-1.45,gy+.12,s*1.12)],.034,false),T(0,0,0),RIGID,M.frame))}
+  shades.push(fixed(tube([new THREE.Vector3(gx+.02,gy+.05,.13),new THREE.Vector3(gx+.07,gy+.1,0),new THREE.Vector3(gx+.02,gy+.05,-.13)],.04,false),T(0,0,0),RIGID,M.frame));
   M.lens.side=2;shades.forEach(o=>o.visible=false);
 }
 
@@ -195,28 +203,32 @@ function dress(G,hx,hy,at){
   const add=(h,g,m,mat)=>{(hats[h]||=[]).push(fixed(g,m,RIGID,mat))},H=(x,y,z=0,rx=0,ry=0,rz=0)=>T(hx+x,hy+y,z,rx,ry,rz);
   const dome=(a,b,c)=>new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2).scale(a,b,c);
   // ball cap: dome, curved peak, button
-  add('cap',dome(1.3,.82,1.17),H(-.1,.47,0,0,0,-.04),M.cap);
-  {const N=28,K=8,p=[],ix=[];for(const top of[0,1])for(let i=0;i<=N;i++)for(let k=0;k<=K;k++){const t=(i/N*2-1)*1.15,v=k/K,y=.56-.1*v-.2*Math.sin(t)**2*(.4+.6*v)+top*.05*(1-v*.6);p.push(1.25*Math.cos(t)-.1+v*.85*Math.max(0,Math.cos(t*1.25))**.6,y,1.12*Math.sin(t)*(1+.03*v))}
+  hats.cap=[part(G.cap,M.cap)];
+  {const N=28,K=8,p=[],ix=[];for(const top of[0,1])for(let i=0;i<=N;i++)for(let k=0;k<=K;k++){const t=(i/N*2-1)*1.15,v=k/K,y=.55-.13*v-Math.sin(t)**2*(.03+.17*v)+top*.04*(1-v*.6);p.push(1.12*Math.cos(t)-.07+v*.85*Math.max(0,Math.cos(t*1.25))**.6,y+.09,1.0*Math.sin(t)*(1+.03*v))}
    const a=(N+1)*(K+1);for(const o of[0,a])for(let i=0;i<N;i++)for(let k=0;k<K;k++){const q=o+i*(K+1)+k;ix.push(q,q+1,q+K+1,q+1,q+K+2,q+K+1)}
    for(let i=0;i<N;i++){const q=i*(K+1)+K;ix.push(q,q+a,q+K+1,q+a,q+a+K+1,q+K+1)}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();add('cap',g,H(0,0),M.cap)}
-  add('cap',new THREE.SphereGeometry(.09,16,10).scale(1,.6,1),H(-.07,1.3),M.white);
-  add('cap',new THREE.CircleGeometry(.27,28),H(.905,1.0,0,0,Math.PI/2,0).multiply(T(0,0,0,-.72,0,0)),M.white);
+  add('cap',new THREE.SphereGeometry(.08,16,10).scale(1,.6,1),T(...at.button.p),M.white);
+  {const g=new THREE.SphereGeometry(1,28,8,0,6.2832,0,.32).rotateX(Math.PI/2).translate(0,0,-1).scale(.75,.75,.9);add('cap',g,frameAt(at.badge.p,at.badge.n,[0,1]).multiply(T(0,0,.035)),M.white)}
   // bandana: spotted cloth, knotted at the back
   // Thomas: weed leaves on the plant bandana
   const leaf=(x,cx,cy,r)=>{x.save();x.translate(cx,cy);x.lineJoin='round';x.fillStyle='#7be04a';x.strokeStyle='#14501c';x.lineWidth=r*.07;for(const[a,l]of[[112,.4],[-112,.4],[72,.68],[-72,.68],[36,.9],[-36,.9],[0,1]]){x.save();x.rotate(a*Math.PI/180);const L=r*l,w=L*.2;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-w*1.5,-L*.5,0,-L);x.quadraticCurveTo(w*1.5,-L*.5,0,0);x.closePath();x.fill();x.stroke();x.restore()}x.restore()};
-  M.spots=std({color:0xffffff,roughness:.85,side:2,map:picture(1024,256,(x,w,h)=>{x.fillStyle='#d42b2b';x.fillRect(0,0,w,h);for(let i=0;i<8;i++)leaf(x,(i+.5)*w/8,h*.86,h*.5)})},{key:'spots'});
-  add('bandana',dome(1.3,.72,1.18),H(-.1,.48,0,0,0,-.05),M.spots);
-  add('bandana',new THREE.TorusGeometry(1,.05,10,60).rotateX(Math.PI/2).scale(1.3,1.1,1.18),H(-.1,.48,0,0,0,-.05),M.red);
-  add('bandana',new THREE.SphereGeometry(.15,16,12),H(-1.45,.55),M.red);
-  for(const s of[1,-1])add('bandana',new THREE.ConeGeometry(.24,.75,20).scale(1,1,.3),H(-1.7,.3,s*.2,s*-.5,0,-.55),M.red);
+  M.spots=std({color:0xffffff,roughness:.9,side:2,map:picture(2048,1024,(x,w,h)=>{x.fillStyle='#c8221c';x.fillRect(0,0,w,h);for(let i=0;i<5;i++){x.save();x.translate((i+.5)*w/5,h*.5);x.scale(1.02,1);leaf(x,0,0,h*.36);x.restore()}})},{key:'spots'});
+  {const g=G.bandana,p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const X=p.getX(i)-hx+.1,Y=p.getY(i)-hy-.05,Z=p.getZ(i);u[i*2]=.5+Math.atan2(Z,X)/6.28318;u[i*2+1]=1-Math.acos(Math.min(1,Y/Math.hypot(X,Y,Z)))/Math.PI*1.45}g.setAttribute('uv',new THREE.BufferAttribute(u,2))}
+  hats.bandana=[part(G.bandana,M.spots),part(G.band,M.red)];
+  {const[kx,ky]=at.knot.p;   // the knot, and two loose tails
+   for(const[y,z,a]of[[.05,.09,.5],[-.05,-.09,-.5]])add('bandana',new THREE.SphereGeometry(1,20,14).scale(.12,.1,.17),T(kx-.03,ky+y,z,a,0,0),M.red);
+   for(const s of[1,-1]){const N=14,K=4,p=[],ix=[];for(let i=0;i<=N;i++){const t=i/N,L=t*(s>0?1.5:1.3),w=(.06+.27*t)*(t>.72?(1-t)/.28*.9+.1:1);for(let k=0;k<=K;k++){const q=k/K*2-1;
+      const up=s>0?1:-1;p.push(kx-.06-L*.42+.05*Math.sin(t*6+s)+q*w*.15,ky+up*(L*.42-.25*t*t)-.02+q*w*.8,s*(.06+L*1.0)+.05*Math.sin(t*7+q*2)-q*w*.25*s)}}
+    for(let i=0;i<N;i++)for(let k=0;k<K;k++){const q=i*(K+1)+k;ix.push(q,q+1,q+K+1,q+1,q+K+2,q+K+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();add('bandana',g,T(0,0,0),M.red)}}
   // party hat
   M.party=std({color:0xffffff,roughness:.5,side:2,map:picture(512,512,(x,w,h)=>{x.fillStyle='#9a78ff';x.fillRect(0,0,w,h);x.strokeStyle='#ffd23f';x.lineWidth=44;for(let y=70;y<h;y+=150){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}})},{key:'party'});
   add('party',new THREE.ConeGeometry(.6,1.5,48,1,true),H(0,1.52,0,0,0,-.08),M.party);add('party',new THREE.IcosahedronGeometry(.19,3),H(.06,2.28),M.pink);
   // crown: a gold band rising to seven points, a ball on each, jewels round the front
   {const n=7,S=140,p=[],ix=[];for(let i=0;i<=S;i++){const a=i/S*Math.PI*2,u=i/S*n%1,z=Math.abs(u-.5)*2;for(const[r,y]of[[.8,0],[.83,.22],[.83+.1*z,.28+.46*z]])p.push(Math.cos(a)*r,y,Math.sin(a)*r)}
    for(let i=0;i<S;i++)for(let k=0;k<2;k++){const q=i*3+k;ix.push(q,q+1,q+3,q+1,q+4,q+3)}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=H(-.08,.72,0,0,0,-.06);add('crown',g,m,M.gold);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=H(-.13,.86,0,0,0,-.02).multiply(new THREE.Matrix4().makeScale(1.05,1,1.02));add('crown',g,m,M.gold);
    add('crown',new THREE.TorusGeometry(.82,.05,10,60).rotateX(Math.PI/2),m,M.gold);
    for(let i=0;i<n;i++){const a=i/n*Math.PI*2;add('crown',new THREE.SphereGeometry(.075,14,10),m.clone().multiply(T(Math.cos(a)*.93,.76,Math.sin(a)*.93)),M.gold);
     const b=(i+.5)/n*Math.PI*2;add('crown',new THREE.SphereGeometry(.095,16,12),m.clone().multiply(T(Math.cos(b)*.83,.15,Math.sin(b)*.83)),[M.ruby,M.cap,M.green][i%3])}}
@@ -224,20 +236,20 @@ function dress(G,hx,hy,at){
   {const c=new THREE.CatmullRomCurve3([[-.05,.62,0],[-.1,1.2,-.05],[-.3,1.62,-.45],[-.45,1.55,-1.05],[-.5,1.0,-1.45]].map(q=>new THREE.Vector3(...q))),N=40,K=28,p=[],ix=[];
    for(let i=0;i<=N;i++){const t=i/N,o=c.getPoint(t),d=c.getTangent(t),r=1.02*(1-t)**.95+.09;for(let k=0;k<=K;k++){const a=k/K*Math.PI*2,q=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x).normalize(),b=new THREE.Vector3().crossVectors(q,d);q.multiplyScalar(Math.cos(a)*r).addScaledVector(b,Math.sin(a)*r).add(o);p.push(q.x,q.y,q.z)}}
    for(let i=0;i<N;i++)for(let k=0;k<K;k++){const q=i*(K+1)+k;ix.push(q,q+K+1,q+1,q+1,q+K+1,q+K+2)}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();add('santa',g,H(0,0),M.santa);
-   add('santa',new THREE.TorusGeometry(1.06,.17,14,60).rotateX(Math.PI/2).scale(1.06,1,1),H(-.08,.66),M.white);add('santa',new THREE.IcosahedronGeometry(.23,3),H(-.5,.9,-1.5),M.white)}
-  // raincoat: coat, hood, toggles (the lowest pair is left off, it hid the name tag), pockets
-  hats.raincoat=[part(G.coat,M.rain),part(G.hood,M.rain),part(G.hoodTrim,M.rainD)];
-  for(const s of[1,-1]){const f=a=>[[a.p[0],a.p[1],a.p[2]*s],[a.n[0],a.n[1],a.n[2]*s]];
-    for(const a of at.toggles.filter(q=>q.p[1]>Math.min(...at.toggles.map(v=>v.p[1]))))hats.raincoat.push(fixed(new THREE.CapsuleGeometry(.065,.24,6,14).rotateZ(Math.PI/2),frameAt(...f(a),[0,-1]).multiply(T(0,0,.05)),a.w,M.wood));
-    hats.raincoat.push(fixed(slab(1.0,.42,.1,.04),frameAt(...f(at.pocket),[0,-1]).multiply(T(0,0,.03)),at.pocket.w,M.rainD))}
-  for(const a of at.studs)studs.push(fixed(new THREE.ConeGeometry(.085,.24,16).rotateX(Math.PI/2),frameAt(a.p,a.n,[nd0,nd1]).multiply(T(0,0,.1)),a.w,M.metal));
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();add('santa',g.scale(.96,1,.9),H(-.04,.08),M.santa);
+   hats.santa.push(part(G.santaTrim,M.white));add('santa',new THREE.IcosahedronGeometry(.21,3),H(-.52,.97,-1.35),M.white)}
+  // raincoat: coat, hood, toggles, pockets
+  hats.raincoat=[part(G.coat,M.rain),part(G.hood,M.rain),part(G.hoodTrim,M.rainD),part(G.coatTrim,M.rainD),part(G.pocket,M.rainD)];
+  for(const s of[1,-1])for(const a of at.toggles)hats.raincoat.push(fixed(new THREE.CapsuleGeometry(.05,.2,6,14).rotateZ(Math.PI/2),frameAt([a.p[0],a.p[1],a.p[2]*s],[a.n[0],a.n[1],a.n[2]*s],[0,-1]).multiply(T(0,0,.04)),a.w,M.wood));
+  for(const a of at.studs)studs.push(fixed(new THREE.ConeGeometry(.115,.34,18).rotateX(Math.PI/2),frameAt(a.p,a.n,[nd0,nd1]).multiply(T(0,0,.15)),a.w,M.metal));
 }
 const nd0=.731,nd1=.682;
-const COLLAR={red:'#d42222',blue:'#1f5fe0',green:'#2f9e38',spiked:'#17171d',gold:'#f0ab14',rainbow:'#ffffff'}; // Thomas: with nothing bought he wears blue in 3D
-function wear({collar='blue',hat='none'}={}){
-  CU.uCol.value.set(COLLAR[collar]||COLLAR.blue);CU.uRain.value=collar==='rainbow'?1:0;M.collar.metalness=collar==='gold'?.65:0;M.collar.roughness=collar==='gold'?.3:.5;
-  HIDE.value=hat==='cap'||hat==='bandana'?1:0;
+const COLLAR={red:'#d42222',blue:'#1f5fe0',green:'#2f9e38',spiked:'#34343e',gold:'#ffbe1c',rainbow:'#ffffff'}; // Thomas: with nothing bought he wears blue in 3D
+function wear({collar='blue',hat='none',eyes}={}){
+  if(eyes!==undefined)shades.forEach(o=>o.visible=eyes==='shades');        // Cool Shades go with any collar and hat
+  CU.uCol.value.set(COLLAR[collar]||COLLAR.blue);CU.uRain.value=collar==='rainbow'?1:0;M.collar.metalness=collar==='gold'?.3:0;M.collar.roughness=collar==='gold'?.3:.5;
+  M.collar.emissive.set(collar==='rainbow'?'#000000':COLLAR[collar]||COLLAR.blue);M.collar.emissiveIntensity=.3;     // stays bright in the shade under his chin
+  HIDE.value={cap:1,santa:1,bandana:1.3,raincoat:2}[hat]||0;
   studs.forEach(o=>o.visible=collar==='spiked');for(const h in hats)hats[h].forEach(o=>o.visible=h===hat);
   harness.forEach(o=>o.visible=hat!=='raincoat');                        // the coat goes over the harness
 }
