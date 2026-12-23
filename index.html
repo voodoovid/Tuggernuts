@@ -133,7 +133,7 @@ body:not(.playing) #corner{display:none}
 /* landscape only (Thomas): in portrait everything freezes behind this screen until the phone is turned */
 .setBack{display:flex;gap:12px;margin-top:14px}.setBack .big{margin:0;flex:1}#quit{flex:none;font-size:18px;padding:8px 18px}
 .setFoot{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 0}#sCred{flex:none;font-size:13px;padding:4px 10px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink);position:relative}#sCred::after{content:"";position:absolute;inset:-9px}
-#credits{line-height:1.5}
+#credits{line-height:1.4}#creditsOv .card{width:min(820px,100%)}.crSnd{font-size:14px}
 .resetRow{align-items:center;justify-content:center;gap:10px}
 .resetRow .small{margin:0;text-align:left;flex:1 1 180px}
 #sReset{white-space:nowrap}
@@ -332,9 +332,13 @@ claude-share{display:inline-block;margin-top:10px}
 .pzSide .row{margin:0}
 #pauseOv #pCloset{font-size:calc(var(--u)*2.3);padding:.25em .3em;font-weight:900;width:100%;white-space:nowrap;margin:0 auto;display:block}.pzLeft{display:flex;flex-direction:column;min-width:0}
 #pauseOv .pmini{display:flex;justify-content:flex-end;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
-#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}
+#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden],#pBeta[hidden]{display:none}#pBeta,#pzBeta{background:#d9c8ff}
 #betaOv .card{width:min(860px,100%)}.betaTop{display:flex;align-items:center;gap:18px}#betaNote{flex:1;margin:0;font-weight:800;font-size:19px;line-height:1.15;text-align:right}
-#betaOv #btBack{width:auto;margin:0;padding:9px 24px 4px;flex:none}
+#betaOv #btBack,#sndOv #sndBack{width:auto;margin:0;padding:9px 24px 4px;flex:none}#toSnd{flex:none;font-size:19px;background:#c8f0ff}
+#sndOv .card{width:min(860px,100%)}#sndOv .betaTop{justify-content:space-between}#sndOv h1{white-space:nowrap}
+#sndRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:12px}.snd{display:flex;align-items:center;gap:7px}.snd>i{font-style:normal;font-size:30px;line-height:1}.snd>b{flex:1;font-size:18px;line-height:1.05}
+.snd button{flex:none;font-size:17px;padding:6px 10px;min-height:48px;white-space:nowrap}.snd .re{background:#ffd23f}.snd button.on{background:var(--pink);color:#fff}
+@media (max-width:760px){#sndRow{gap:10px 12px}.snd{gap:5px}.snd>i{font-size:24px}.snd>b{font-size:16px}.snd button{padding:6px 6px;font-size:16px}}
 #betaRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}#betaRow button,#betaSee button{background:#d9c8ff;font-size:19px;line-height:1.1;padding:6px 4px}
 #betaSee{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}#betaSee button{background:#ffc2d4;display:flex;align-items:center;justify-content:center;gap:9px;text-align:left}#betaSee img{width:56px;height:56px;flex:none;object-fit:cover;object-position:50% 30%;border:2.5px solid var(--ink);border-radius:12px}
 #betaRow button[aria-pressed=true]{background:#ffd23f}#betaRow i{display:block;font-style:normal;font-size:34px;line-height:1.15;margin-bottom:3px}
@@ -511,9 +515,16 @@ claude-share{display:inline-block;margin-top:10px}
 
 <div id="betaOv" class="ov" hidden>
   <div class="card">
-    <div class="betaTop"><h1>Beta</h1><p id="betaNote" role="status"></p><button id="btBack" class="big">Back</button></div>
+    <div class="betaTop"><h1>Beta</h1><p id="betaNote" role="status"></p><button id="toSnd">🔊 Animal sounds</button><button id="btBack" class="big">Back</button></div>
     <div id="betaRow"><button data-k="park"><i>🐕</i>Dog park</button><button data-k="howl"><i>🎵</i>Howl-Along</button><button data-k="tow"><i>🪵</i>Tug-of-War</button><button data-k="dig"><i>🦴</i>Dig!</button><button data-k="shake"><i>💦</i>Shake It Off</button><button data-k="hyd"><i>🚒</i>Hydrant Hero</button><button data-k="gball"><i>🟡</i>Golden ball</button><button data-k="starry"><i>🌌</i>Starry Night</button><button data-k="sunflowers"><i>🌻</i>Sunflowers</button><button data-k="monet"><i>🪷</i>Water lilies</button></div>
     <div id="betaSee"><button data-v="shades"><img src="tug-shades.jpg" alt="" loading="lazy"><span>Too Cool!<br>▶ video</span></button><button data-v="golden"><img src="tug-golden.jpg" alt="" loading="lazy"><span>Tug’s&nbsp;Happy!<br>▶ video</span></button><button data-v="photo"><img src="tug-award.jpg" alt="" loading="lazy"><span>Award<br>photo</span></button></div>
+  </div>
+</div>
+
+<div id="sndOv" class="ov" hidden>
+  <div class="card">
+    <div class="betaTop"><h1>Animal sounds</h1><button id="sndBack" class="big">Back</button></div>
+    <div id="sndRow"></div>
   </div>
 </div>
 
@@ -571,7 +582,7 @@ claude-share{display:inline-block;margin-top:10px}
       </div>
       <div class="pzSide">
         <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
-        <div class="row pmini"><button id="pSet">⚙ Settings</button></div><button id="pMute" hidden></button>
+        <div class="row pmini"><button id="pzBeta">🧪 Beta</button><button id="pSet">⚙ Settings</button></div><button id="pMute" hidden></button>
         <button id="resume" class="big">Keep walking</button>
       </div>
     </div>
@@ -3766,8 +3777,9 @@ function voice(t, pts, dur, type, v, f0, f1, q) {
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .04); g.gain.setValueAtTime(v, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(f); f.connect(g); g.connect(master); o.start(t); lf.start(t); o.stop(t + dur + .05); lf.stop(t + dur + .05);
 }
-function critter(k) {
-  if (!AC || muted) return; const t = AC.currentTime;
+function critter(k) { if (AC && !muted) critterSay(k); }
+function critterSay(k) {
+  const t = AC.currentTime;
   if (k === 'cat') voice(t, [520, 760, 700, 430], .55, 'sawtooth', .5, 2200, 800, 2.5); // mee-ow
   else if (k === 'hiss') noise(t, .45, .25, master, 3000);
   else if (k === 'growl') { voice(t, [150, 120, 170, 105], .9, 'sawtooth', .55, 650, 900, 2); noise(t, .5, .12, master, 900); }
@@ -3877,7 +3889,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.9';
+const VERSION = '2.8.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3894,12 +3906,17 @@ function renderTracks() {
   TRACKS.forEach((t, i) => { const a = document.createElement('a'); a.href = t.src; a.textContent = '“' + t.name + '” ' + t.by + ', licensed under Creative Commons: By Attribution 4.0'; cr.append(i ? ' · ' : '', a); });
   const ba = document.createElement('a'); ba.href = 'https://commons.wikimedia.org/wiki/File:Rottweiler_Barking.oga'; ba.textContent = '“Rottweiler Barking” by MichaeltheFox8621 (Wikimedia Commons), CC BY-SA 4.0, trimmed'; cr.append(document.createElement('br'), 'Barks: ', ba);
   const ga = document.createElement('a'); ga.href = 'https://commons.wikimedia.org/wiki/File:Dogs%27-Expectation-about-Signalers%27-Body-Size-by-Virtue-of-Their-Growls-pone.0015175.s007.ogg'; ga.textContent = 'Faragó et al. 2010, PLoS ONE (Wikimedia Commons), CC BY 2.5, trimmed'; cr.append(document.createElement('br'), 'Growl: ', ga);
+  // the real clips on the Animal sounds screen (Beta), all from Wikimedia Commons, trimmed. growl-2 is the Growl above
+  const W = 'https://commons.wikimedia.org/wiki/File:', sm = document.createElement('span'); sm.className = 'crSnd'; sm.append('Animal sounds, Wikimedia Commons, trimmed: ');
+  [['Cat', 'Meow.ogg', 'Dcrosby, CC BY-SA 3.0'], ['cat', 'Meow of a Siamese cat - freemaster2.wav', 'freemaster2, CC0'], ['hiss', 'Cat hissing - Zabuhailo.wav', 'Zabuhailo, CC0'], ['hiss', 'Gruñido gato (Chacha).ogg', 'Luisalvaz, CC BY-SA 4.0'], ['fox', 'FuchsSchreit.mp3', 'Livlandfahrer, CC BY-SA 4.0'], ['fox', 'Bellender Fuchs.ogg', 'Jugrü, CC BY-SA 3.0'], ['coyotes', 'Pack of coyotes howling.ogg', 'Rybkovich, CC BY-SA 4.0'], ['dog', 'Barking of a dog.ogg', 'Amada44, CC BY-SA 3.0'], ['dog', 'Sound-of-dog.ogg', 'Kriplozoik, CC BY-SA 3.0'], ['raccoon', 'Baby Raccoon Chatter 1.flac', 'jnargus, CC BY 3.0'], ['growl', 'Perro pequeño gruñendo.wav', 'Luis Alvaz, CC BY-SA 4.0'], ['howl', 'Jem howls.ogg', 'amethysta, public domain']]
+    .forEach(([k, f, by], i) => { const a = document.createElement('a'); a.href = W + encodeURIComponent(f.replace(/ /g, '_')); a.title = f; a.textContent = by; sm.append(i ? ' · ' : '', k + ' ', a); });
+  cr.append(document.createElement('br'), sm);
 }
 function setTrack(i) { trackIx = i; store.set('track', i); mus.src = TRACKS[i].file; if (musicOn && !muted) mus.play().catch(() => {}); renderTracks(); }
 let rateT = 0, musAt = -1, musSeen = 0, musKick = 0;
 function musicTick() {
   if (!TRACKS.length) return;
-  const want = musicOn && !muted && G && !G.paused && !document.hidden && !(G.park && (G.park.k === 'howl' || G.park.k === 'shake') && G.park.phase !== 'gate'); // the walking tune stops for the busker's song
+  const want = musicOn && !muted && $('sndOv').hidden && G && !G.paused && !document.hidden && !(G.park && (G.park.k === 'howl' || G.park.k === 'shake') && G.park.phase !== 'gate'); // the walking tune stops for the busker's song
   if (want && mus.paused) mus.play().catch(() => {});
   if (!want && !mus.paused) mus.pause();
   // Thomas (v2.6.3, iPhone): "After dog park music stopped until i chased a squirrel". Nothing in the game pauses the tune there, and this
@@ -4181,7 +4198,7 @@ const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase === 'count' || pk.phase === 'run'); $('bJump').textContent = !on ? 'Jump' : MGX[pk.k] ? MGX[pk.k].btn : pk.k === 'howl' ? 'Howl' : pk.k === 'tow' ? 'Pull!' : '⇅'; }
 // Thomas (v2.4.1): a tap outside a menu pop-up closes it, the same as its Back button (Pause: keep walking; an open item picture closes first).
 // The press must start outside too. Not on the end-of-walk screen or the choice at home, which need a real answer.
-for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['betaOv', 'btBack'], ['picOv', 'picBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
+for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['betaOv', 'btBack'], ['picOv', 'picBack'], ['sndOv', 'sndBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
   let out = false; const el = $(ov);
   el.addEventListener('pointerdown', e => { out = e.target === el; });
   el.addEventListener('click', e => {
@@ -4189,7 +4206,8 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
     if (out && e.target === el) $(btn).click();
   });
 }
-function show(id) { if (id === 'settings') $('quit').hidden = !(G && !G.demo && G.paused && !G.over); /* Quit only mid-walk (Pause > Settings) */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
+const midWalk = () => !!(G && !G.demo && G.paused && !G.over);
+function show(id) { if (id === 'settings') { $('quit').hidden = !midWalk(); $('pBeta').hidden = midWalk(); } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -4389,8 +4407,8 @@ const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: '
 const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
 function betaLabel() { const q = BETAQ || (G && !G.demo && !G.over && G.betaQ); $('betaRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === q)); $('betaNote').textContent = BETAQ ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
 betaLabel();
-$('pBeta').addEventListener('click', () => { betaLabel(); show('betaOv'); });
-$('btBack').addEventListener('click', () => show('settings'));
+for (const id of ['pBeta', 'pzBeta']) $(id).addEventListener('click', () => { betaLabel(); show('betaOv'); });
+$('btBack').addEventListener('click', () => show(midWalk() ? 'pauseOv' : 'settings'));
 // Thomas: Beta also shows the two videos and the award photo. Only for looking: no points, no treats, a paused walk is left alone, and Back returns to Beta
 const TOOCOOL = 'Tug’s<br>Too Cool!', HAPPY = 'Golden Ball -<br>Tug’s Happy!';
 const picDraw = () => paintOn($('picC'), () => { ctx.setTransform(2.2, 0, 0, 2.2, 425, 6); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; tugAward(0, 0, 355, 284, 38, 25); });
@@ -4400,6 +4418,40 @@ $('betaSee').querySelectorAll('button').forEach(b => b.addEventListener('click',
   if (v === 'photo') { picDraw(); show('picOv'); } else coolShow(v, v === 'golden' ? HAPPY : TOOCOOL, '', '', 'Back', toBeta, true);
 }));
 $('picBack').addEventListener('click', toBeta);
+// Thomas: hear each homemade animal sound ("Now") beside real recordings, to pick the ones the game will use. Until he picks, walks keep the homemade ones.
+// Real clips are trimmed and set to the loudness of the homemade sound. A clip's credit is on the Credits screen when its licence asks for one.
+const SND = [
+  ['🐱', 'Cat meow', () => critterSay('cat'), ['music/animals/cat-1.mp3', 'music/animals/cat-2.mp3']],
+  ['😾', 'Cat hiss', () => critterSay('hiss'), ['music/animals/hiss-1.mp3', 'music/animals/hiss-2.mp3']],
+  ['🦊', 'Fox', () => critterSay('fox'), ['music/animals/fox-1.mp3', 'music/animals/fox-2.mp3']],
+  ['🐺', 'Coyote', () => critterSay('coyote'), ['music/animals/coyote-1.mp3']],
+  ['🐶', 'Other dogs', () => critterSay('yap'), ['music/animals/dog-1.mp3', 'music/animals/dog-2.mp3']],
+  ['🦝', 'Raccoon', () => critterSay('growl'), ['music/animals/raccoon-1.mp3']],
+  ['🪵', 'Tug-of-War growl', () => critterSay('growl'), ['music/animals/growl-1.mp3', 'music/animals/growl-2.mp3']],
+  ['🎵', 'Howl-Along dogs', () => { const t = AC.currentTime, f = mf(66); voice(t + .03, [f * 1.2, f * 1.5, f * 1.5], 1.5, 'triangle', .16, f * 3, f * 3.4, 1.5); voice(t + .05, [f * 1.7, f * 2, f * 2], 1.5, 'triangle', .12, f * 3.6, f * 4, 1.5); }, ['music/animals/howl-1.mp3']]
+];
+let sndBus = null, sndN = 0; const sndBuf = {};
+function sndLoad(f) { return sndBuf[f] = sndBuf[f] || fetch(f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).catch(e => { sndBuf[f] = null; throw e; }); }
+async function sndPlay(now, file, b) {
+  unlock(); if (!AC) return; const n = ++sndN;
+  document.querySelectorAll('.snd .on').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  if (sndBus) { sndBus.gain.value = 0; sndBus.disconnect(); sndBus = null; } // one sound at a time
+  let len = 1.4;
+  try {
+    const buf = file && await sndLoad(file); if (n !== sndN || $('sndOv').hidden) return;
+    const bus = sndBus = AC.createGain(); bus.gain.value = .55; bus.connect(AC.destination); // its own way out at the game's volume, so it plays even with the game's Sound off
+    if (buf) { const src = AC.createBufferSource(); src.buffer = buf; src.connect(bus); src.start(); len = buf.duration; }
+    else { const m = master; master = bus; try { now(); } finally { master = m; } }
+  } catch (e) { b.classList.remove('on'); return; }
+  setTimeout(() => { if (n === sndN) b.classList.remove('on'); }, len * 1000);
+}
+for (const [ic, name, now, files] of SND) {
+  const d = document.createElement('div'); d.className = 'snd'; d.innerHTML = '<i>' + ic + '</i><b>' + name + '</b>';
+  const add = (txt, f) => { const b = document.createElement('button'); b.textContent = txt; if (f) b.className = 're'; b.setAttribute('aria-label', name + ', ' + txt); b.addEventListener('click', () => sndPlay(now, f, b)); d.append(b); };
+  add('Now'); files.forEach((f, i) => add(files.length > 1 ? 'Real ' + (i + 1) : 'Real', f)); $('sndRow').append(d);
+}
+$('toSnd').addEventListener('click', () => { unlock(); if (AC) SND.forEach(x => x[3].forEach(f => sndLoad(f).catch(() => {}))); show('sndOv'); });
+$('sndBack').addEventListener('click', () => { sndN++; if (sndBus) { sndBus.gain.value = 0; sndBus = null; } toBeta(); });
 TUG_PIC.addEventListener('load', () => { if (!$('picOv').hidden) picDraw(); });
 $('coolOv').addEventListener('click', e => { if (coolSee && e.target === e.currentTarget) coolDone(); });
 // Thomas (v2.3.6): the mini-game buttons were greyed out whenever a game could not start that instant (tutorial, a sign stop, the raccoon, or no walk on).
