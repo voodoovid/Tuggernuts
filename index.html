@@ -223,7 +223,7 @@ claude-share{display:inline-block;margin-top:10px}
 .bg b{font-size:14px;line-height:1.1}.bg small{font-size:11.5px;line-height:1.15;color:#444}
 .mBar{grid-column:1 / -1;height:10px;border:2px solid var(--ink);border-radius:6px;background:#eee;overflow:hidden}.mBar i{display:block;height:100%;background:#3fae45}
 .pmain{margin-top:10px}.pmain button{padding:8px 6px;font-size:16px}
-.psmall{justify-content:center;align-items:center;gap:6px;margin-top:10px}#betaRow[hidden]{display:none}#betaRow button{background:#d9c8ff}#betaRow button:disabled{opacity:.45}#betaRow .small{margin:0}.psmall button{flex:0 1 auto;font-size:12px;padding:4px 9px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
+.psmall{justify-content:center;align-items:center;gap:6px;margin-top:10px}.psmall button{flex:0 1 auto;font-size:12px;padding:4px 9px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
 #pauseOv #resume{margin-top:12px}
 .mTabs{margin:4px 0 8px}.mTabs button{padding:5px 8px;font-size:15px;min-height:0}.mTabs button.on{background:#b8f0ff}
 .mDay{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 10px;margin:5px 0;text-align:left;font-size:14px}.mDay b{margin-right:8px}.mDay .ok{color:#1f8a3a;font-weight:800}.mDay .no{color:#8a7f86}
@@ -319,7 +319,9 @@ claude-share{display:inline-block;margin-top:10px}
 .pzSide .row{margin:0}
 #pauseOv #pCloset{font-size:calc(var(--u)*2.3);padding:.25em .3em;font-weight:900;width:100%;white-space:nowrap;margin:0 auto;display:block}.pzLeft{display:flex;flex-direction:column;min-width:0}
 #pauseOv .pmini{display:flex;justify-content:center;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
-#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}#settings #betaRow{justify-content:center;margin-top:8px;flex-wrap:wrap}#betaRow .brk{flex-basis:100%;height:0}#settings #betaRow button{font-size:15px;padding:6px 10px}
+#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}
+#betaOv .card{width:min(860px,100%)}.betaTop{display:flex;align-items:center;gap:18px}#betaNote{flex:1;margin:0;font-weight:800;font-size:19px;line-height:1.15;text-align:right}
+#betaRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}#betaRow button{background:#d9c8ff;font-size:19px;line-height:1.1;padding:8px 4px}#betaRow button[aria-pressed=true]{background:#ffd23f}#betaRow i{display:block;font-style:normal;font-size:34px;line-height:1.15;margin-bottom:3px}
 #pauseOv .pmain{display:grid;grid-template-columns:1.6fr 1fr;gap:calc(var(--u)*.9)}#pauseOv .pmain button{font-size:calc(var(--u)*2.7);padding:.45em .3em;white-space:nowrap}
 #pauseOv .psmall{flex-wrap:wrap;gap:calc(var(--u)*.7);margin:0}#pauseOv .psmall button{font-size:calc(var(--u)*1.75);padding:.3em .6em}
 #pauseOv #resume{margin:0 auto;width:auto;align-self:center;font-size:calc(var(--u)*3.4);padding:.35em 1.3em .45em;line-height:1}
@@ -472,14 +474,20 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
-    <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta"></button></div>
-    <div class="row psmall" id="betaRow" hidden><button data-k="park">🐕 Dog park</button><button data-k="howl">🎵 Howl-Along</button><button data-k="tow">🪵 Tug-of-War</button><button data-k="dig">🦴 Dig! (new)</button><button data-k="shake">💦 Shake It Off (new)</button><button data-k="hyd">🚒 Hydrant Hero (new)</button><button data-k="gball">🟡 Golden ball (new)</button><i class="brk"></i><button data-k="starry">🌌 Starry Night</button><button data-k="sunflowers">🌻 Sunflowers</button><button data-k="monet">🪷 Water lilies</button></div>
-    <p id="betaNote" class="small" style="margin:4px 0 0;text-align:center"></p>
+    <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta">🧪 Beta</button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases treats, closet, best run and settings on this device.</span></div>
     <button id="sBack" class="big">Back</button>
     <p class="small setFoot">Version <span class="ver"></span><button id="sCred">Credits</button></p>
+  </div>
+</div>
+
+<div id="betaOv" class="ov" hidden>
+  <div class="card">
+    <div class="betaTop"><h1>Beta</h1><p id="betaNote" role="status"></p></div>
+    <div id="betaRow"><button data-k="park"><i>🐕</i>Dog park</button><button data-k="howl"><i>🎵</i>Howl-Along</button><button data-k="tow"><i>🪵</i>Tug-of-War</button><button data-k="dig"><i>🦴</i>Dig!</button><button data-k="shake"><i>💦</i>Shake It Off</button><button data-k="hyd"><i>🚒</i>Hydrant Hero</button><button data-k="gball"><i>🟡</i>Golden ball</button><button data-k="starry"><i>🌌</i>Starry Night</button><button data-k="sunflowers"><i>🌻</i>Sunflowers</button><button data-k="monet"><i>🪷</i>Water lilies</button></div>
+    <button id="btBack" class="big">Back</button>
   </div>
 </div>
 
@@ -3019,7 +3027,7 @@ function drawMiniGate(g, ev) {
 }
 /* ---------- Three more mini games for testing (Thomas, v2.4.0: "Build them all for testing"): Dig!, Shake It Off and Hydrant Hero ----------
    They use the same frame as Howl-Along and Tug-of-War (gate, count, run, exit; g.park; no hearts lost), but they are NOT in the
-   turn order of a normal walk yet: only the Beta buttons in Settings start them. To release one, add its key to MINI. */
+   turn order of a normal walk yet: only the Beta screen (Settings > Beta) starts them. To release one, add its key to MINI. */
 const MGX = {
   dig: { start: digStart, tick: digTick, tap: digTap, draw: drawDig, btn: 'Dig!' },
   shake: { start: shakeStart, tick: shakeTick, tap: shakeTap, draw: drawShake, btn: 'Shake' },
@@ -3798,7 +3806,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.6';
+const VERSION = '2.6.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3859,7 +3867,7 @@ $('toSettings').addEventListener('click', () => { unlock(); sMuteLabel(); show('
 $('sBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
 $('sCred').addEventListener('click', () => show('creditsOv'));
 $('crBack').addEventListener('click', () => show('settings'));
-$('pSet').addEventListener('click', () => { sMuteLabel(); betaLabel(); show('settings'); });
+$('pSet').addEventListener('click', () => { sMuteLabel(); show('settings'); });
 // Reset (Thomas): first tap arms the button, second tap within 5 sec wipes this device's save and reloads.
 // The player's name and the shared leaderboard are kept.
 { let tm = 0; const b = $('sReset'), note = $('resetNote'), txt = note.textContent;
@@ -4060,7 +4068,7 @@ const nick = $('nick'); nick.value = store.get('name', '');
 function jumpLabel() { const pk = G && !G.demo && G.park, on = pk && (pk.phase === 'count' || pk.phase === 'run'); $('bJump').textContent = !on ? 'Jump' : MGX[pk.k] ? MGX[pk.k].btn : pk.k === 'howl' ? 'Howl' : pk.k === 'tow' ? 'Pull!' : '⇅'; }
 // Thomas (v2.4.1): a tap outside a menu pop-up closes it, the same as its Back button (Pause: keep walking; an open item picture closes first).
 // The press must start outside too. Not on the end-of-walk screen or the choice at home, which need a real answer.
-for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
+for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv', 'crBack'], ['betaOv', 'btBack'], ['closetOv', 'cBack'], ['badgeOv', 'bgBack'], ['missionsOv', 'mBack'], ['boardOv', 'bdBack'], ['pauseOv', 'resume']]) {
   let out = false; const el = $(ov);
   el.addEventListener('pointerdown', e => { out = e.target === el; });
   el.addEventListener('click', e => {
@@ -4068,7 +4076,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
     if (out && e.target === el) $(btn).click();
   });
 }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
+function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -4252,14 +4260,14 @@ $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
 $('toMenu').addEventListener('click', () => show('menu'));
 $('resume').addEventListener('click', togglePause);
-// Thomas (v2.3.2): a beta switch in Pause. When it is on, any mini game can be started right from the Pause menu
-let betaOn = store.get('beta', '0') === '1';
+// Thomas: the Beta button in Settings (menu and Pause) opens its own screen, where any mini game or painting can be started
 let BETAQ = null;
 const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero', starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Water lilies', gball: 'Golden ball' };
 const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
-function betaLabel() { $('pBeta').textContent = '🧪 Beta: ' + (betaOn ? 'on' : 'off'); $('pBeta').setAttribute('aria-pressed', betaOn); $('betaRow').hidden = !betaOn; $('betaRow').querySelectorAll('button').forEach(b => b.disabled = false); $('betaNote').textContent = BETAQ && betaOn ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
+function betaLabel() { const q = BETAQ || (G && !G.demo && !G.over && G.betaQ); $('betaRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === q)); $('betaNote').textContent = BETAQ ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
 betaLabel();
-$('pBeta').addEventListener('click', () => { betaOn = !betaOn; store.set('beta', betaOn ? '1' : '0'); betaLabel(); fitAll(); });
+$('pBeta').addEventListener('click', () => { betaLabel(); show('betaOv'); });
+$('btBack').addEventListener('click', () => show('settings'));
 // Thomas (v2.3.6): the mini-game buttons were greyed out whenever a game could not start that instant (tutorial, a sign stop, the raccoon, or no walk on).
 // They are always tappable now: the game starts right away if it can, otherwise as soon as the walk allows (or at the start of the next walk)
 function betaStart(g, k) { windDown(g); if (g.ev) endEvent(g); g.smoke = 0; g.wacky = 0; g.fx = []; g.wet = false; if (k === 'gball') spawnGoldBall(g); else if (PAINTS[k]) paintShow(g, k); else startEvent(g, k); }
@@ -4268,8 +4276,8 @@ function paintShow(g, k) { g.paint = k; g.paintK = 0; g.fx = ['paint']; g.wacky 
 function betaTick(g) { if (g.betaQ && !g.paused && betaOK(g)) { const k = g.betaQ; g.betaQ = null; betaStart(g, k); } }
 $('betaRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   const g = G, k = b.dataset.k, live = g && !g.demo && !g.over && g.paused;
-  if (!live) { BETAQ = k; $('betaNote').textContent = MGNAME[k] + ' starts on your next walk'; fitAll(); return; }
-  if (betaOK(g)) { betaStart(g, k); togglePause(); return; }
+  if (!live) { BETAQ = k; betaLabel(); fitAll(); return; }
+  if (betaOK(g)) { g.betaQ = null; betaStart(g, k); togglePause(); return; }
   g.betaQ = k; togglePause(); pop(W / 2, H * .3, MGNAME[k] + ' starts in a moment', '#d9c8ff', 22);
 }));
 $('quit').addEventListener('click', () => { if (G && !G.demo && !G.over) { G.paused = true; SAVED = G; } startDemo(); menuState(); });
