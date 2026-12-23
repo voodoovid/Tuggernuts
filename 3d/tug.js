@@ -250,13 +250,13 @@ let hold=0,fly=null,fit=30;
 const spot=(az,el,d)=>new THREE.Vector3().setFromSphericalCoords(d,Math.PI/2-el*Math.PI/180,Math.PI/2-az*Math.PI/180);
 function size(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const old=fit;fit=Math.max(11.8/cam.aspect,h<480?13.2:11.6)/(2*Math.tan(13*Math.PI/180))+1;
   cam.setViewOffset(w,h,0,Math.round(h<480?h*.055:h*.03),w,h);cam.updateProjectionMatrix();return fit/old}
-function go(v,now){if(v==='photo')hold=5;const[a,e]=VIEWS[v],narrow=v==='front'||v==='back',d=narrow?Math.max(fit*.72,11.6/(2*Math.tan(13*Math.PI/180))+1):fit;const to=spot(a,e,Math.min(d,58));
+function go(v,now){if(v==='photo')hold=2;const[a,e]=VIEWS[v],narrow=v==='front'||v==='back',d=narrow?Math.max(fit*.72,11.6/(2*Math.tan(13*Math.PI/180))+1):fit;const to=spot(a,e,Math.min(d,58));
   if(now||still){cam.position.copy(mid).add(to);fly=null}else{const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(mid)),t=new THREE.Spherical().setFromVector3(to);let q=t.theta-s.theta;q-=Math.round(q/6.28318)*6.28318;fly={s,t,q,k:0}}}
 canvas.addEventListener('pointerdown',()=>fly=null);
 addEventListener('resize',()=>{if(!canvas.clientWidth)return;const k=size();cam.position.sub(mid).multiplyScalar(k).add(mid)});
 
 // ---------- life ----------
-let open=1,out=1,sway=0,swayV=0,az0=null,spin=0,idle=9;
+let open=1,out=1,sway=0,swayV=0,az0=null,spin=0,idle=9,cyc=0,calm=9;
 let yaw=0,nod=0,blink=3,wagT=0;
 function live(t,dt){
   // turn the head toward the viewer, as far as a neck can go
@@ -275,12 +275,13 @@ function live(t,dt){
 let slow=0,count=0;
 function pace(dt){if(dt>.09)return;slow+=dt;if(++count<50)return;const a=slow/count;slow=count=0;if(a<.03)return;
   const r=R.getPixelRatio();if(r>1.3){R.setPixelRatio(Math.max(1.25,r-.4));size()}else coats.forEach(g=>g.instanceCount=Math.max(3,g.instanceCount-1))}
-// Mouth shut while you just look. Spin him and it opens: the tongue comes out and swings against the turn.
+// Mouth shut while you just look. Spin him and the tongue comes out, swings against the turn and goes back in.
 function mouth(t,dt,d){
   const az=Math.atan2(d.z-mid.z,d.x-mid.x),jump=dt>5||az0===null;let v=0;
   if(!jump){v=az-az0;v-=Math.round(v/6.28318)*6.28318;v/=Math.max(dt,.004)}az0=az;
   const h=Math.min(dt,.05);spin+=(THREE.MathUtils.clamp(v,-5,5)-spin)*(1-Math.exp(-h*12));
-  if(Math.abs(spin)>.12)hold=Math.max(hold,1.6);
+  // while he is being spun: 1.7 s out, 1.6 s in, over and over, so one slow turn shows both
+  if(Math.abs(spin)>.12){if(calm>.8)cyc=0;calm=0;cyc+=h;hold=cyc%3.3<1.7?.35:0;idle=Math.max(idle,4)}else calm+=h;
   hold-=h;idle-=h;if(idle<0){idle=11+Math.random()*8;if(!still)hold=Math.max(hold,2.4)}   // now and then, a short pant
   const want=hold>0?1:0,k=jump?1:1-Math.exp(-h*(want?9:5));
   // jaw leads on the way out, tongue leads on the way in
