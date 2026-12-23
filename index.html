@@ -342,7 +342,7 @@ claude-share{display:inline-block;margin-top:10px}
 #t3Msg{position:absolute;left:calc(20px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));margin:0;max-width:34%;display:flex;flex-direction:column;gap:6px;line-height:1.1;font-size:clamp(19px,5.4vh,30px);font-weight:800;pointer-events:none}
 #t3Name{font-size:1.5em;font-weight:900}
 #oPp{line-height:1.15;display:block;white-space:nowrap;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.gbIc{height:1.3em;width:auto;vertical-align:-.3em;margin:-.2em .05em}
+.gbIc{height:1.3em;width:auto;vertical-align:-.3em;margin:-.2em .05em}.gbIc.lfIc{height:1.15em;vertical-align:-.18em;margin:0 .08em 0 0}
 @keyframes noteFade{0%,75%{opacity:1}100%{opacity:0}}
 @media (max-aspect-ratio:3/2){.chead{flex-wrap:wrap}#closetOv .ctabs{margin-left:0;flex:1 1 100%;order:5}#closetOv .ctabs button{flex:1}.cBank{margin-right:auto}}
 /* v2.3.4 Pause: pictures and numbers */
@@ -721,12 +721,15 @@ function walAdd(k, by) { const w = wallet(); w[k] = Math.max(0, (w[k] || 0) + by
 const hasOf = it => it.cur ? wallet()[it.cur] : (+store.get('bank', 0) || 0), needOf = it => it.cur ? it.n : it.cost, locked = it => it.id === 'shades' && shadesLeft() > 0, canPay = it => it.id === 'shades' ? false : hasOf(it) >= needOf(it); // the shades are never for sale
 // Thomas (v2.4.1): golden bones must look like golden bones, not a star: the star is only a marker that goldIc() swaps for the game's own golden bone picture
 let GOLDURL = '';
-let STEAKURL = '';
-function goldIc(el) { if (!el) return; const tx = el.textContent; if (!tx.includes('🌟') && !tx.includes('🥩')) return; // v2.9.3: the steak emoji becomes the game's own T-bone too
-  try { if (!GOLDURL) { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, 'gold'); GOLDURL = c.toDataURL(); }
-    if (!STEAKURL) { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, 'steak'); STEAKURL = c.toDataURL(); } } catch (e) { return; }
+let STEAKURL = '', LEAFURL = '';
+// v2.9.5: the plant emoji looked like a fern, so it becomes the game's own marijuana leaf too
+function goldIc(el) { if (!el) return; const tx = el.textContent; if (!/🌟|🥩|🌿/.test(tx)) return;
+  try { const mk = k => { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, k); return c.toDataURL(); };
+    if (!GOLDURL) GOLDURL = mk('gold'); if (!STEAKURL) STEAKURL = mk('steak');
+    if (!LEAFURL) { const c = document.createElement('canvas'); c.width = 112; c.height = 96; weedLeaf(c.getContext('2d'), 56, 78, 70); LEAFURL = c.toDataURL(); } } catch (e) { return; }
+  const M = { '🌟': [GOLDURL, 'golden bone'], '🥩': [STEAKURL, 'steak'], '🌿': [LEAFURL, 'plant'] };
   el.textContent = '';
-  tx.split(/(🌟|🥩)/).forEach(t => { if (t === '🌟' || t === '🥩') { const im = document.createElement('img'); im.className = 'gbIc'; im.alt = t === '🌟' ? 'golden bone' : 'steak'; im.src = t === '🌟' ? GOLDURL : STEAKURL; el.append(im); } else if (t) el.append(t); }); }
+  tx.split(/(🌟|🥩|🌿)/).forEach(t => { if (M[t]) { const im = document.createElement('img'); im.className = t === '🌿' ? 'gbIc lfIc' : 'gbIc'; im.alt = M[t][1]; im.src = M[t][0]; el.append(im); } else if (t) el.append(t); }); }
 const priceTxt = it => it.id === 'shades' ? '🔒 ' + shadesLeft() + ' to go' : CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
 function pay(it) { if (!canPay(it)) return false; if (it.cur) walAdd(it.cur, -it.n); else store.set('bank', hasOf(it) - it.cost); return true; }
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -739,13 +742,17 @@ function collarFill(t) {
   return c === 'rainbow' ? `hsl(${((t || 0) * 120) % 360},90%,55%)` : c;
 }
 function drawSpikes(x, y, h) { ctx.save(); ctx.fillStyle = '#e8e8f0'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const sy = y + 6 + i * (h - 12) / 2; ctx.beginPath(); ctx.moveTo(x, sy - 4); ctx.lineTo(x + 9, sy); ctx.lineTo(x, sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
-// a seven-finger weed leaf standing on (x, y), r tall
+// a marijuana leaf: seven pointed, saw-toothed leaflets fanning out from one point (x, y), the middle one r tall, short stem below.
+// Thomas (v2.9.5): it must read as a marijuana leaf, whole, never cut off. The two smallest leaflets point out sideways, not down.
 function weedLeaf(c, x, y, r) {
-  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.fillStyle = '#7be04a'; c.strokeStyle = '#14501c'; c.lineWidth = Math.max(1, r * .09);
-  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r * .22); c.stroke();
-  for (const [a, l] of [[112, .4], [-112, .4], [72, .68], [-72, .68], [36, .9], [-36, .9], [0, 1]]) {
-    c.save(); c.rotate(a * Math.PI / 180); const L = r * l, w = L * .2;
-    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-w * 1.5, -L * .5, 0, -L); c.quadraticCurveTo(w * 1.5, -L * .5, 0, 0); c.closePath(); c.fill(); c.stroke(); c.restore();
+  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'round'; c.fillStyle = '#5fcf3a'; c.strokeStyle = '#14501c'; c.lineWidth = Math.max(.8, r * .065);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r * .2); c.stroke();
+  const N = 6;
+  for (const [a, l] of [[98, .36], [-98, .36], [66, .66], [-66, .66], [33, .9], [-33, .9], [0, 1]]) {
+    c.save(); c.rotate(a * Math.PI / 180); const L = r * l, w = L * .17;
+    const side = sg => { for (let i = 1; i < N * 2; i++) { const t = i / (N * 2), wv = w * Math.pow(Math.sin(Math.PI * Math.pow(t, .75)), .8) * (i % 2 ? 1 : .68); if (sg > 0) c.lineTo(wv, -L * t); else c.lineTo(-wv, -L * (1 - t)); } };
+    c.beginPath(); c.moveTo(0, 0); side(1); c.lineTo(0, -L); side(-1); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(0, -L * .12); c.lineTo(0, -L * .8); c.lineWidth = Math.max(.5, r * .03); c.stroke(); c.restore();
   }
   c.restore();
 }
@@ -771,8 +778,8 @@ function tugHat(t) {
     P('#3a7bff', () => RR(140, -115, 30, 7, 3.5));
     P('#fff', () => E(125, -132, 4, 3));
   } else if (h === 'bandana') {
-    P('#e23b3b', () => { ctx.moveTo(101, -106); ctx.bezierCurveTo(104, -132, 144, -134, 149, -106); ctx.closePath(); });
-    weedLeaf(ctx, 125, -108, 16); // Thomas (v2.7.1): the plant bandana shows a weed leaf
+    P('#e23b3b', () => { ctx.moveTo(101, -106); ctx.bezierCurveTo(103, -140, 146, -142, 149, -106); ctx.closePath(); }); // taller (v2.9.5) so the whole leaf fits on it
+    weedLeaf(ctx, 125, -112.5, 16.5); // Thomas (v2.7.1): the plant bandana shows a weed leaf
     P('#e23b3b', () => { ctx.moveTo(101, -110); ctx.lineTo(86, -118 + Math.sin(t * 10) * 3); ctx.lineTo(90, -104); ctx.closePath(); });
   } else if (h === 'party') {
     P('#b89cff', () => { ctx.moveTo(108, -112); ctx.lineTo(126, -158); ctx.lineTo(144, -112); ctx.closePath(); });
@@ -1992,7 +1999,7 @@ function drawHUD(g) {
     ctx.save(); ctx.translate(0, Math.max(0, HUDR + 16 - 128));
     T('Wacky ' + Math.ceil(g.wacky) + ' sec', x, 128, 24, hue, 'right');
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(x - 130, 144, 130, 10, 5)); ctx.fillStyle = hue; ctx.beginPath(); RR(x - 130 + 2, 146, Math.max(0, 126 * f), 6, 3); ctx.fill(); ctx.restore();
-    T(wears('bandana') ? '🌿 Points ×3' : 'Points ×2', x, 170, 16, '#fff', 'right');
+    T(wears('bandana') ? 'Points ×3' : 'Points ×2', x, 170, 16, '#fff', 'right'); if (wears('bandana')) weedLeaf(ctx, x - 92, 174, 17);
     g.fx.filter(e => e !== 'swap').forEach((e, i) => T(fxName(g, e), x, 192 + i * 20, 15, '#fff', 'right'));
     ctx.restore();
   }
@@ -3971,7 +3978,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.4';
+const VERSION = '2.9.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4137,7 +4144,7 @@ function renderCloset(note, asking) {
       { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Lost\nRaincoat' : it.name; // two big lines
-      const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || '';
+      const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || ''; if (pk.textContent.includes('🌿')) { const sp = document.createElement('span'); sp.textContent = pk.textContent; pk.textContent = ''; pk.append(sp); goldIc(sp); }
       const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); ask(slot + ':' + it.id, st); goldIc(st);
       if (on) b.setAttribute('aria-current', 'true');
       b.append(top, nm, pk, st);
@@ -4259,7 +4266,7 @@ function open3d(it, from, trySlot) {
   t3Buy = trySlot ? { slot: trySlot, it } : null;
   t3From = from; t3At = Infinity;
   $('t3Name').textContent = it.name + (COLLARS.includes(it) ? ' collar' : '');
-  $('t3Perk').textContent = (it.id === 'shades' && t3Buy ? 'FREE when Tug owns it all · ' : '') + (PERK[it.id] || '').replace('\n', ' ');
+  $('t3Perk').textContent = (it.id === 'shades' && t3Buy ? 'FREE when Tug owns it all · ' : '') + (PERK[it.id] || '').replace('\n', ' '); goldIc($('t3Perk'));
   const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
   go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : locked(it) ? priceTxt(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
   $('t3Shop').textContent = from === 'over' && t3Buy ? 'Back' : 'Closet'; // only looking, from Walk's over: back to that card
@@ -4271,7 +4278,7 @@ function close3d() { $('tug3d').hidden = true; TUG3.stop(); }
 const t3Tap = (id, f) => $(id).addEventListener('click', e => { if (!$('tug3d').hidden && e.timeStamp - t3At > 450) f(); }); // a double tap on an item must not press what opens under the finger
 t3Tap('t3Go', () => {
   if (t3Buy) { const { slot, it } = t3Buy; if (!buyItem(slot, it)) return; if (slot === 'collar') store.set('redPick', '');
-    if (t3From === 'over') { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(slot, it) + (PERK[it.id] ? ' · ' + PERK[it.id].replace('\n', ' · ') : '') + '.'; fitAll(); if (shadesWin()) return; }
+    if (t3From === 'over') { renderPromo(); shopAlert(null); $('overNote').textContent = 'Bought! Tug is wearing the ' + itemName(slot, it) + (PERK[it.id] ? ' · ' + PERK[it.id].replace('\n', ' · ') : '') + '.'; goldIc($('overNote')); fitAll(); if (shadesWin()) return; }
     else { renderCloset(); if (shadesWin(() => { closetTab = 'extra'; renderCloset(); })) return; }
     open3d(it, t3From); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
   close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
@@ -4451,7 +4458,7 @@ function renderPromo() {
   const can = canPay(gl.it), has = hasOf(gl.it), need = needOf(gl.it), cu = CUR[gl.it.cur || 'treat']; b.className = 'promo' + (can ? ' buy' : '');
   previewTug($('oPv'), gl.slot, gl.it.id);
   $('oPt').textContent = gl.it.name + (gl.slot === 'collar' ? ' collar' : '');
-  $('oPp').textContent = PERK[gl.it.id] ? PERK[gl.it.id].replace('\n', ' · ') : '';
+  $('oPp').textContent = PERK[gl.it.id] ? PERK[gl.it.id].replace('\n', ' · ') : ''; goldIc($('oPp'));
   $('oPb').style.width = Math.round(100 * Math.min(1, has / need)) + '%';
   $('oPs').textContent = cu.ic + ' ' + Math.min(has, need).toLocaleString() + ' / ' + need.toLocaleString(); goldIc($('oPs'));
   $('oBuy').textContent = can ? 'Buy here' : 'Closet ›'; $('oBuy').className = 'oBuy' + (can ? ' go' : ' no');
