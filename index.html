@@ -649,7 +649,9 @@ const EYES = [{ id: 'shades', name: 'Tug’s Cool Shades', cost: 5000 }];
 let SHWON = false; // the shades were just won: the next screen celebrates
 function grantShades() { const own = owned(); if (own.includes('eyes:shades') || shadesLeft() > 0) return false; store.set('owned', JSON.stringify(own.concat('eyes:shades'))); LOOK.eyes = 'shades'; store.set('eyes', 'shades'); return true; }
 const SLOTS = [['collar', COLLARS], ['hat', HATS], ['eyes', EYES]];
-function shadesLeft() { const own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].filter(([sl, i]) => i.cost > 0 && !own.includes(sl + ':' + i.id)).length; }
+// Thomas (v2.7.9): "only if you buy ALL items": the two Extras count too. They get used up, so what counts is having bought each one once (gotPaw, gotWash; one in stock now counts)
+function gotExtras() { if (!store.get('gotPaw', '') && (+store.get('paws', 0) || 0) > 0) store.set('gotPaw', '1'); if (!store.get('gotWash', '') && (+store.get('washer', 0) || 0) > 0) store.set('gotWash', '1'); return (store.get('gotPaw', '') ? 1 : 0) + (store.get('gotWash', '') ? 1 : 0); }
+function shadesLeft() { const own = owned(); return [...COLLARS.map(i => ['collar', i]), ...HATS.map(i => ['hat', i])].filter(([sl, i]) => i.cost > 0 && !own.includes(sl + ':' + i.id)).length + 2 - gotExtras(); }
 const tabOf = slot => slot === 'eyes' ? 'extra' : slot; // the shades hang in Extras
 const RAIN = '#ffd21f', RAIND = '#d9a400';
 // Thomas: the Lost Yellow Raincoat, hood + coat (worn in the hat slot)
@@ -3875,7 +3877,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.7.8';
+const VERSION = '2.7.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4065,7 +4067,8 @@ function renderCloset(note) {
       if (bk < PAWCOST) { renderCloset('Need ' + (PAWCOST - bk) + ' more 🦴'); return; }
       store.set('bank', bk - PAWCOST); sfx('life');
       // Thomas: it waits in the bag (mid-walk too) and its 30 sec start at the first mud or water.
-      store.set('paws', (+store.get('paws', 0) || 0) + 1); renderCloset('Bought! It kicks in at the first mud');
+      store.set('paws', (+store.get('paws', 0) || 0) + 1); store.set('gotPaw', '1'); renderCloset('Bought! It kicks in at the first mud');
+      if (grantShades()) { SHWON = true; shadesWin(() => renderCloset()); }
     });
     // Thomas (v2.3.1): the paw washer, 2000 treats, good for 10 round trips, sparkles like the raincoat
     const w = document.createElement('button'), wOn = WASH > 0, wCan = !wOn && bank >= WASHCOST; w.className = (wOn ? 'on' : wCan ? 'buy' : 'locked') + ' rain'; addStars(w);
@@ -4078,10 +4081,11 @@ function renderCloset(note) {
       const bk = +store.get('bank', 0) || 0;
       if (WASH > 0) { renderCloset('Still good for ' + WASH + ' round trip' + (WASH > 1 ? 's' : '')); return; }
       if (bk < WASHCOST) { renderCloset('Need ' + (WASHCOST - bk) + ' more 🦴'); return; }
-      store.set('bank', bk - WASHCOST); WASH = WASHTRIPS; store.set('washer', WASH); sfx('life'); bark(1);
+      store.set('bank', bk - WASHCOST); WASH = WASHTRIPS; store.set('washer', WASH); store.set('gotWash', '1'); sfx('life'); bark(1);
       renderCloset('Bought! Clean paws for ' + WASHTRIPS + ' round trips');
+      if (grantShades()) { SHWON = true; shadesWin(() => renderCloset()); }
     });
-    // Thomas (v2.7.6): Cool Shades, the ultimate buy: flashier than the raincoat, locked until every collar and hat is his
+    // Thomas (v2.7.6): Cool Shades, the ultimate buy: flashier than the raincoat, locked until everything else in the Closet has been bought
     const sh = EYES[0], sHave = own.includes('eyes:shades'), sOn = LOOK.eyes === 'shades', sCan = !sHave && canPay(sh);
     const s = document.createElement('button'); s.className = (sOn ? 'on' : sHave ? 'own' : sCan ? 'buy' : 'locked') + ' rain cool'; addStars(s);
     { const t3 = document.createElement('span'), c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; t3.append(c); previewTug(c, 'eyes', 'shades');
