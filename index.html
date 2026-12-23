@@ -23,6 +23,7 @@
 #adOv{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center;cursor:pointer}#adOv[hidden]{display:none}
 .adBox{position:relative;aspect-ratio:1128/520;width:min(100vw,calc(100dvh*1128/520));container-type:size}.adBox video{width:100%;height:100%;display:block;pointer-events:none}
 #adPill{position:absolute;left:68.75%;top:83.05%;transform:translate(-50%,-50%) scale(var(--s,1));background:#ffd23f;color:#16121a;border:1cqh solid #16121a;border-radius:99cqh;font-weight:800;font-size:7.5cqh;line-height:1;padding:2.6cqh 6cqh;white-space:nowrap}#adPill[hidden]{display:none}
+#homeCool{display:block;margin:.6em auto 0;font-size:1.05em;font-weight:900;padding:.35em 1em;min-height:0;border-radius:999px;border:3px solid #ffd23f;background:linear-gradient(100deg,#2a1150,#7a1c6e 50%,#12224f);color:#ffe45c;box-shadow:0 0 10px 2px #ff5c8a;-webkit-text-stroke:0}#homeCool[hidden]{display:none}
 #adSkip,#adShop{position:absolute;margin:0;min-height:0;line-height:1;white-space:nowrap;font-weight:900;border-radius:99cqh;-webkit-text-stroke:0}
 #adSkip{right:1%;bottom:2%;font-size:5.4cqh;padding:2.2cqh 3.4cqh;background:#16121a;color:#fff;border:.7cqh solid #fff;box-shadow:none}
 #adShop{left:2%;bottom:3%;font-size:8cqh;padding:2.8cqh 5cqh;background:var(--pink);color:#fff;border:1cqh solid #16121a;box-shadow:.9cqh .9cqh 0 #16121a;animation:seeTug 1.2s ease-in-out infinite}
@@ -83,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #3a7bff;outline-offse
 #tbtns{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-end;padding:0 max(30px,calc(env(safe-area-inset-right) + 22px)) max(30px,calc(env(safe-area-inset-bottom) + 22px)) max(30px,calc(env(safe-area-inset-left) + 22px));pointer-events:none;z-index:3}
 body.leftJump #tbtns{justify-content:flex-start}
 body.overBrian #tbtns #bJump{background:rgba(255,154,31,.5)}
-#tbtns button{pointer-events:auto;width:128px;height:128px;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:26px;transition:transform .45s cubic-bezier(.3,1.6,.5,1);font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
+#tbtns button{pointer-events:auto;width:104px;height:104px;padding:0;border-radius:50%;font-family:"Luckiest Guy",sans-serif;font-size:23px;transition:transform .45s cubic-bezier(.3,1.6,.5,1);font-weight:400;background:rgba(255,255,255,.82);touch-action:none}
 #tbtns #bJump{background:rgba(255,154,31,.9)}
 body.touch.playing #tbtns{display:flex}
 /* top-right buttons: big labelled pills, kept clear of screen edges and system zones (iPad) */
@@ -568,6 +569,7 @@ claude-share{display:inline-block;margin-top:10px}
     <p class="tag" id="homeTag"></p>
     <button id="homeGo" class="big">▶ Keep walking</button>
     <button id="homeStop" class="big alt">🛋 Call it a day</button>
+    <button id="homeCool" hidden>😎 Be the Coolest</button>
   </div>
 </div>
 <div id="picOv" class="ov" hidden>
@@ -3493,7 +3495,7 @@ function update(dt) {
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85 && !adOn) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
     if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', HAPPY, '', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
     if (st.k === 'home' && st.t > .7 && !st.shown && !g.demo && adDue()) { st.shown = true; adPlay(() => { st.shown = false; }); return; } // the ad first, then the choice at home
-    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
+    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeCool').hidden = owned().includes('eyes:shades') || adVid.readyState < 3; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
@@ -3954,7 +3956,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.8';
+const VERSION = '2.8.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4552,6 +4554,8 @@ $('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropa
 addEventListener('keydown', e => { if (!adOn) return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() - adAt > 500) adEnd(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) adEnd(); });
 setTimeout(adLoad, 8000);
+// Thomas (v2.8.9): "Be the Coolest" on the Made it home card plays the ad again; skipping it comes back to the card
+$('homeCool').addEventListener('click', () => { if (!adOn && adVid.readyState >= 3) adPlay(null); });
 $('coolBar').addEventListener('click', () => { closetTab = 'extra'; renderCloset(); });
 async function sndPlay(now, file, b) {
   unlock(); if (!AC) return; const n = ++sndN;
