@@ -129,6 +129,7 @@ body:not(.playing) #corner{display:none}
 .lkBub{display:block;background:#fff;border:3.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:.28em .75em .12em;font:400 .38em "Luckiest Guy","Arial Black",sans-serif;color:var(--ink)}
 .lkCount{line-height:1.3;margin-top:.5em;font:800 max(14px,.28em) Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums}
 /* landscape only (Thomas): in portrait everything freezes behind this screen until the phone is turned */
+.setBack{display:flex;gap:12px;margin-top:14px}.setBack .big{margin:0;flex:1}#quit{flex:none;font-size:18px;padding:8px 18px}
 .setFoot{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 0}#sCred{flex:none;font-size:13px;padding:4px 10px;min-height:0;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--ink);position:relative}#sCred::after{content:"";position:absolute;inset:-9px}
 #credits{line-height:1.5}
 .resetRow{align-items:center;justify-content:center;gap:10px}
@@ -318,7 +319,7 @@ claude-share{display:inline-block;margin-top:10px}
 .pzSide{display:flex;flex-direction:column;justify-content:space-evenly;gap:calc(var(--u)*1.1);min-width:0}
 .pzSide .row{margin:0}
 #pauseOv #pCloset{font-size:calc(var(--u)*2.3);padding:.25em .3em;font-weight:900;width:100%;white-space:nowrap;margin:0 auto;display:block}.pzLeft{display:flex;flex-direction:column;min-width:0}
-#pauseOv .pmini{display:flex;justify-content:center;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
+#pauseOv .pmini{display:flex;justify-content:flex-end;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
 #pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden]{display:none}#settings #pBeta{background:#d9c8ff}
 #betaOv .card{width:min(860px,100%)}.betaTop{display:flex;align-items:center;gap:18px}#betaNote{flex:1;margin:0;font-weight:800;font-size:19px;line-height:1.15;text-align:right}
 #betaRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}#betaRow button{background:#d9c8ff;font-size:19px;line-height:1.1;padding:8px 4px}#betaRow button[aria-pressed=true]{background:#ffd23f}#betaRow i{display:block;font-style:normal;font-size:34px;line-height:1.15;margin-bottom:3px}
@@ -478,7 +479,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases treats, closet, best run and settings on this device.</span></div>
-    <button id="sBack" class="big">Back</button>
+    <div class="setBack"><button id="quit" hidden>Quit to title</button><button id="sBack" class="big">Back</button></div>
     <p class="small setFoot">Version <span class="ver"></span><button id="sCred">Credits</button></p>
   </div>
 </div>
@@ -541,7 +542,7 @@ claude-share{display:inline-block;margin-top:10px}
       </div>
       <div class="pzSide">
         <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
-        <div class="row pmini"><button id="pSet">⚙ Settings</button><button id="quit">Quit</button></div><button id="pMute" hidden></button>
+        <div class="row pmini"><button id="pSet">⚙ Settings</button></div><button id="pMute" hidden></button>
         <button id="resume" class="big">Keep walking</button>
       </div>
     </div>
@@ -3806,7 +3807,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.6.7';
+const VERSION = '2.6.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4076,7 +4077,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
     if (out && e.target === el) $(btn).click();
   });
 }
-function show(id) { for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
+function show(id) { if (id === 'settings') $('quit').hidden = !(G && !G.demo && G.paused && !G.over); /* Quit only mid-walk (Pause > Settings) */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
