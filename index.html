@@ -2289,7 +2289,7 @@ function weatherTick(g, rdt) {
   if (g.wxT === undefined) g.wxT = R(35, 55);
   if (g.wx) { g.wx.t += rdt; if (g.wx.t >= g.wx.dur) { g.wxLast = g.wx; g.wx = null; g.wxT = R(55, 85); } }
   else if (!g.park && (g.wxT -= rdt) <= 0) {
-    if (anyFx(g) || g.nightA > .02 || calmZone(g) || g.who !== 'tug') g.wxT = R(3, 6);
+    if (anyFx(g) || g.nightA > .02 || calmZone(g, 23) || g.who !== 'tug') g.wxT = R(3, 6);
     else { const ks = Object.keys(WX).filter(k => k !== (g.wxLast && g.wxLast.k)), k = pick(ks), w = WX[k];
       g.wx = { k, t: 0, dur: R(15, 20) }; g.wxLast = g.wx; banner(w.nm, coat() && k !== 'wind' ? (k === 'rain' ? '☔ The Lost Raincoat keeps him dry · no effect' : '☔ The Lost Raincoat helps · only half as floaty') : w.sub, w.c, 2.2); mprog('weather'); }
   }
@@ -2324,8 +2324,11 @@ function drawWeather(g) {
   ctx.restore();
 }
 // the stretch from well before the park sign to just past the real-Tug board: no new effects start here, so both stops come in the clear
-function calmZone(g) { const hm = homeX(g.lap || 0) - g.dist; if (!g.demo && hm > -200 && hm < 9000 + W) return true; // Thomas (v2.2.1): nothing (no weed) runs into the Home arch
-  const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500, tq = photoX(g.dist + W / 2), b = tq + (g.bossAt === tq ? 300 : RAC + 800), x = g.dist + W; return x > a && g.dist < b; }
+// Thomas (v2.8.4): "only enter Pacific Spirit, or home when another event is not happening". Things used to be allowed to start up to a fixed
+// distance before the park sign and the Home arch, so a long one (20 s of weather, the plant, a night walk) was still running on arrival and got cut short.
+// Now each starter says how many seconds its effect lasts (secs), and it may only start if it will be over, at top walking speed, before the sign or the arch
+function calmZone(g, secs) { const lead = Math.max(0, (secs || 0) * 720 - 6500); const hm = homeX(g.lap || 0) - g.dist; if (!g.demo && hm > -200 && hm < Math.max(9000, 6500 + lead) + W) return true; // Thomas (v2.2.1): nothing (no weed) runs into the Home arch
+  const ws = woodsSpan(g.dist + W / 2), a = ws[0] - 110 - 6500 - lead, tq = photoX(g.dist + W / 2), b = tq + (g.bossAt === tq ? 300 : RAC + 800), x = g.dist + W; return x > a && g.dist < b; }
 const posT = g => (BX + g.gap) + (BX - 40 - (BX + g.gap)) * g.sw - (g.shX || 0);
 const posB = g => (BX + 20) + (BX + g.gap + 40 - (BX + 20)) * g.sw - (g.shX || 0);
 const isDucking = g => g.b.ground && (g.b.duckAI || g.b.duckT > 0 || (!g.demo && g.who === 'brian' && duckHeld && !(g.wacky > 0 && g.fx.includes('reverse'))));
@@ -2524,8 +2527,9 @@ function mgNext(ok) {
 }
 function startEvent(g, force) { // force (beta switch in Pause): start this mini game now, whatever the turn order says
   const wsp = woodsSpan(g.dist + W / 2), nearW = g.dist + W > wsp[0] - 14000 && g.dist < wsp[1]; // a dog park run covers a lot of ground, so none starts anywhere near the woods // no dog-park shortcut that would skip the park sign or the real-Tug board
+  const nearH = homeX(g.lap || 0) - g.dist < 20000; // v2.8.4: nor one that would still be running at the Home arch
   const mg = e => MINI.includes(e);
-  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', ...MINI].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && mg(e)) && !(nearW && e === 'park') && !((g.chase > 0 || g.joy > 0) && mg(e)) && !(g.wx && (mg(e) || e === 'night')));
+  const opts = ['mail', 'sprinkler', 'truck', 'night', 'fetch', ...MINI].filter(e => e !== g.lastEv && !(noNight(g) && e === 'night') && !(noNight(g) && mg(e)) && !((nearW || nearH) && e === 'park') && !((g.chase > 0 || g.joy > 0) && mg(e)) && !(g.wx && (mg(e) || e === 'night')));
   // Thomas (v2.8.1): "have one mini game in each direction of the walk, make them random, but run through them all before randomizing again".
   // So each lap has two legs, out to the turnaround in the park and back home, and each leg gets exactly one mini game: the first event of the leg.
   // Which one comes from a shuffled list of all six kept on the device (mgNext), so every game is played once before the list is shuffled again.
@@ -3523,10 +3527,10 @@ function update(dt) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
-    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
+    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0 && !calmZone(g, 21)) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
     goldBallTick(g, dt);
-    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
+    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g, wears('rainbow') ? 19 : 11)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
     if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !calmZone(g)) startChase(g);
     if ((g.carT -= dt) <= 0 && !inWoods(g.dist + W / 2)) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
@@ -3652,7 +3656,8 @@ function update(dt) {
   for (const p of g.parts) { p.life -= rdt; p.x += p.vx * rdt - (p.k === 'smoke' ? 0 : p.k === 'dust' ? dx : dx * .3); p.y += p.vy * rdt; if (p.k !== 'smoke' && p.k !== 'dust') p.vy += 900 * rdt; }
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
-    if (!g.ev) { if (g.chase <= 0 && !high(g) && !g.boss && (g.evT -= dt) <= 0 && !calmZone(g) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
+    if (!g.ev && !g.demo && g.evT > 3) { const leg = (g.lap || 0) * 2 + (homeward(g) ? 1 : 0); if (leg > 0 && g.miniLeg !== leg && !inWoods(g.dist)) g.evT = 3; } // v2.8.4: a leg's mini game comes early in the leg, so it is never squeezed out before the park or home
+    if (!g.ev) { if (g.chase <= 0 && !high(g) && !g.boss && (g.evT -= dt) <= 0 && !calmZone(g, 17) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
@@ -3911,7 +3916,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.3';
+const VERSION = '2.8.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
