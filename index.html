@@ -3725,7 +3725,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.5.4';
+const VERSION = '2.5.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4103,7 +4103,9 @@ async function coolLoad() {
   if (coolURL || coolBusy) return; coolBusy = true;
   if (!coolStill) { const im = new Image(); im.onload = () => { coolStill = true; coolVid.style.backgroundImage = 'url(tug-shades.jpg)'; coolFit(); }; im.src = 'tug-shades.jpg'; }
   try { const r = await fetch('tug-shades.mp4'); if (r.ok) coolURL = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch (e) {}
-  coolBusy = false; if (coolURL) { coolVid.preload = 'auto'; coolVid.src = coolURL; coolFit(); if (!$('coolOv').hidden) coolPlay(); }
+  coolBusy = false;
+  if (!coolURL) { coolVid.onloadeddata = () => { coolURL = coolVid.src; coolFit(); if (!$('coolOv').hidden) coolPlay(); }; coolVid.preload = 'auto'; coolVid.src = 'tug-shades.mp4'; return; } // can't be kept in memory here: play it straight from the file
+  coolVid.onloadeddata = null; coolVid.preload = 'auto'; coolVid.src = coolURL; coolFit(); if (!$('coolOv').hidden) coolPlay();
 }
 function coolFit() { $('coolOv').classList.toggle('noVid', !coolURL && !coolStill); }
 function coolPlay() { if (!coolURL) return; const p = coolVid.play(); if (p) p.catch(() => {}); }
