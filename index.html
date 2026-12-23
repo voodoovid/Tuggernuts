@@ -3640,7 +3640,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.4.6';
+const VERSION = '2.4.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -3757,7 +3757,13 @@ function drawWasher(c, soap) {
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('click', () => { closetTab = b.dataset.t; renderCloset(); }));
+// Thomas (v2.4.7): leaving the Closet after buying is ONE button. Mid-walk, once something was bought (or the Closet was opened
+// straight from the walk), Back becomes "▶ Walk" and goes right back to the walk instead of to Pause and then Keep walking.
+let closetWalk = false, closetSig = null;
+const closetSigNow = () => [store.get('owned', ''), store.get('paws', 0), store.get('washer', 0), store.get('collar', ''), store.get('hat', '')].join('|');
+const closetToWalk = () => !!(closetFrom !== 'over' && G && !G.demo && G.paused && !G.over && (closetWalk || (closetSig !== null && closetSig !== closetSigNow())));
 function renderCloset(note) {
+  if (closetSig === null) closetSig = closetSigNow();
   const bank = +store.get('bank', 0) || 0, own = owned(); store.set('closetSeen', '1');
   $('bank').textContent = bank.toLocaleString();
   const mk = (box, list, slot) => {
@@ -3788,6 +3794,7 @@ function renderCloset(note) {
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
   for (const r of ['collarRow', 'hatRow', 'extraRow']) $(r).hidden = $(r).dataset.t !== closetTab;
   document.querySelectorAll('.ctabs button').forEach(b => b.classList.toggle('sel', b.dataset.t === closetTab));
+  { const cb = $('cBack'), t = closetToWalk() ? '▶ Walk' : 'Back'; if (cb.textContent !== t) cb.textContent = t; }
   { const box = $('extraRow'), n = +store.get('paws', 0) || 0, full = n >= PAWMAX, afford = bank >= PAWCOST && !full; box.textContent = '';
     const b = document.createElement('button'); b.className = full ? 'own' : afford ? 'buy' : 'locked';
     const top = document.createElement('span'); { const c = document.createElement('canvas'); c.width = 420; c.height = 300; c.className = 'pv'; top.append(c); drawWasher(c, true); }
@@ -3840,7 +3847,7 @@ $('mBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.o
 closetButtons(); shopAlert(null);
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 let closetFrom = '';
-$('cBack').addEventListener('click', () => { const f = closetFrom; closetFrom = ''; if (f === 'over') { renderPromo(); show('over'); } else show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'); });
+$('cBack').addEventListener('click', () => { const f = closetFrom, walk = closetToWalk(); closetFrom = ''; closetWalk = false; closetSig = null; if (walk) { togglePause(); return; } if (f === 'over') { renderPromo(); show('over'); } else show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'); });
 $('toHow').addEventListener('click', () => show('howOv'));
 $('toBoard').addEventListener('click', () => show('boardOv'));
 $('bdBack').addEventListener('click', () => show('menu'));
@@ -4056,7 +4063,7 @@ setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 90000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
-$('bCloset').addEventListener('click', () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); renderCloset(); show('closetOv'); });
+$('bCloset').addEventListener('click', () => { if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; renderCloset(); show('closetOv'); });
 for (const id of ['bPause', 'pMute', 'bCloset']) $(id).addEventListener('click', e => e.currentTarget.blur());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.demo && !G.over && !G.paused) togglePause(); });
 // leaving the screen (app switch, lock, tab change, closing): stop all sound right away
