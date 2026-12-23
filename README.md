@@ -2,7 +2,7 @@
 
 An endless runner about Brian and his huge black dog Tug, who can't pass a wall without jumping on it. Built for phone and browser, in a classic TV cartoon style (original characters).
 
-**Version:** 2.5.0
+**Version:** 2.5.4
 
 **Play:** https://voodoovid.github.io/Tuggernuts/
 
@@ -15,6 +15,8 @@ Open `index.html` in a browser (serve the folder so the music loads, e.g. `pytho
 - Grab treats and bacon. Tennis balls give zoomies: super jumps, double points, and steaks and golden bones up in the sky. Avoid squirrels, cats, puddles, other dogs, hydrants, and the leash pulling tight. You have a few lives.
 - Street events pop up along the way: the mail carrier, sprinklers, the bacon truck, and night walks.
 - Every so often there's a plant. They stop, smoke, and things get weird for a while.
+
+The web version also plays offline: open it once with a connection and `sw.js` saves the game, music and pictures on the device. With a connection it always loads the newest release.
 
 The shared leaderboard works when the game runs as a Claude artifact. Everywhere else (like GitHub Pages) it keeps a top-10 list on each device.
 

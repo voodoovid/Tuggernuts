@@ -3687,7 +3687,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.5.3';
+const VERSION = '2.5.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4110,6 +4110,8 @@ async function checkUpdate() {
   } catch (e) {}
 }
 setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 90000);
+// offline play (web version only): sw.js saves the game and its files after the first visit; the network always comes first
+if (CAN_UPDATE && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bankNow(); });
 $('bPause').addEventListener('click', togglePause);
