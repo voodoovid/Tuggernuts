@@ -19,7 +19,7 @@
 /* Tug in shades (v2.5.5): a phone with the real Tug's video beside big words, looping until the button is tapped */
 #coolOv{background:radial-gradient(circle at 32% 50%,#ffb02e,#ff5c8a 48%,#5b2bd6);grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(18px,5vw,64px);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #coolOv[hidden]{display:none}
-/* Thomas (v2.8.1): the Cool Shades ad, played when Tug gets home, and the gold strip in the Closet */
+/* Thomas (v2.8.2): the Cool Shades ad, played when Tug gets home, and the gold strip in the Closet */
 #adOv{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center;cursor:pointer}#adOv[hidden]{display:none}
 .adBox{position:relative;aspect-ratio:1128/520;width:min(100vw,calc(100dvh*1128/520));container-type:size}.adBox video{width:100%;height:100%;display:block;pointer-events:none}
 #adPill{position:absolute;left:68.75%;top:83.05%;transform:translate(-50%,-50%) scale(var(--s,1));background:#ffd23f;color:#16121a;border:1cqh solid #16121a;border-radius:99cqh;font-weight:800;font-size:7.5cqh;line-height:1;padding:2.6cqh 6cqh;white-space:nowrap}#adPill[hidden]{display:none}
@@ -3911,7 +3911,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.1';
+const VERSION = '2.8.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4088,7 +4088,7 @@ function renderCloset(note) {
     }
   };
   mk($('collarRow'), COLLARS, 'collar'); mk($('hatRow'), HATS, 'hat');
-  // Thomas (v2.8.1): the ultimate goal sits on top of every tab, with one dot per thing still to buy
+  // Thomas (v2.8.2): the ultimate goal sits on top of every tab, with one dot per thing still to buy
   { const bar = $('coolBar'), got = own.includes('eyes:shades'), left = shadesLeft(), tot = [...COLLARS, ...HATS].filter(i => i.cost > 0).length + 2; bar.textContent = '';
     const c = document.createElement('canvas'); c.width = 210; c.height = 150; itemOnly(c, 'eyes', 'shades');
     const b = document.createElement('b'); b.textContent = 'The Coolest:'; const sp = document.createElement('i'), pips = document.createElement('span'); pips.className = 'pips';
@@ -4462,7 +4462,7 @@ const SND = [
 ];
 let sndBus = null, sndN = 0; const sndBuf = {};
 function sndLoad(f) { return sndBuf[f] = sndBuf[f] || fetch(f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).catch(e => { sndBuf[f] = null; throw e; }); }
-// Thomas (v2.8.1): the Cool Shades ad. It plays the first time Tug gets home each day, only until he has the shades, and any tap skips it.
+// Thomas (v2.8.2): the Cool Shades ad. It plays the first time Tug gets home each day, only until he has the shades, and any tap skips it.
 // The picture is tug-ad.mp4 (no sound, no count); the tune and barks are music/tug-ad.mp3; the "N to go" pill is live and jumps on every beat to the end.
 const adVid = $('adVid'), ADSND = 'music/tug-ad.mp3'; let adDone = null, adSrc = null, adAt = 0;
 function adLoad() { if (owned().includes('eyes:shades')) return; if (!adVid.getAttribute('src')) { adVid.preload = 'auto'; adVid.src = 'tug-ad.mp4'; adVid.load(); } if (AC && !muted) sndLoad(ADSND).catch(() => {}); }
