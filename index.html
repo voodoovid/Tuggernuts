@@ -3911,7 +3911,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.8.2';
+const VERSION = '2.8.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4425,7 +4425,8 @@ function showOver(sc, best) {
   const go = () => { show('over');
   // the very first time something can be bought, the walk ends in the Closet (Back returns to this screen)
   if (first) { closetFrom = 'over'; if (promoGoal) closetTab = tabOf(promoGoal.slot); renderCloset('Tug earned treats! Green = he can buy it'); show('closetOv'); } };
-  if (sc > best) coolShow('shades', TOOCOOL, 'New high score!', sc.toLocaleString(), 'See the board', go); else go();
+  // Thomas (v2.8.3): "See the board" must show the board. A first walk is always a high score, so it used to land in the Closet; the Closet visit waits for a walk with no record
+  if (sc > best) coolShow('shades', TOOCOOL, 'New high score!', sc.toLocaleString(), 'See the board', () => show('over')); else go();
 }
 $('play').addEventListener('click', () => startGame());
 $('again').addEventListener('click', () => startGame());
