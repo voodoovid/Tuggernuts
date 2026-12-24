@@ -2302,7 +2302,10 @@ function bossThrow(g, bs) {
   let pk = pick(opts); if (pk === bs.last && Math.random() < .7) pk = pick(opts); bs.last = pk;
   if (bs.n === 1) pk = 'roll';
   if (pk === 'roll') mk(0, 'can');
-  else if (pk === 'lob') mk(0, 'can', { y: GY - 150, vy: -R(120, 260), fy: 1300, bn: .72 });
+  else if (pk === 'lob') { // Thomas (v2.9.8): a high lob used to come down right on Tug at body height, too late to jump and too low to stay under.
+    // Now it is aimed to land 150-210 px in front of his nose, then hops along low (about 35 px at most), so one jump clears it
+    const x0 = bs.x - 70, land = posT(g) + 152 + R(150, 210), rel = -v + Math.min(g.cur || 45, 45), T = Math.max(.35, (x0 - land) / rel);
+    mk(0, 'can', { y: GY - 150, vy: (150 - 650 * T * T) / T, fy: 1300, bn: .38 }); }
   else if (pk === 'mid') mk(0, 'can', { y: GY - R(38, 62) });
   else if (pk === 'volley') { mk(0, 'can'); mk(95, 'can'); mk(190, 'can'); }
   else { mk(0, 'trash'); mk(5, 'can', { y: GY - 44, vx: v * .85 }); }
