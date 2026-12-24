@@ -3602,7 +3602,11 @@ function update(dt) {
     if ((g.spawnT -= dt) <= 0) spawnObs();
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
-    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0 && !calmZone(g, 21)) { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); }
+    if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0) { // Thomas (v3.0.3): no plant right after leaving Pacific Spirit or after any calm stretch
+      const out = g.dist + W + 60 - woodsSpan(g.dist)[1]; // where the plant would appear, past the end of the woods
+      if (calmZone(g, 21) || (out > -2500 && out < 7000)) g.plantHeld = true;
+      else if (g.plantHeld) { g.plantHeld = false; g.plantT = R(12, 18); } // a proper wait once the calm stretch is over, instead of a plant the moment it ends
+      else { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); } }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
     goldBallTick(g, dt);
     if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g, wears('rainbow') ? 19 : 11)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
@@ -4007,7 +4011,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.0.2';
+const VERSION = '3.0.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
