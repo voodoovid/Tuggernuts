@@ -3022,16 +3022,20 @@ function howlNotes() {
   const last = out[out.length - 1]; last.m = 72; last.long = 1;
   return out;
 }
+// Thomas (v3.2.0): "Busker playing needs to be louder". The guitar goes through its own volume (5 times what it was: it peaked at only 13% of full level) and a limiter, so
+// it is loud next to Tug's howls without crackling.
+let BUSK = null;
+function buskBus() { if (!BUSK) { const g = AC.createGain(), c = AC.createDynamicsCompressor(); g.gain.value = 5; c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 8; c.attack.value = .003; c.release.value = .12; g.connect(c); c.connect(master); BUSK = g; } return BUSK; }
 function howlBand(ev, st) { // the busker's guitar: one bar of clicks to count in, then boom-chick
   ev.strum = st % 2 ? -.6 : 1;
-  if (!AC) return; const t = AC.currentTime + .005, bar = Math.floor(st / 8), pos = st % 8;
-  if (bar === 0) { if (pos % 2 === 0) { tone(pos === 0 ? 1500 : 1100, t, .06, 'square', .09); noise(t, .04, .12, master, 4000); } return; }
+  if (!AC) return; const bk = buskBus(), t = AC.currentTime + .005, bar = Math.floor(st / 8), pos = st % 8;
+  if (bar === 0) { if (pos % 2 === 0) { tone(pos === 0 ? 1500 : 1100, t, .06, 'square', .09, bk); noise(t, .04, .12, bk, 4000); } return; }
   if (bar > 6) return;
   const ch = HOWL_CH[Math.min(4, bar - 1)], end = bar === 6;
-  if (end) { if (pos === 0) { tone(mf(ch[0] + 12), t, 1.2, 'triangle', .3); ch[1].forEach((m, i) => tone(mf(m), t + i * .03, 1.4, 'sawtooth', .06)); } return; }
-  if (pos % 4 === 0) { tone(mf(ch[0] + 12), t, .4, 'triangle', .32); tone(mf(ch[0] + 24), t, .25, 'square', .04); }
-  else if (pos % 2 === 0) ch[1].forEach((m, i) => tone(mf(m), t + i * .014, .22, 'sawtooth', .055));
-  else ch[1].slice(1).forEach((m, i) => tone(mf(m + 12), t + i * .01, .09, 'triangle', .035));
+  if (end) { if (pos === 0) { tone(mf(ch[0] + 12), t, 1.2, 'triangle', .3, bk); ch[1].forEach((m, i) => tone(mf(m), t + i * .03, 1.4, 'sawtooth', .06, bk)); } return; }
+  if (pos % 4 === 0) { tone(mf(ch[0] + 12), t, .4, 'triangle', .32, bk); tone(mf(ch[0] + 24), t, .25, 'square', .04, bk); }
+  else if (pos % 2 === 0) ch[1].forEach((m, i) => tone(mf(m), t + i * .014, .22, 'sawtooth', .055, bk));
+  else ch[1].slice(1).forEach((m, i) => tone(mf(m + 12), t + i * .01, .09, 'triangle', .035, bk));
 }
 function howlVoice(ev, n, perfect) {
   if (!AC) return; const t = AC.currentTime + .005, f = mf(n.m), d = n.long ? 1.5 : Math.min(.42, ev.beat * .8);
@@ -4047,7 +4051,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.9';
+const VERSION = '3.2.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
