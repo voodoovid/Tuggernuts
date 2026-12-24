@@ -746,7 +746,7 @@ function walAdd(k, by) { const w = wallet(); w[k] = Math.max(0, (w[k] || 0) + by
 const hasOf = it => it.cur ? wallet()[it.cur] : (+store.get('bank', 0) || 0), needOf = it => it.cur ? it.n : it.cost, locked = it => it.id === 'shades' && shadesLeft() > 0, canPay = it => it.id === 'shades' ? false : hasOf(it) >= needOf(it); // the shades are never for sale
 // Thomas (v2.4.1): golden bones must look like golden bones, not a star: the star is only a marker that goldIc() swaps for the game's own golden bone picture
 let GOLDURL = '';
-let STEAKURL = '', LEAFURL = '';
+let STEAKURL = '', LEAFURL = ''; let ROCKN = 0;
 // v2.9.5: the plant emoji looked like a fern, so it becomes the game's own marijuana leaf too
 function goldIc(el) { if (!el) return; const tx = el.textContent; if (!/🌟|🥩|🌿/.test(tx)) return;
   try { const mk = k => { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, k); return c.toDataURL(); };
@@ -1339,7 +1339,10 @@ function drawItem(it, t) {
     ctx.strokeStyle = '#ffe0cc'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let x = -14; x <= 14; x += 4) ctx.lineTo(x, Math.sin(x * .4) * 3); ctx.stroke();
     ctx.restore();
   } else if (it.k === 'steak') {
-    ctx.rotate(Math.sin(t * 3 + it.x) * .2); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+    // Thomas: burgers rock back and forth in the air, all at the same speed, each a little behind the one before, so a row ripples like a wave.
+    // Still in the Closet and Pause pictures (those draw with t = 0).
+    if (it.ph == null) it.ph = (ROCKN++ % 1000) * .55;
+    ctx.rotate(t ? Math.sin(t * 4.2 - it.ph) * .3 : 0); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
     // Thomas (v3.1.1), after three T-bones: "hamburger is unmistakable". The 'steak' treat is drawn and named as a burger (the key stays 'steak'
     // so saved wallets carry over). Thin inside lines so the green lettuce, yellow cheese and brown patty show at the small price size.
     ctx.scale(1.08, 1.08); ctx.lineWidth = 2.2;
