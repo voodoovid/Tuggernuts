@@ -1315,16 +1315,21 @@ function drawItem(it, t) {
     ctx.restore();
   } else if (it.k === 'steak') {
     ctx.rotate(Math.sin(t * 3 + it.x) * .2); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
-    // Thomas (v2.9.3): a T-bone. Cream fat rim, two red lobes (big strip loin, small tenderloin) and a white T-shaped bone between them
-    const tb = () => { ctx.moveTo(-18, -9); ctx.bezierCurveTo(-17, -16, 14, -17, 18, -10); ctx.bezierCurveTo(21, -3, 14, 6, 8, 11); ctx.bezierCurveTo(4, 15, -3, 15, -7, 11); ctx.bezierCurveTo(-13, 6, -20, 0, -18, -9); };
-    P('#f3dcc0', tb);
+    // Thomas (v2.9.3, bolder in this pass: "more T-boney"): a T-bone seen from above. Wide at the top, tapering to a tail; cream fat rim;
+    // dark red meat in two lobes (big strip loin left, small tenderloin right); a fat white T-shaped bone with knobby ends that pokes out past the meat
+    ctx.scale(1.12, 1.12);
+    const tb = () => { ctx.moveTo(-17, -8); ctx.bezierCurveTo(-17, -13, 15, -13, 16, -8); ctx.bezierCurveTo(19, -1, 12, 7, 7, 12); ctx.bezierCurveTo(4, 16, -2, 16, -5, 12); ctx.bezierCurveTo(-11, 7, -19, 0, -17, -8); };
+    P('#f6e2c4', tb);
     ctx.save(); ctx.beginPath(); tb(); ctx.clip();
-    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-15, -6); ctx.bezierCurveTo(-15, 0, -9, 6, -4, 10); ctx.bezierCurveTo(-1, 12, 1, 11, 1, 8); ctx.lineTo(1, -6); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(7, -6); ctx.lineTo(15, -6); ctx.bezierCurveTo(16, -2, 12, 3, 7, 7); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#e8836f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-11, -2); ctx.quadraticCurveTo(-7, 2, -3, 5); ctx.moveTo(-8, -4); ctx.quadraticCurveTo(-5, -1, -2, 1); ctx.stroke();
+    ctx.fillStyle = '#b3261e'; ctx.beginPath(); ctx.moveTo(-14, -5); ctx.bezierCurveTo(-14, 0, -8, 6, -4, 10); ctx.bezierCurveTo(-2, 12, -1, 11, -1, 9); ctx.lineTo(-1, -5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(8, -5); ctx.lineTo(13.5, -5); ctx.bezierCurveTo(14.5, -1, 11, 4, 8, 7); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#e06a55'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-11, -2); ctx.quadraticCurveTo(-8, 2, -4, 5); ctx.moveTo(-8, -4); ctx.quadraticCurveTo(-6, -1, -3, 1); ctx.stroke();
     ctx.restore();
-    ctx.lineWidth = 2; ctx.strokeStyle = OL;
-    P('#fffdf5', () => { ctx.moveTo(-14, -13); ctx.lineTo(15, -13); ctx.quadraticCurveTo(17.5, -10.5, 15, -8); ctx.lineTo(7, -8); ctx.lineTo(6, 8); ctx.quadraticCurveTo(4, 10.5, 2, 8); ctx.lineTo(1, -8); ctx.lineTo(-14, -8); ctx.quadraticCurveTo(-16.5, -10.5, -14, -13); });
+    ctx.lineWidth = 2.6; ctx.strokeStyle = OL;
+    P('#fffef8', () => { // the T: a crossbar with two knobs at each end, and a thick stem with a rounded foot
+      ctx.moveTo(-15, -14.5); ctx.bezierCurveTo(-21, -17.5, -23, -11, -19.5, -10); ctx.bezierCurveTo(-23, -8, -20, -2.5, -15, -5.5);
+      ctx.lineTo(0, -5.5); ctx.lineTo(.5, 9); ctx.bezierCurveTo(.5, 14, 6.5, 14, 6.5, 9); ctx.lineTo(7, -5.5); ctx.lineTo(15, -5.5);
+      ctx.bezierCurveTo(20, -2.5, 23, -8, 19.5, -10); ctx.bezierCurveTo(23, -11, 21, -17.5, 15, -14.5); ctx.closePath(); });
   } else if (it.k === 'gold') {
     const gl = .5 + .5 * Math.sin(t * 7);
     ctx.save(); ctx.fillStyle = `rgba(255,215,64,${.3 + gl * .3})`; ctx.beginPath(); ctx.arc(0, 0, 26 + gl * 6, 0, 7); ctx.fill(); ctx.restore();
@@ -3981,7 +3986,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.8';
+const VERSION = '2.9.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
