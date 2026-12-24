@@ -4023,7 +4023,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.3';
+const VERSION = '3.1.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4161,7 +4161,12 @@ function drawWasher(c, soap) {
 }
 // v3.1.3 (Thomas, iPhone: from Pause, a tap on Collars or Extras dropped back to Pause): a tab answers the touch itself, not only the click that phones make up
 // afterwards, and for a moment after a tab tap nothing can close the Closet (tabAt). The outside-tap close below goes by where the finger was, not by the event target.
-var tabAt = -1e9, ovAt = -1e9;
+var tabAt = -1e9, ovAt = -1e9, eatClick = false;
+// A button that acts the moment the finger lands (Pause, the Closet pill, the shades ad) opens a new screen under the thumb. The click the phone makes up when
+// the finger lifts must not press whatever is there now. It is swallowed once; the next touch clears the flag.
+document.addEventListener('pointerdown', () => { eatClick = false; }, true);
+document.addEventListener('click', e => { if (eatClick && e.isTrusted && e.detail) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+const fresh = e => e.isTrusted && performance.now() - ovAt < 600; // a jump tap that lands as the card pops up is not an answer
 document.querySelectorAll('.ctabs button').forEach(b => { const go = () => { tabAt = performance.now(); if (closetTab !== b.dataset.t) { closetTab = b.dataset.t; renderCloset(); } };
   b.addEventListener('click', go); b.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); go(); }); });
 // Thomas (v2.4.7): leaving the Closet after buying is ONE button. Mid-walk, once something was bought (or the Closet was opened
@@ -4347,8 +4352,8 @@ $('bgPrev').addEventListener('click', e => { e.stopPropagation(); BGP--; renderB
 $('bgNext').addEventListener('click', e => { e.stopPropagation(); BGP++; renderBadges(); fitAll(); });
 $('bgBack').addEventListener('click', () => { if (BG_FROM === 'pauseOv' && G && G.paused) return show('pauseOv'); renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
-$('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
-$('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
+$('homeGo').addEventListener('click', e => { if (fresh(e)) return; const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
+$('homeStop').addEventListener('click', e => { if (fresh(e)) return; const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
 $('toHist').addEventListener('click', () => { unlock(); renderMissions(true); show('missionsOv'); });
 $('pMiss').addEventListener('click', () => { renderMissions(); show('missionsOv'); });
@@ -4579,8 +4584,8 @@ function showOver(sc, best) {
   if (sc > best) coolShow('shades', TOOCOOL, 'New high score!', sc.toLocaleString(), 'See the board', () => show('over')); else go();
 }
 $('play').addEventListener('click', () => startGame());
-$('again').addEventListener('click', () => startGame());
-$('toMenu').addEventListener('click', () => show('menu'));
+$('again').addEventListener('click', e => { if (!fresh(e)) startGame(); });
+$('toMenu').addEventListener('click', e => { if (!fresh(e)) show('menu'); });
 $('resume').addEventListener('click', togglePause);
 // Thomas: the Beta button in Settings (menu and Pause) opens its own screen, where any mini game or painting can be started
 let BETAQ = null;
@@ -4636,7 +4641,8 @@ adVid.addEventListener('playing', () => { // the sound starts with the picture, 
 // Thomas (v2.8.7): "pause on the last screen until there is an entry by player of either skip or shop now"
 adVid.addEventListener('ended', () => { if (adOn) adHeld = performance.now(); }); adVid.addEventListener('error', adEnd);
 function adShop() { adEnd(); if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; closetTab = 'extra'; renderCloset(); show('closetOv'); } // the Closet's "▶ Walk" brings the home choice back
-$('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; const r = document.querySelector('.adBox').getBoundingClientRect(); // Thomas (v3.0.1): Shop Now "needs much larger touch area": the whole bottom-left corner of the picture counts, so a near miss does not skip
+$('adOv').addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); });
+$('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; eatClick = true; const r = document.querySelector('.adBox').getBoundingClientRect(); // Thomas (v3.0.1): Shop Now "needs much larger touch area": the whole bottom-left corner of the picture counts, so a near miss does not skip
   if (!adLook && (e.target.closest('#adShop') || (e.clientX < r.left + r.width * .36 && e.clientY > r.top + r.height * .58))) adShop(); else adEnd(); });
 addEventListener('keydown', e => { if (!adOn) return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() - adAt > 500) adEnd(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) adEnd(); });
@@ -4726,7 +4732,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bankN
 // so the two pills at the top act the moment they are touched. The click that may follow is ignored; Enter and screen readers still come in as a click.
 function press(el, fn) {
   let at = -1e9;
-  el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); at = performance.now(); unlock(); fn(); });
+  el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); at = performance.now(); unlock(); fn(); eatClick = true; });
   el.addEventListener('touchend', e => e.preventDefault()); // no late click on the screen that just opened under the thumb
   el.addEventListener('click', e => { if (!e.detail || performance.now() - at > 1500) fn(); });
 }
