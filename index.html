@@ -429,7 +429,7 @@ claude-share{display:inline-block;margin-top:10px}
 .menuFoot,.menuFoot .ver{font-size:14px}
 #settings .opts button,#sReset{font-size:clamp(19px,2.2vw,24px)}
 #resetNote{font-size:clamp(17px,2vw,21px)}
-#quit{font-size:clamp(20px,2.3vw,26px)}
+#pauseOv #quit{font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink);background:#fff;margin-top:calc(var(--u)*1);align-self:center} /* Thomas (v3.0.7): back on Pause, under the Closet, away from Keep walking */
 .setFoot,.setFoot .ver,#sCred{font-size:16px}
 #mTag{font-size:clamp(18px,2.1vw,22px)}
 .mTabs button{font-size:clamp(19px,2.2vw,24px)}
@@ -557,7 +557,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
     <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases everything on this device.</span></div>
-    <div class="setBack"><button id="quit" hidden>Quit to title</button><button id="sBack" class="big">Back</button></div>
+    <div class="setBack"><button id="sBack" class="big">Back</button></div>
     <p class="small setFoot">Version <span class="ver"></span><button id="sCred">Credits</button></p>
   </div>
 </div>
@@ -630,6 +630,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div class="pzLeft">
         <div id="pShelf" class="shelf" role="button" aria-label="Tug's closet"><i class="dr l"></i><div class="shIn"><div class="shRow" id="shA"></div><div class="shRow" id="shB"></div><div class="shRow" id="shC"></div></div><i class="dr r"></i></div>
         <button id="pCloset">🦴 Closet</button>
+        <button id="quit">🏠 Main menu</button>
       </div>
       <div class="pzSide">
         <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
@@ -4013,7 +4014,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.0.6';
+const VERSION = '3.0.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4366,7 +4367,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
   });
 }
 const midWalk = () => !!(G && !G.demo && G.paused && !G.over);
-function show(id) { $('pzBeta').hidden = !BETA; if (id === 'settings') { $('quit').hidden = !midWalk(); $('pBeta').hidden = midWalk() || !BETA; } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
+function show(id) { $('pzBeta').hidden = !BETA; if (id === 'settings') { $('pBeta').hidden = midWalk() || !BETA; } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
