@@ -310,7 +310,7 @@ claude-share{display:inline-block;margin-top:10px}
 #closetOv .shop.big6 .nm{font-size:1em;font-weight:900;min-height:0;line-height:1.05;white-space:nowrap}
 #closetOv .shop.big6 .perk{font-size:calc(var(--u)*2.2);min-height:2.3em;line-height:1.15;white-space:pre;font-weight:800}
 #closetOv #hatRow .rain .nm{white-space:pre;line-height:1}#closetOv #hatRow .rain .perk{min-height:0}
-#closetOv .shop.big6 button small{font-size:calc(var(--u)*2.7);font-weight:900;opacity:1;white-space:nowrap;line-height:1.1}
+#closetOv .shop.big6 button small{font-size:calc(var(--u)*2.7);font-weight:900;opacity:1;white-space:nowrap;line-height:1.1}#closetOv .shop.big6 button small.lng{font-size:calc(var(--u)*2.25);letter-spacing:-.02em}
 #closetOv .shop.big6 button.locked small{opacity:.6}
 #closetOv .shop.big6 button small.ask{background:#35c46a;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:.1em .5em;animation:seeTug .8s ease-in-out infinite}
 /* Thomas: make it clear that a tap shows Tug wearing it */
@@ -702,10 +702,10 @@ const COLLARS = [
   // The ball cap (50) is the one that sells on the first walk. Treats come in at about 430 a lap.
   { id: 'red', name: 'Red', cost: 0, c: '#e23b3b' }, { id: 'green', name: 'Green', cost: 120, c: '#3fae45' },
   { id: 'spiked', name: 'Spiked', cost: 400, c: '#2a2a33' }, { id: 'gold', name: 'Gold', cost: 900, c: '#ffcc33' },
-  { id: 'blue', name: 'Blue', cost: 1500, c: '#3a7bff' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 30 }];
+  { id: 'blue', name: 'Blue', cost: 1500, c: '#3a7bff' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 55 }];
 const HATS = [
   { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 50 }, { id: 'bandana', name: 'Bandana', cost: 250 },
-  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 55 }, { id: 'raincoat', name: 'Lost Raincoat', cost: 4000, cur: 'gold', n: 20 }]; // Thomas: the raincoat is the top prize
+  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 120 }, { id: 'raincoat', name: 'Lost Raincoat', cost: 4000, cur: 'gold', n: 45 }]; // Thomas: the raincoat is the top prize
 // Thomas (v2.7.6): Cool Shades, the last prize of all. They sit in their own slot (worn with a collar and a hat).
 // Thomas (v2.7.8): they are "Tug's Cool Shades" and cannot be bought: they are FREE the moment every collar and hat is owned (cost is only their rank, above the raincoat).
 const EYES = [{ id: 'shades', name: 'Tug’s Cool Shades', cost: 5000 }];
@@ -730,7 +730,8 @@ function tugCoat(up) {
   ctx.restore();
 }
 // Thomas (v2.3.4): the top items are not bought with treats. Raincoat = golden bones, crown = steaks, rainbow collar = bacon (Thomas: steaks, not catches).
-// Thomas: about 2-3 round trips for the rainbow collar, 3-4 for the crown, 4-5 for the raincoat. A lap yields roughly 13 bacon, 16 steaks, 5 golden bones (bot, v2.3.4)
+// Thomas (v3.1.0): "Top prizes should take more $$$ to buy": 55 bacon, 120 steaks, 45 golden bones (were 30 / 55 / 20), about 4, 6 and 8 round trips.
+// A lap yields roughly 14 bacon, 20-22 steaks, 5-6 golden bones (bot, v3.0.9; mini games now add some). What a player has collected is kept.
 // The wallet counts what Tug has collected over all walks and not yet spent (cost stays as the item's rank in the shop)
 const CUR = { treat: { ic: '🦴', one: 'Treat', many: 'Treats', k: 'bone' }, bacon: { ic: '🥓', one: 'Bacon', many: 'Bacon', k: 'bacon' }, steak: { ic: '🥩', one: 'Steak', many: 'Steaks', k: 'steak' }, gold: { ic: '🌟', one: 'Golden bone', many: 'Golden bones', k: 'gold' } };
 let WAL = null;
@@ -4014,7 +4015,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.0.9';
+const VERSION = '3.1.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4181,7 +4182,7 @@ function renderCloset(note, asking) {
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Lost\nRaincoat' : it.name; // two big lines
       const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || ''; if (pk.textContent.includes('🌿')) { const sp = document.createElement('span'); sp.textContent = pk.textContent; pk.textContent = ''; pk.append(sp); goldIc(sp); }
-      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); ask(slot + ':' + it.id, st); goldIc(st);
+      const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); if (st.textContent.length > 8) st.classList.add('lng'); ask(slot + ':' + it.id, st); goldIc(st);
       if (on) b.setAttribute('aria-current', 'true');
       b.append(top, nm, pk, st);
       if (TUG3) { const see = document.createElement('small'); see.className = 'see'; see.textContent = '👀 See Tug'; b.append(see); }
