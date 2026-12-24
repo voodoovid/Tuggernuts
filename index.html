@@ -2606,6 +2606,17 @@ function doSwitch(g) {
 }
 // The shuffled list of mini games still to play ('mgQ', kept on the device so it carries over between walks). Takes the first one that is allowed
 // right now and saves the rest; an empty list is shuffled afresh from all six, never starting with the game that was played last
+// Thomas (v3.1.6, "Kid hasn't thrown the ball in days"): the truck and mail were owed first every lap, so with a mini game each way there was no room left
+// and fetch, sprinklers and night walks almost never came up (0 in 16 simulated laps). Now the truck is still owed once a lap, and the rest come from
+// a shuffled list of mail, fetch, sprinklers and night walk kept on the device (evQ), every one once before the list is shuffled again
+const STREETEV = ['mail', 'fetch', 'sprinkler', 'night'];
+function evNext(ok) {
+  let q = []; try { q = JSON.parse(store.get('evQ', '[]')) || []; } catch (e) {}
+  q = q.filter((k, i) => STREETEV.includes(k) && q.indexOf(k) === i);
+  if (!q.length) { q = STREETEV.slice(); for (let i = q.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [q[i], q[j]] = [q[j], q[i]]; } }
+  const k = q.find(e => ok.includes(e)); if (!k) return null;
+  q.splice(q.indexOf(k), 1); store.set('evQ', JSON.stringify(q)); return k;
+}
 function mgNext(ok) {
   let q = []; try { q = JSON.parse(store.get('mgQ', '[]')) || []; } catch (e) {}
   q = q.filter((k, i) => MINI.includes(k) && q.indexOf(k) === i);
@@ -2629,8 +2640,8 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   g.evN = (g.evN || 0) + 1;
   // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first once the leg's mini game is done
   if (!g.lapEv || g.lapEv.lap !== (g.lap || 0)) g.lapEv = { lap: g.lap || 0, seen: [] };
-  const owe = ['truck', 'mail'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
-  const k = force ? force : mk ? mk : owe.length ? owe[0] : pick(rest);
+  const owe = ['truck'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
+  const k = force ? force : mk ? mk : owe.length && (g.lapEv.seen.length > 1 || homeward(g)) ? owe[0] : (!force && evNext(rest)) || (owe.length ? owe[0] : pick(rest));
   g.lapEv.seen.push(k); g.lastEv = k; if (mk) g.miniLeg = leg;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
@@ -2648,7 +2659,7 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   g.ev = ev;
 }
 function endEvent(g) {
-  const ev = g.ev; g.ev = null; g.evT = R(16, 24);
+  const ev = g.ev; g.ev = null; g.evT = R(9, 14); // v3.1.6: was 16-24 sec, which left room for only about 3 events a lap
   if (!g.over && !g.demo) { if (ev.k === 'park' && ev.phase !== 'gate') mprog('dogpark'); if (ev.k === 'mail' && !ev.hit) mprog('mail'); }
   if (ev.k === 'park' || isMini(ev)) { g.park = null; jumpLabel(); g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
   const bonus = { mail: 150, sprinkler: 100, night: 200, park: 250 }[ev.k];
@@ -3758,7 +3769,7 @@ function update(dt) {
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
     if (!g.ev && !g.demo && g.evT > 3) { const leg = (g.lap || 0) * 2 + (homeward(g) ? 1 : 0); if (leg > 0 && g.miniLeg !== leg && !inWoods(g.dist)) g.evT = 3; } // v2.8.4: a leg's mini game comes early in the leg, so it is never squeezed out before the park or home
-    if (!g.ev) { if (g.chase <= 0 && !high(g) && !g.boss && (g.evT -= dt) <= 0 && !calmZone(g, 17) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
+    if (!g.ev) { if (!high(g) && !g.boss && (g.evT -= dt) <= 0 && g.chase <= 0 && !calmZone(g, 17) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
