@@ -3556,7 +3556,7 @@ function startWacky(g) {
     setTimeout(() => G && G.fx.includes('swap') && pop(posB(G) + 40, G.b.y - 120, pick(['Woof?', 'Arf arf!', 'Who\'s a good boy?']), '#fff', 20), 1200);
   } else {
     if (k.startsWith('paint:')) { const p = k.slice(6); if (g.paint !== p) { g.paint = p; g.paintK = 0; } store.set('paint', p); g.fx = ['paint'].concat(Math.random() < .4 ? [pick(['wobble', 'slow'])] : []); }
-    else g.fx = [k].concat(Math.random() < .4 ? [pick(extra.filter(e => e !== k))] : []);
+    else g.fx = [k].concat(k === 'slow' || Math.random() < .4 ? [pick(extra.filter(e => e !== k))] : []); // Thomas (v3.1.9): "never just do slow down, always combine slow down with another effect"
     banner('Whoa, dude...', g.fx.map(e => fxName(g, e)).join(' · '), '#c58cff', 2.4);
   }
   g.lastFx = g.fx.slice().sort().join();
@@ -4047,7 +4047,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.8';
+const VERSION = '3.1.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
