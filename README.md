@@ -8,7 +8,7 @@ An endless runner about Brian and his huge black dog Tug, who can't pass a wall 
 
 ## How to play
 
-Open `index.html` in a browser (serve the folder so the music loads, e.g. `python3 -m http.server`). A short tutorial runs before the first walk each time you open the game.
+Open `index.html` in a browser (serve the folder so the music loads, e.g. `python3 -m http.server`). A short tutorial runs on the first walk ever on a device.
 
 - **Jump:** tap almost anywhere on the screen (or the big Jump button), click, or press Space. Press again in the air to double jump.
 - You always control Tug. Jump onto walls for points and boosts; chain wall-to-wall jumps for a combo multiplier. Big walls or 3-combos drag Brian along for the ride.

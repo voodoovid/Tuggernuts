@@ -4011,7 +4011,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.0.3';
+const VERSION = '3.0.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4370,12 +4370,11 @@ const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
   { name: 'Double jump', key: 'Press jump again in the air', touch: 'Tap again in the air' }
 ];
-// Thomas (v2.3.8): the jump training shows once per visit. Losing and playing again, or continuing a walk, skips it;
-// opening the game again (or coming back after AWAY ms) shows it on the next new walk.
-const AWAY = 10 * 60 * 1000;
-let TRAINED = false, awayAt = 0;
-try { TRAINED = sessionStorage.getItem('tug.trained') === '1'; sessionStorage.removeItem('tug.trained'); } catch (e) {} // set only by the auto update's own reload
-document.addEventListener('visibilitychange', () => { if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt >= AWAY) TRAINED = false; });
+// Thomas (v3.0.4): "If a player has played before, don't do the learning every time you start the walk." The jump training runs only until it has been
+// finished once on this device. Players with treats, a score or Closet items from before count as trained. Settings > Reset game erases it all, so it comes back.
+let TRAINED = store.get('tut', '') === '1' || +store.get('bank', 0) > 0 || +store.get('best', 0) > 0 || !!store.get('owned', '');
+const AWAY = 10 * 60 * 1000; let awayAt = 0; // away this long: the auto update may also reload from Walk's over
+document.addEventListener('visibilitychange', () => { if (document.hidden) awayAt = Date.now(); });
 // the real start of a walk: straight away, or when the training ends
 function walkOff(g) {
   g.tut = null; $('bJump').classList.remove('off'); g.spawnT = 1.5; g.wallT = .6;
@@ -4677,10 +4676,9 @@ function applyUpdate() {
   if (!NEWV || UPDATING || !canReload()) return;
   if (sessionStorage.getItem('tug.tried') === NEWV) { NEWV = null; return; } // tried once already, don't loop
   sessionStorage.setItem('tug.tried', NEWV);
-  if (TRAINED) sessionStorage.setItem('tug.trained', '1'); // still the same visit: no second training
   const n = nick.value.trim().slice(0, 16); if (n) store.set('name', n); // a name typed but not used yet
   UPDATING = true; $('updOv').hidden = false; // blocks taps, so a walk can't start and then be cut off when the new page arrives
-  setTimeout(() => { window.stop(); UPDATING = false; NEWV = null; $('updOv').hidden = true; try { sessionStorage.removeItem('tug.trained'); } catch (e) {} }, 8000); // no luck: play on
+  setTimeout(() => { window.stop(); UPDATING = false; NEWV = null; $('updOv').hidden = true; }, 8000); // no luck: play on
   const u = new URL(location.href); u.searchParams.set('v', NEWV); location.replace(u.href);
 }
 async function checkUpdate(now) {
