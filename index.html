@@ -646,7 +646,7 @@ claude-share{display:inline-block;margin-top:10px}
 {
 const cv = document.getElementById('c'); let ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
-const H = 450, GY = 392, BX = 70, HZ = 318;
+const H = 450, GY = 392, BX = 70, HZ = 318, SKYTOP = 62, ZJ1 = 1.06, ZJ2 = 1.32; // zoomies: the first jump is a little higher, the second a lot (it was 1.18 for both), so burgers fit between the two below the HUD
 const FONT = '"Luckiest Guy","Arial Black",sans-serif';
 const OL = '#16121a', BLK = '#1d1d26', SKIN = '#ffd83a', STUB = '#d9b56a', HAIR = '#4a2a12', SHIRT = '#ff7a3d', PANTS = '#3f6fd8';
 let W = 800, S = 1, DPR = 1;
@@ -705,7 +705,7 @@ const COLLARS = [
   { id: 'blue', name: 'Blue', cost: 1500, c: '#3a7bff' }, { id: 'rainbow', name: 'Rainbow', cost: 2000, c: 'rainbow', cur: 'bacon', n: 55 }];
 const HATS = [
   { id: 'none', name: 'No hat', cost: 0 }, { id: 'cap', name: 'Ball cap', cost: 50 }, { id: 'bandana', name: 'Bandana', cost: 250 },
-  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 120 }, { id: 'raincoat', name: 'Lost Raincoat', cost: 4000, cur: 'gold', n: 45 }]; // Thomas: the raincoat is the top prize
+  { id: 'party', name: 'Party hat', cost: 600 }, { id: 'crown', name: 'Crown', cost: 2500, cur: 'steak', n: 100 }, { id: 'raincoat', name: 'Lost Raincoat', cost: 4000, cur: 'gold', n: 45 }]; // Thomas: the raincoat is the top prize
 // Thomas (v2.7.6): Cool Shades, the last prize of all. They sit in their own slot (worn with a collar and a hat).
 // Thomas (v2.7.8): they are "Tug's Cool Shades" and cannot be bought: they are FREE the moment every collar and hat is owned (cost is only their rank, above the raincoat).
 const EYES = [{ id: 'shades', name: 'Tug’s Cool Shades', cost: 5000 }];
@@ -731,6 +731,7 @@ function tugCoat(up) {
 }
 // Thomas (v2.3.4): the top items are not bought with treats. Raincoat = golden bones, crown = steaks, rainbow collar = bacon (Thomas: steaks, not catches).
 // Thomas (v3.1.0): "Top prizes should take more $$$ to buy": 55 bacon, 120 steaks, 45 golden bones (were 30 / 55 / 20), about 4, 6 and 8 round trips.
+// v3.1.2: burgers need a double jump, so fewer are caught (about 28 appear a lap, a fair player gets 15-17): the crown is 100 burgers, still about 6 round trips.
 // A lap yields roughly 14 bacon, 20-22 steaks, 5-6 golden bones (bot, v3.0.9; mini games now add some). What a player has collected is kept.
 // The wallet counts what Tug has collected over all walks and not yet spent (cost stays as the item's rank in the shop)
 const CUR = { treat: { ic: '🦴', one: 'Treat', many: 'Treats', k: 'bone' }, bacon: { ic: '🥓', one: 'Bacon', many: 'Bacon', k: 'bacon' }, steak: { ic: '🥩', one: 'Burger', many: 'Burgers', k: 'steak' }, gold: { ic: '🌟', one: 'Golden bone', many: 'Golden bones', k: 'gold' } };
@@ -2006,7 +2007,7 @@ function drawHUD(g) {
   if (g.combo >= 2 && !g.park) { T('Wall combo ×' + g.combo, cx, hy, 26, '#7fe0ff', 'center', HUDW); hy += 32; }
   if (g.zoom > 0) {
     if (g.park) hy += 58;
-    T('ZOOMIES! Super jumps · points ×2', cx, hy, 20, '#d8f03a', 'center', HUDW);
+    T('ZOOMIES! Double jump · points ×2', cx, hy, 20, '#d8f03a', 'center', HUDW);
     ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#fff', () => RR(cx - 80, hy + 16, 160, 10, 5));
     ctx.fillStyle = '#d8f03a'; ctx.fillRect(cx - 78, hy + 18, 156 * Math.min(1, g.zoom / (wears("rainbow") ? 16 : 8)), 6);
     hy += 46;
@@ -2474,10 +2475,17 @@ function spawnWall() {
   const tugMode = !g.demo && g.who === 'tug';
   g.wallT = (x - x0) / Math.max(220, g.speed) + (g.chase > 0 ? R(.15, .5) : tugMode ? R(.7, 1.8) : R(2, 3.5));
 }
-// zoomies-only sky treats, up high where only super jumps reach comfortably
+// zoomies-only sky treats: golden bones a zoomies jump can reach, burgers that need the double jump
+// Thomas (v3.1.2): "shouldn't burgers be high only? They should really require a double jump to get." A row of burgers sits just above
+// what one zoomies jump from the ground can reach in the weather of the moment (skyReach), and never off the top of the screen. Snow and
+// wind make one jump float that high anyway, so the pickup also asks for the second jump (or a jump off a wall), see dblUp().
+function skyReach(g) { const j = 820 * wxMul(g, 'j') * ZJ1 * (g.wet && !grips(g) ? (coat() ? .96 : .88) : 1); return j * j / (4000 * wxMul(g, 'gv')) + 106; }
+const dblUp = g => g.d.jumps >= 2 || (!g.d.ground && !!g.d.jw);
 function spawnSky(g) {
   const k = Math.random() < .35 ? 'gold' : 'steak', n = k === 'gold' ? 1 : 3, base = R(230, 310);
-  for (let i = 0; i < n; i++) g.items.push({ k, x: W + 40 + i * 56, y: GY - base - (n > 1 ? Math.sin(i / (n - 1) * Math.PI) * 30 : 0) });
+  if (k === 'steak') { const y = Math.max(SKYTOP, GY - skyReach(g) - 18); for (let i = 0; i < n; i++) g.items.push({ k, x: W + 40 + i * 56, y });
+    g.skyNo = 1.4; g.skyT = R(1.5, 1.9); return; } // a row every 1.5-1.9 s, so Tug can land and go again; nothing new on the ground where he comes down
+  for (let i = 0; i < n; i++) g.items.push({ k, x: W + 40 + i * 56, y: GY - base });
   g.skyT = R(.9, 1.4);
 }
 // Thomas (v2.5.5): a rare golden ball. About 1 walk in 3 has one early on, long walks get one now and then. It only comes with nothing
@@ -2515,7 +2523,7 @@ function act(a) {
 }
 function doJump(g, who, ai) {
   if (who === 'brian') { const b = g.b; if (b.ground) { b.vy = -720; b.ground = false; if (!ai) sfx('jump'); } }
-  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? 1.18 : 1) * (g.wet && !grips(g) ? (coat() ? .96 : .88) : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
+  else { const d = g.d; if (d.ground || (!ai && d.jumps < 2)) { if (d.ground) d.jw = d.y < GY - 20; /* off a wall */ d.vy = (d.ground ? -820 : -680) * wxMul(g, 'j') * (g.zoom > 0 ? (d.ground ? ZJ1 : ZJ2) : 1) * (g.wet && !grips(g) ? (coat() ? .96 : .88) : 1); d.jumps++; d.ground = false; g.jbuf = 0; if (!ai) sfx(d.jumps > 1 ? 'jump2' : 'jump'); } else if (!ai) g.jbuf = .13; }
 }
 addEventListener('keydown', e => {
   if (ROT || LOCKED) return;
@@ -3601,7 +3609,8 @@ function update(dt) {
   if (g.hadStop && !g.stop) { // Thomas (v2.7.0): after a stop (park sign, real-Tug board, home) the trail ahead is clear, so Tug never walks straight into an animal
     g.hadStop = false; const tx = posT(g); g.obs = g.obs.filter(o => o.x + o.w < tx + 30); g.spawnT = Math.max(g.spawnT || 0, 2.4); } // nothing left ahead, and nothing new for 2.4 sec
   if (spd > 0 && !g.over && !g.tut && !g.park && !g.boss) {
-    if ((g.spawnT -= dt) <= 0) spawnObs();
+    g.skyNo = Math.max(0, (g.skyNo || 0) - dt);
+    if ((g.spawnT -= dt) <= 0 && !(g.skyNo > 0 && g.skyNo < .9)) spawnObs(); // skyNo: no new animal where a double jump for burgers comes down
     if ((g.wallT -= dt) <= 0) spawnWall();
     if ((g.itemT -= dt) <= 0) spawnItem();
     if (!g.demo && g.wacky <= 0 && (g.plantT -= dt) <= 0) { // Thomas (v3.0.3): no plant right after leaving Pacific Spirit or after any calm stretch
@@ -3713,12 +3722,13 @@ function update(dt) {
   if (!g.over) {
     const bb = boxB(g), tb = boxT(g), mgn = wears('blue') && !g.demo && !g.park;
     for (const it of g.items) {
-      if (mgn && it.k !== 'plant') { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tug
+      if (mgn && it.k !== 'plant' && (it.k !== 'steak' || dblUp(g))) { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tug
       const ib = [it.x - 14, it.y - 14, it.x + 14, it.y + 14];
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
+      if (it.k === 'steak' && !g.demo && !(touch(tb) && dblUp(g))) { if (touch(tb) && !it.said) { it.said = 1; pop(it.x, it.y + 44, 'Double jump!', '#ffd23f', 22); } continue; } // burgers: second jump only
       if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0 && !g.park) { it.got = true; mprog('plant'); startSmoke(g); } continue; }
-      if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = wears('rainbow') ? 16 : 8; banner(wears('rainbow') ? '🌈 ZOOMIES ×2!' : 'ZOOMIES!', 'Super jumps · grab the sky treats!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
+      if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = wears('rainbow') ? 16 : 8; banner(wears('rainbow') ? '🌈 ZOOMIES ×2!' : 'ZOOMIES!', 'Double jump · grab the burgers!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
       if (it.k === 'gball') { const p = 500 * mult(g); g.score += p; addTreats(g, 20); earn(g); sfx('life'); if (anyFx(g)) windDown(g); g.items = g.items.filter(i => i !== it); g.stop = { k: 'cool', t: 0, pts: p }; continue; }
@@ -4013,7 +4023,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.1';
+const VERSION = '3.1.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
