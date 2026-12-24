@@ -542,7 +542,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="hTiles">
       <div><canvas data-p="cat" width="240" height="150"></canvas><span>Cat?</span><b>Tap</b></div>
       <div><canvas data-p="wall" width="240" height="150"></canvas><span>Wall?</span><b>Tap</b></div>
-      <div><canvas data-p="steak" width="240" height="150"></canvas><span>Steak?</span><b>Tap Tap</b></div>
+      <div><canvas data-p="steak" width="240" height="150"></canvas><span>Burger?</span><b>Tap Tap</b></div>
       <div><canvas data-p="park" width="240" height="150"></canvas><span>Dog park?</span><b>Tap</b></div>
       <div><canvas data-p="boss" width="240" height="150"></canvas><span>Raccoon?</span><b>Tap</b></div>
       <div><canvas data-p="plant" width="240" height="150"></canvas><span>Plant?</span><b class="uh">Uh-oh</b></div>
@@ -733,7 +733,7 @@ function tugCoat(up) {
 // Thomas (v3.1.0): "Top prizes should take more $$$ to buy": 55 bacon, 120 steaks, 45 golden bones (were 30 / 55 / 20), about 4, 6 and 8 round trips.
 // A lap yields roughly 14 bacon, 20-22 steaks, 5-6 golden bones (bot, v3.0.9; mini games now add some). What a player has collected is kept.
 // The wallet counts what Tug has collected over all walks and not yet spent (cost stays as the item's rank in the shop)
-const CUR = { treat: { ic: '🦴', one: 'Treat', many: 'Treats', k: 'bone' }, bacon: { ic: '🥓', one: 'Bacon', many: 'Bacon', k: 'bacon' }, steak: { ic: '🥩', one: 'Steak', many: 'Steaks', k: 'steak' }, gold: { ic: '🌟', one: 'Golden bone', many: 'Golden bones', k: 'gold' } };
+const CUR = { treat: { ic: '🦴', one: 'Treat', many: 'Treats', k: 'bone' }, bacon: { ic: '🥓', one: 'Bacon', many: 'Bacon', k: 'bacon' }, steak: { ic: '🥩', one: 'Burger', many: 'Burgers', k: 'steak' }, gold: { ic: '🌟', one: 'Golden bone', many: 'Golden bones', k: 'gold' } };
 let WAL = null;
 function wallet() {
   if (WAL) return WAL;
@@ -752,7 +752,7 @@ function goldIc(el) { if (!el) return; const tx = el.textContent; if (!/🌟|�
   try { const mk = k => { const c = document.createElement('canvas'); c.width = 128; c.height = 96; itemPic(c, k); return c.toDataURL(); };
     if (!GOLDURL) GOLDURL = mk('gold'); if (!STEAKURL) STEAKURL = mk('steak');
     if (!LEAFURL) { const c = document.createElement('canvas'); c.width = 112; c.height = 96; weedLeaf(c.getContext('2d'), 56, 78, 70); LEAFURL = c.toDataURL(); } } catch (e) { return; }
-  const M = { '🌟': [GOLDURL, 'golden bone'], '🥩': [STEAKURL, 'steak'], '🌿': [LEAFURL, 'plant'] };
+  const M = { '🌟': [GOLDURL, 'golden bone'], '🥩': [STEAKURL, 'burger'], '🌿': [LEAFURL, 'plant'] };
   el.textContent = '';
   tx.split(/(🌟|🥩|🌿)/).forEach(t => { if (M[t]) { const im = document.createElement('img'); im.className = t === '🌿' ? 'gbIc lfIc' : 'gbIc'; im.alt = M[t][1]; im.src = M[t][0]; el.append(im); } else if (t) el.append(t); }); }
 const priceTxt = it => it.id === 'shades' ? '🔒 ' + shadesLeft() + ' to go' : CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
@@ -1340,21 +1340,16 @@ function drawItem(it, t) {
     ctx.restore();
   } else if (it.k === 'steak') {
     ctx.rotate(Math.sin(t * 3 + it.x) * .2); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
-    // Thomas, third pass (the wide bone on a red wedge "looks like underwear"): a plump, lopsided slab tilted on the plate. Fat rim all the way
-    // round, marbled dark red meat, and the T-shaped bone INSIDE the meat: top along the upper edge, stem between the big loin (left) and the small tenderloin
-    ctx.rotate(-.32); ctx.scale(1.12, 1.12);
-    const slab = () => { ctx.moveTo(-15, -11); ctx.bezierCurveTo(-6, -15, 9, -14, 16, -10); ctx.bezierCurveTo(22, -6, 21, 3, 16, 8); ctx.bezierCurveTo(12, 12, 6, 11, 2, 12); ctx.bezierCurveTo(-5, 15, -15, 15, -19, 8); ctx.bezierCurveTo(-23, 1, -21, -8, -15, -11); };
-    P('#f8e6c8', slab);
-    ctx.save(); ctx.beginPath(); slab(); ctx.clip();
-    ctx.save(); ctx.translate(-.5, .3); ctx.scale(.76, .7); ctx.fillStyle = '#a82a22'; ctx.beginPath(); slab(); ctx.fill(); ctx.restore(); // meat, leaving the fat rim
-    ctx.strokeStyle = '#f3c9b4'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath(); // marbling
-    ctx.moveTo(-14, -1); ctx.quadraticCurveTo(-11, 3, -7, 3); ctx.moveTo(-12, 6); ctx.quadraticCurveTo(-8, 9, -3, 7); ctx.moveTo(-9, -3); ctx.quadraticCurveTo(-6, -1, -4, 1); ctx.moveTo(10, 0); ctx.quadraticCurveTo(13, 2, 13, 5); ctx.stroke();
-    ctx.restore();
-    ctx.lineWidth = 1.6; ctx.strokeStyle = '#6a3a22';
-    P('#fffaf0', () => { ctx.moveTo(-12, -9.5); ctx.bezierCurveTo(-4, -11.5, 8, -11, 14, -8.5); ctx.bezierCurveTo(16, -7, 15, -4.5, 13, -4.5); ctx.lineTo(7.5, -5.5);
-      ctx.bezierCurveTo(7, -1, 7.5, 3, 6.5, 6.5); ctx.bezierCurveTo(5.5, 9.5, 2, 9, 2, 6); ctx.bezierCurveTo(2.5, 2, 2.5, -2, 2, -6); ctx.lineTo(-11.5, -5);
-      ctx.bezierCurveTo(-14.5, -5, -15, -8.5, -12, -9.5); });
-    ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
+    // Thomas (v3.1.1), after three T-bones: "hamburger is unmistakable". The 'steak' treat is drawn and named as a burger (the key stays 'steak'
+    // so saved wallets carry over). Thin inside lines so the green lettuce, yellow cheese and brown patty show at the small price size.
+    ctx.scale(1.08, 1.08); ctx.lineWidth = 2.2;
+    P('#e8a84c', () => { ctx.moveTo(-15, 9); ctx.lineTo(15, 9); ctx.quadraticCurveTo(16, 15, 10, 15); ctx.lineTo(-10, 15); ctx.quadraticCurveTo(-16, 15, -15, 9); }); // bottom bun
+    P('#7a4322', () => RR(-17, 3, 34, 7, 3.5)); // patty
+    P('#ffd23f', () => { ctx.moveTo(-17, -.5); ctx.lineTo(17, -.5); ctx.lineTo(17, 3); ctx.lineTo(10, 3); ctx.lineTo(5, 8); ctx.lineTo(0, 3); ctx.lineTo(-17, 3); ctx.closePath(); }); // cheese with a corner hanging down
+    P('#5fd13a', () => { ctx.moveTo(-19, -5); ctx.lineTo(19, -5); for (let x = 19; x > -19; x -= 7.6) ctx.quadraticCurveTo(x - 3.8, 3.5, x - 7.6, -1.5); ctx.lineTo(-19, -5); ctx.closePath(); }); // frilly lettuce
+    P('#e8a84c', () => { ctx.moveTo(-17, -5); ctx.bezierCurveTo(-17, -20, 17, -20, 17, -5); ctx.closePath(); }); // top bun
+    ctx.save(); ctx.fillStyle = '#fff6dc'; for (const [sx, sy] of [[-8, -11], [0, -14], [8, -11], [-3, -8.5], [5, -8]]) { ctx.beginPath(); ctx.ellipse(sx, sy, 1.7, 1.05, .4, 0, 7); ctx.fill(); } ctx.restore();
+    ctx.lineWidth = 3.5;
   } else if (it.k === 'gold') {
     const gl = .5 + .5 * Math.sin(t * 7);
     ctx.save(); ctx.fillStyle = `rgba(255,215,64,${.3 + gl * .3})`; ctx.beginPath(); ctx.arc(0, 0, 26 + gl * 6, 0, 7); ctx.fill(); ctx.restore();
@@ -4015,7 +4010,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.0';
+const VERSION = '3.1.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -5004,7 +4999,7 @@ function drawLock(now, dt) {
 
 /* ---------- How to play (Thomas, v2.4.1): one button. A little walk where every tap, anywhere on the card, makes Tug jump ---------- */
 const HOWSEQ = [ // what comes along, and what the screen says about it
-  { k: 'cat', q: 'Cat? Tap.' }, { k: 'wall', q: 'Wall? Tap.' }, { k: 'ball', q: 'Ball? Tap.' }, { k: 'steak', q: 'Steak? Tap tap.' } ];
+  { k: 'cat', q: 'Cat? Tap.' }, { k: 'wall', q: 'Wall? Tap.' }, { k: 'ball', q: 'Ball? Tap.' }, { k: 'steak', q: 'Burger? Tap tap.' } ];
 const HGY = 268, HTX = 60; // ground line and Tug's place in the scene, which is 300 units tall
 let HOW = null;
 function paintOn(c, fn) { const main = ctx; ctx = c.getContext('2d'); try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; fn(c); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = main; } }
