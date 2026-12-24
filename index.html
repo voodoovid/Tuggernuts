@@ -4044,7 +4044,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.6';
+const VERSION = '3.1.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4660,12 +4660,12 @@ adVid.addEventListener('playing', () => { // the sound starts with the picture, 
 });
 // Thomas (v2.8.7): "pause on the last screen until there is an entry by player of either skip or shop now"
 adVid.addEventListener('ended', () => { if (adOn) { adHeld = performance.now(); $('adAgain').hidden = false; } });
-// Thomas (v3.1.6): "When tug cool shade video ends, have a replay button pop up"
+// Thomas (v3.1.7): "When tug cool shade video ends, have a replay button pop up"
 function adAgain() { if (!adOn) return; adHeld = 0; adAt = performance.now(); $('adAgain').hidden = true; $('adPill').hidden = true; if (adSrc) { try { adSrc.stop(); } catch (e) {} adSrc = null; } try { adVid.currentTime = 0; } catch (e) {} adVid.play().catch(() => adEnd()); } adVid.addEventListener('error', adEnd);
 function adShop() { adEnd(); if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; closetTab = 'extra'; renderCloset(); show('closetOv'); } // the Closet's "▶ Walk" brings the home choice back
 $('adOv').addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); });
 $('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; eatClick = true; const r = document.querySelector('.adBox').getBoundingClientRect(); // Thomas (v3.0.1): Shop Now "needs much larger touch area": the whole bottom-left corner of the picture counts, so a near miss does not skip
-  // Thomas (v3.1.6): "limit where skip video is triggered", "But don't make the skip area too small": Skip owns the bottom-right corner as Shop Now owns the bottom-left; a tap on the picture does nothing
+  // Thomas (v3.1.7): "limit where skip video is triggered", "But don't make the skip area too small": Skip owns the bottom-right corner as Shop Now owns the bottom-left; a tap on the picture does nothing
   const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, on = id => !!e.target.closest(id);
   if (!adLook && (on('#adShop') || (fx < .36 && fy > .58))) adShop();
   else if (adHeld && (on('#adAgain') || (fx > .38 && fx < .54 && fy > .74))) adAgain();
