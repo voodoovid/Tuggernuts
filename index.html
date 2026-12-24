@@ -4007,7 +4007,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.0.0';
+const VERSION = '3.0.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4581,9 +4581,9 @@ const SND = [
 let sndBus = null, sndN = 0; const sndBuf = {};
 function sndLoad(f) { return sndBuf[f] = sndBuf[f] || fetch(f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).catch(e => { sndBuf[f] = null; throw e; }); }
 // Thomas (v2.8.2): the Cool Shades ad. It plays the first time Tug gets home each day, only until he has the shades, and any tap skips it.
-// The picture is tug-ad.mp4 (no sound, no count); the tune and barks are music/tug-ad.mp3; the "N to go" pill is live and jumps on every beat to the end.
+// The picture is tug-ad-2.mp4 (no sound, no count); the tune and barks are music/tug-ad.mp3; the "N to go" pill is live and jumps on every beat to the end.
 const adVid = $('adVid'), ADSND = 'music/tug-ad.mp3'; let adDone = null, adSrc = null, adAt = 0, adHeld = 0;
-function adLoad() { if (owned().includes('eyes:shades')) return; if (!adVid.getAttribute('src')) { adVid.preload = 'auto'; adVid.src = 'tug-ad.mp4'; adVid.load(); } if (AC && !muted) sndLoad(ADSND).catch(() => {}); }
+function adLoad() { if (owned().includes('eyes:shades')) return; if (!adVid.getAttribute('src')) { adVid.preload = 'auto'; adVid.src = 'tug-ad-2.mp4'; adVid.load(); } if (AC && !muted) sndLoad(ADSND).catch(() => {}); }
 function adDue() { return !owned().includes('eyes:shades') && store.get('adDay', '') !== today() && adVid.readyState >= 3 && !document.hidden; }
 function adPill() { if (!adOn) return; const bb = ((adHeld ? 15.444 + (performance.now() - adHeld) / 1000 : adVid.currentTime) - 9.504) / .594 + .02; /* after the last frame the pill keeps jumping at the song's pace */ $('adPill').hidden = bb < 4; $('adPill').style.setProperty('--s', 1 + .24 * Math.max(0, 1 - (bb % 1) * 3)); requestAnimationFrame(adPill); }
 function adPlay(done) {
@@ -4602,7 +4602,8 @@ adVid.addEventListener('playing', () => { // the sound starts with the picture, 
 // Thomas (v2.8.7): "pause on the last screen until there is an entry by player of either skip or shop now"
 adVid.addEventListener('ended', () => { if (adOn) adHeld = performance.now(); }); adVid.addEventListener('error', adEnd);
 function adShop() { adEnd(); if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; closetTab = 'extra'; renderCloset(); show('closetOv'); } // the Closet's "▶ Walk" brings the home choice back
-$('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; if (e.target.closest('#adShop')) adShop(); else adEnd(); });
+$('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; const r = document.querySelector('.adBox').getBoundingClientRect(); // Thomas (v3.0.1): Shop Now "needs much larger touch area": the whole bottom-left corner of the picture counts, so a near miss does not skip
+  if (e.target.closest('#adShop') || (e.clientX < r.left + r.width * .36 && e.clientY > r.top + r.height * .58)) adShop(); else adEnd(); });
 addEventListener('keydown', e => { if (!adOn) return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() - adAt > 500) adEnd(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) adEnd(); });
 setTimeout(adLoad, 8000);
