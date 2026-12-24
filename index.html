@@ -1965,13 +1965,13 @@ function drawHUD(g) {
   T(String(Math.floor(g.score)), 16, 30, 34, '#fff');
   for (let i = 0; i < Math.max(g.lives, 3); i++) heart(30 + i * 30, 66, 1.15, i < g.lives ? '#ff3b5c' : '#ffffff55');
   ctx.save(); ctx.translate(26, 96); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore();
-  T('× ' + g.treats, 42, 97, 18, '#fff');
+  T('× ' + g.treats, 42, 97, 21, '#fff');
   { const sk = g.streak || 0, sl = stkLvl(g), nx = STK[sl], c = sl > 1 ? '#ffd23f' : '#7fe0ff'; // combo meter
-    T((sl ? '×' + (1 + sl) + ' ' : '') + 'Streak ' + sk, 16, 124, 17, sl ? c : '#fff');
+    T((sl ? '×' + (1 + sl) + ' ' : '') + 'Streak ' + sk, 16, 123, 20, sl ? c : '#fff');
     ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 138, 96, 9, 4.5));
     const f = nx ? Math.min(1, (sk - (sl ? STK[sl - 1] : 0)) / (nx - (sl ? STK[sl - 1] : 0))) : 1; ctx.fillStyle = c; ctx.beginPath(); RR(18, 140, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
   { const hx = homeX(g.lap || 0), h0 = g.lap ? hx - XN * XS : 0, f = Math.max(0, Math.min(1, (g.dist + posT(g) + 100 - h0) / (hx - h0))); // the walk home: lap number and how far round the loop
-    T('🏠 Lap ' + ((g.lap || 0) + 1), 16, 166, 16, '#fff');
+    T('🏠 Lap ' + ((g.lap || 0) + 1), 16, 164, 20, '#fff');
     ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 179, 96, 9, 4.5)); ctx.fillStyle = '#7dff8a'; ctx.beginPath(); RR(18, 181, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
   if (g.paused) return; // Thomas: paused, so no banners, timers or street names behind the menu
   const cx = W / 2; let hy = 30 + HUDY;
@@ -1992,22 +1992,22 @@ function drawHUD(g) {
   if (g.boss && g.boss.phase !== 'out') { const bs = g.boss, bw = Math.min(220, HUDW - 20); T('🦝 Giant raccoon', cx, hy, 22, '#f2f2f2', 'center', HUDW); hy += 18;
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('#333', () => RR(cx - bw / 2, hy, bw, 14, 6)); if (bs.hp > 0) P('#e0464a', () => RR(cx - bw / 2 + 2, hy + 2, (bw - 4) * bs.hp / bs.max, 10, 4)); ctx.restore(); hy += 30; }
   if (g.wx && !g.park) { const w = WX[g.wx.k]; T(w.ic + ' ' + w.nm.replace('!', '') + ' ' + Math.max(1, Math.ceil(g.wx.dur - g.wx.t)) + ' sec · ' + w.hud, cx, hy, 20, w.c, 'center', HUDW); hy += 26; }
-  if (g.paws > 0 && !g.tut) T('🧼 Clean paws ' + Math.ceil(g.paws) + ' sec · no slipping', cx, hy, 18, '#8fd0ff', 'center', HUDW);
+  if (g.paws > 0 && !g.tut) T('🧼 Clean paws ' + Math.ceil(g.paws) + ' sec', cx, hy, 22, '#8fd0ff', 'center', HUDW);
   if (g.wacky > 0) {
     const x = W - 16;
     const hue = `hsl(${(g.t * 200) % 360},90%,65%)`, f = Math.max(0, Math.min(1, g.wacky / (g.wackyMax || 12)));
     ctx.save(); ctx.translate(0, Math.max(0, HUDR + 16 - 128));
     T('Wacky ' + Math.ceil(g.wacky) + ' sec', x, 128, 24, hue, 'right');
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(x - 130, 144, 130, 10, 5)); ctx.fillStyle = hue; ctx.beginPath(); RR(x - 130 + 2, 146, Math.max(0, 126 * f), 6, 3); ctx.fill(); ctx.restore();
-    T(wears('bandana') ? 'Points ×3' : 'Points ×2', x, 170, 16, '#fff', 'right'); if (wears('bandana')) weedLeaf(ctx, x - 92, 174, 17);
-    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(fxName(g, e), x, 192 + i * 20, 15, '#fff', 'right'));
+    T(wears('bandana') ? 'Points ×3' : 'Points ×2', x, 172, 21, '#fff', 'right'); if (wears('bandana')) weedLeaf(ctx, x - 118, 176, 19);
+    g.fx.filter(e => e !== 'swap').forEach((e, i) => T(fxName(g, e), x, 198 + i * 25, 20, '#fff', 'right'));
     ctx.restore();
   }
   if (g.banner) {
     const a = Math.min(1, g.banner.t * 3), sc = 1 + Math.max(0, g.banner.t - (g.banner.max - .25)) * 2;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * .38); ctx.scale(sc, sc);
     T(g.banner.text, 0, 0, 46, g.banner.c || '#ffd23f', 'center');
-    if (g.banner.sub) T(g.banner.sub, 0, 40, 19, '#fff', 'center');
+    if (g.banner.sub) T(g.banner.sub, 0, 44, 25, '#fff', 'center', g.wacky > 0 ? W - 330 : W - 40);
     ctx.restore();
   }
   if (g.paused) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, H); }
@@ -2184,7 +2184,7 @@ function drawGhost(g) {
   const i = g.pt * 10, a = GHOST.d[Math.floor(i)], b = GHOST.d[Math.floor(i) + 1];
   // Thomas: the ghost is a race against your best run's score. It runs ahead when that run had more points
   // at this moment, falls behind when you're beating it, and its walk ends where that run ended.
-  if (!a) { const best = GHOST.s || 0; if (g.score < best) T('👻 Beat your best: ' + Math.round(best - g.score).toLocaleString() + ' to go', 14, 122, 15, '#e8f4ff', 'left'); else T('👻 New best run!', 14, 122, 15, '#7dff8a', 'left'); return; }
+  if (!a) { const best = GHOST.s || 0; if (g.score < best) T('👻 Beat your best: ' + Math.round(best - g.score).toLocaleString() + ' to go', 14, 122, 19, '#e8f4ff', 'left'); else T('👻 New best run!', 14, 122, 19, '#7dff8a', 'left'); return; }
   const f = b ? i % 1 : 0, gy = a[1] + ((b ? b[1] : a[1]) - a[1]) * f;
   let gs = a[2] == null ? null : a[2] + (((b && b[2] != null) ? b[2] : a[2]) - a[2]) * f;
   if (gs == null) gs = (GHOST.s || 0) * i / GHOST.d.length; // best runs saved before 1.5.8 have no score track: assume a steady pace
@@ -2750,12 +2750,12 @@ function drawParkTopDown(g, ev) {
   if (ev.phase === 'count') {
     ctx.fillStyle = 'rgba(22,18,26,.35)'; ctx.fillRect(0, 0, W, H);
     const py = Math.min(HUDY, 60);
-    T(mgLvText(ev), W / 2, 17 + py, 15, '#fff', 'center'); T('DOG PARK SHORTCUT', W / 2, 50 + py, 38, '#7dff8a', 'center', HUDW);
+    T(mgLvText(ev), W / 2, 16 + py, 20, '#fff', 'center'); T('DOG PARK SHORTCUT', W / 2, 50 + py, 38, '#7dff8a', 'center', HUDW);
     T('TAP TO AVOID DOGPARKERS', W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
-    T('⇅  tap screen to switch sides', W / 2, 128 + py, 18, '#fff', 'center', HUDW);
+    T('⇅  Tap = switch sides', W / 2, 131 + py, 26, '#fff', 'center', HUDW); // Thomas (v2.9.7): the small instruction lines are much bigger everywhere, with fewer words
     T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 340, 72, '#fff', 'center');
   }
-  if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + ' sec', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
+  if (ev.phase === 'run') { const py = Math.min(HUDY, 60); T('Dog park ' + Math.max(0, Math.ceil(ev.run)) + ' sec', W / 2, 30 + py, 24, '#7dff8a', 'center', HUDW); T('Tap = switch sides', W / 2, 60 + py, 23, '#fff', 'center', HUDW); }
 }
 function drawParkGate(g, ev) {
   // side view: the gate rolls in, Tug lunges for it
@@ -2817,16 +2817,16 @@ function miniTap(g, ev) { if (ev.phase === 'run') (MGX[ev.k] ? MGX[ev.k].tap : e
 function miniResult(ev) { // big result words over the scene
   const r = ev.res; if (!r || ev.phase !== 'exit') return; const a = Math.min(1, ev.pt * 4), k = 1 + Math.max(0, .25 - ev.pt) * 1.6;
   ctx.save(); ctx.globalAlpha = a * .3; ctx.fillStyle = '#16121a'; ctx.fillRect(-60, -60, W + 120, H + 120); ctx.globalAlpha = a;
-  ctx.translate(W / 2, 150); ctx.scale(k, k); T(r.t, 0, 0, 44, r.c, 'center', W - 60); if (r.s) T(r.s, 0, 44, 21, '#fff', 'center', W - 60); ctx.restore();
+  ctx.translate(W / 2, 150); ctx.scale(k, k); T(r.t, 0, 0, 44, r.c, 'center', W - 60); if (r.s) T(r.s, 0, 46, 26, '#fff', 'center', W - 60); ctx.restore();
 }
 function miniCount(ev, title, c, line, hint) {
   if (ev.phase !== 'count') return;
   ctx.fillStyle = 'rgba(22,18,26,.4)'; ctx.fillRect(-60, -60, W + 120, H + 120);
   const py = Math.min(HUDY, 60);
-  T(mgLvText(ev), W / 2, 17 + py, 15, '#fff', 'center'); T(title, W / 2, 50 + py, 40, c, 'center', HUDW);
+  T(mgLvText(ev), W / 2, 16 + py, 20, '#fff', 'center'); T(title, W / 2, 50 + py, 40, c, 'center', HUDW);
   T(line, W / 2, 96 + py, 30, '#ffd23f', 'center', HUDW);
-  T(hint, W / 2, 128 + py, 18, '#fff', 'center', HUDW);
-  T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 186 + py, 70, '#fff', 'center');
+  T(hint, W / 2, 131 + py, 26, '#fff', 'center', HUDW);
+  T(String(Math.max(1, Math.ceil(3 - ev.pt))), W / 2, 202 + py, 70, '#fff', 'center');
 }
 function miniFxDraw(ev) { for (const f of ev.fx) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / f.max); T(f.ch, f.x, f.y, 26, f.c, 'center'); ctx.restore(); } }
 // the street behind both close-ups: a row of house fronts with big windows, a fence and the sidewalk. Returns the windows
@@ -3051,9 +3051,9 @@ function drawHowl(g, ev) {
     pawIcon(x, LY, n.long ? 23 : 19, n.st === 3 ? '#8a8794' : n.long ? '#ffd23f' : '#fff8e7', -Math.PI / 2 + Math.sin(n.b * 7) * .12); ctx.restore(); }
   if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, TX + 6, LY + 46 - (0.55 - ev.fb.t) * 14, 22, ev.fb.c, 'center'); ctx.restore(); }
   miniFxDraw(ev);
-  if (ev.sing > .25) { const m = tugPt(L.x0, ty, s, rot, 108 + 64 * Math.cos(hr) + 10 * Math.sin(hr), -70 + 64 * Math.sin(hr) - 10 * Math.cos(hr)); T(ev.singSlow ? 'WOOF! WOOF! WOOF!' : 'WOOF!', m[0] + 34, m[1] - 4 - (1 - ev.sing) * 10, 15 + ev.sing * 7, '#fff', 'center'); }
-  if (run) { const py = Math.min(HUDY, 60); T('🎵 Howl-Along', W / 2, 30 + py, 24, '#ffb86b', 'center', HUDW); T(ev.bt < 4 * ev.beat ? 'Get ready… tap when a paw lands in the ring' : 'Beats ' + ev.hits + ' of ' + ev.notes.length + (ev.choir > 0 ? ' · ' + Math.min(5, ev.choir) + (ev.choir > 1 ? ' dogs' : ' dog') + ' singing along' : ''), W / 2, 58 + py, 16, '#fff', 'center', HUDW); }
-  miniCount(ev, 'HOWL-ALONG', '#ffb86b', 'TAP ON THE BEAT', '🐾  tap when a paw print lands in the ring');
+  if (ev.sing > .25) { const m = tugPt(L.x0, ty, s, rot, 108 + 64 * Math.cos(hr) + 10 * Math.sin(hr), -70 + 64 * Math.sin(hr) - 10 * Math.cos(hr)); T(ev.singSlow ? 'WOOF! WOOF! WOOF!' : 'WOOF!', m[0] + 34, m[1] - 4 - (1 - ev.sing) * 10, 20 + ev.sing * 8, '#fff', 'center'); }
+  if (run) { const py = Math.min(HUDY, 60); T('🎵 Howl-Along', W / 2, 30 + py, 24, '#ffb86b', 'center', HUDW); T(ev.bt < 4 * ev.beat ? 'Get ready…' : 'Beats ' + ev.hits + ' of ' + ev.notes.length + (ev.choir > 0 ? ' · ' + Math.min(5, ev.choir) + (ev.choir > 1 ? ' dogs' : ' dog') : ''), W / 2, 60 + py, 23, '#fff', 'center', HUDW); }
+  miniCount(ev, 'HOWL-ALONG', '#ffb86b', 'TAP ON THE BEAT', '🐾  Tap when a paw hits the ring');
   miniResult(ev);
 }
 
@@ -3155,10 +3155,10 @@ function drawTow(g, ev) {
     ctx.save(); ctx.translate(mx - bw / 2 - 22, my); ctx.scale(.62, .62); muttHead({ c: BLK, c2: '#0f0f15', ear: 'flop' }); ctx.restore();
     ctx.save(); ctx.translate(mx + bw / 2 + 22, my); ctx.scale(-.62, .62); muttHead({ c: rv.c, c2: rv.c2, ear: rv.ear, mad: 1 }); ctx.restore();
     ctx.restore();
-    if (run) { T(Math.max(0, Math.ceil(ev.run)) + ' sec', mx, my + 28, 19, ev.run < 3.5 ? '#ff9a9a' : '#fff', 'center');
+    if (run) { T(Math.max(0, Math.ceil(ev.run)) + ' sec', mx, my + 29, 23, ev.run < 3.5 ? '#ff9a9a' : '#fff', 'center');
       const f = Math.floor(g.t * 8) % 2, z = 1 + Math.sin(g.t * 18) * .06; ctx.save(); ctx.translate(mx, my + 62); ctx.scale(z, z); T('TAP! TAP! TAP!', 0, 0, 30, f ? '#ffd23f' : '#ff5c8a', 'center', HUDW); ctx.restore();
-      if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 4); T(ev.fb.text, mx, my + 94, 18, ev.fb.c, 'center', HUDW); ctx.restore(); } } }
-  miniCount(ev, 'TUG-OF-WAR', '#ffd23f', 'TAP AS FAST AS YOU CAN', 'Drag ' + rv.nm + ' over the line before the time runs out');
+      if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 4); T(ev.fb.text, mx, my + 96, 23, ev.fb.c, 'center', HUDW); ctx.restore(); } } }
+  miniCount(ev, 'TUG-OF-WAR', '#ffd23f', 'TAP AS FAST AS YOU CAN', 'Drag ' + rv.nm + ' over the line');
   miniResult(ev);
 }
 // the lead-in on the street: the busker, or the other dog with the stick, rolls in from the right and reaches Tug as the view cuts in
@@ -3182,10 +3182,10 @@ function mgBar(title, c, f, fill, label) { // title, a bar and a line under it, 
   const py = Math.min(HUDY, 60), bw = Math.min(300, HUDW - 40), mx = W / 2, my = 62 + py;
   T(title, mx, 26 + py, 24, c, 'center', HUDW);
   ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; P('rgba(22,18,26,.6)', () => RR(mx - bw / 2, my - 9, bw, 18, 9)); if (f > .02) P(fill, () => RR(mx - bw / 2 + 2, my - 7, (bw - 4) * Math.min(1, f), 14, 7)); ctx.restore();
-  if (label) T(label, mx, my + 26, 18, '#fff', 'center', HUDW);
+  if (label) T(label, mx, my + 29, 24, '#fff', 'center', HUDW);
   return my;
 }
-function tapTapTap(g, y) { const f = Math.floor(g.t * 8) % 2, z = 1 + Math.sin(g.t * 18) * .06; ctx.save(); ctx.translate(W / 2, y); ctx.scale(z, z); T('TAP! TAP! TAP!', 0, 0, 28, f ? '#ffd23f' : '#ff5c8a', 'center', HUDW); ctx.restore(); }
+function tapTapTap(g, y) { const f = Math.floor(g.t * 8) % 2, z = 1 + Math.sin(g.t * 18) * .06; ctx.save(); ctx.translate(W / 2, y); ctx.scale(z, z); T('TAP! TAP! TAP!', 0, 0, 32, f ? '#ffd23f' : '#ff5c8a', 'center', HUDW); ctx.restore(); }
 
 /* ----- Dig! (quick tapping): something is buried. Every tap digs deeper, past an old boot and a can to bones and, at the bottom,
    a golden bone, until Brian's patience runs out and he pulls Tug away ----- */
@@ -3251,10 +3251,10 @@ function drawDig(g, ev) {
   for (let i = 0; i < ev.got; i++) digThing(DIG_ITEMS[i][1], hx + 84 + i * 30, SY - 22 - (i === ev.got - 1 && ev.fb ? Math.sin(ev.fb.t * 8) * 6 : 0), .8, 1);
   if (gold) for (let i = 0; i < 4; i++) { const a = g.t * 4 + i * 1.57; T('✦', hx + 84 + 6 * 30 + Math.cos(a) * 22, SY - 26 + Math.sin(a) * 14, 16, '#ffd23f', 'center'); }
   miniFxDraw(ev);
-  if (run) { const my = mgBar('Dig!', '#e0a868', ev.run / 9, ev.run < 3 ? '#ff7a7a' : '#7dff8a', 'Brian\'s patience · ' + Math.max(0, Math.ceil(ev.run)) + ' sec'); ctx.save(); ctx.translate(Math.max(150, hx - 250) - W / 2, 0); tapTapTap(g, SY + 70); ctx.restore();
+  if (run) { const my = mgBar('Dig!', '#e0a868', ev.run / 9, ev.run < 3 ? '#ff7a7a' : '#7dff8a', 'Brian waits ' + Math.max(0, Math.ceil(ev.run)) + ' sec'); ctx.save(); ctx.translate(Math.max(150, hx - 250) - W / 2, 0); tapTapTap(g, SY + 70); ctx.restore();
     if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 4); T(ev.fb.text, hx + 150, SY - 62 - (1 - ev.fb.t) * 10, 22, ev.fb.c, 'center'); ctx.restore(); }
-    T(Math.round(ev.dk * 100) + '% deep', hx, Math.min(H - 14, SY + hd + 30), 16, '#fff', 'center'); }
-  miniCount(ev, 'DIG!', '#e0a868', 'TAP AS FAST AS YOU CAN', 'Dig down to the golden bone before Brian pulls Tug away');
+    T(Math.round(ev.dk * 100) + '% deep', hx, Math.min(H - 16, SY + hd + 32), 23, '#fff', 'center'); }
+  miniCount(ev, 'DIG!', '#e0a868', 'TAP AS FAST AS YOU CAN', 'Dig to the golden bone');
   miniResult(ev);
 }
 
@@ -3319,7 +3319,7 @@ function drawShake(g, ev) {
     const my = mgBar('💦 Shake It Off', '#7fe0ff', ev.mudK / 100, '#8a6a48', 'Mud ' + Math.round(Math.max(0, ev.mudK)) + '% · tap as the ring lands');
     if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, L.cx, L.cy - RT * .8 - 18 - (.55 - ev.fb.t) * 12, 22, ev.fb.c, 'center'); ctx.restore(); } }
   if (ev.wince > 0 && run) T(pick(['Hey!', 'Tug!', 'Not on me!'].slice(ev.splat % 3, ev.splat % 3 + 1)), L.bx, GS - 172 * s, 20, '#fff', 'center');
-  miniCount(ev, 'SHAKE IT OFF', '#7fe0ff', 'TAP IN TIME', '💦  tap each time the ring lands on Tug');
+  miniCount(ev, 'SHAKE IT OFF', '#7fe0ff', 'TAP IN TIME', '💦  Tap when the ring hits Tug');
   miniResult(ev);
 }
 
@@ -3375,7 +3375,7 @@ function drawHyd(g, ev) {
   // the hydrant, a little farther every round
   const land = L.hx + Math.max(-1, Math.min(1, ev.off / .5)) * (L.hx - L.ox) * .75, hitNow = shot && ev.ok && ev.stT > .42;
   drawHydrant(L.hx, GS + 12, s * 1.15, hitNow ? Math.sin(g.t * 40) * .05 : 0);
-  T((3 + ev.rd * 2) + ' m', L.hx, GS + 36, 16, '#fff', 'center');
+  T((3 + ev.rd * 2) + ' m', L.hx, GS + 38, 23, '#fff', 'center');
   if (shot) { // the arc
     const k = Math.min(1, ev.stT / .42), ex = ev.ok ? L.hx - 4 : land, ey = ev.ok ? GS - 26 * s : GS + 14, ax = (L.ox + ex) / 2, ay = L.oy - 50 - Math.abs(ex - L.ox) * .3, tail = Math.max(0, (ev.stT - .7) / .4);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = OL; const path = () => { ctx.beginPath(); for (let i = 0; i <= 24; i++) { const u = tail + (k - tail) * i / 24, x = (1 - u) * (1 - u) * L.ox + 2 * u * (1 - u) * ax + u * u * ex, y = (1 - u) * (1 - u) * L.oy + 2 * u * (1 - u) * ay + u * u * ey; ctx[i ? 'lineTo' : 'moveTo'](x, y); } };
@@ -3391,10 +3391,10 @@ function drawHyd(g, ev) {
     ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; P('#3a3340', () => RR(x0, my - 12, bw, 24, 8));
     P('#7dff8a', () => ctx.rect(x0 + (ev.gc - ev.gw) * bw, my - 12, ev.gw * 2 * bw, 24)); ctx.fillStyle = '#ffd23f'; ctx.fillRect(x0 + (ev.gc - ev.gw * .35) * bw, my - 10, ev.gw * .7 * bw, 20);
     const nx = x0 + v * bw; P('#fff', () => { ctx.moveTo(nx, my - 6); ctx.lineTo(nx - 10, my - 24); ctx.lineTo(nx + 10, my - 24); ctx.closePath(); }); P('#fff', () => ctx.rect(nx - 2, my - 12, 4, 24)); ctx.restore();
-    for (let i = 0; i < HYD_N; i++) { const hx2 = mx - (HYD_N - 1) * 15 + i * 30, r = ev.rs[i]; ctx.save(); ctx.globalAlpha = r === undefined ? .45 : 1; drawHydrant(hx2, my + 44, .36, 0); ctx.restore(); if (r !== undefined) T(r ? '✓' : '✗', hx2 + 9, my + 26, 15, r ? '#7dff8a' : '#ff7a7a', 'center'); }
-    if (ev.st === 'aim') T('Tap when the needle is in the green', mx, my + 66, 16, '#fff', 'center', HUDW); else T(ev.hits + ' hit' + (ev.hits === 1 ? '' : 's') + ' so far', mx, my + 66, 16, '#fff', 'center', HUDW);
+    for (let i = 0; i < HYD_N; i++) { const hx2 = mx - (HYD_N - 1) * 15 + i * 30, r = ev.rs[i]; ctx.save(); ctx.globalAlpha = r === undefined ? .45 : 1; drawHydrant(hx2, my + 44, .36, 0); ctx.restore(); if (r !== undefined) T(r ? '✓' : '✗', hx2 + 10, my + 26, 20, r ? '#7dff8a' : '#ff7a7a', 'center'); }
+    if (ev.st === 'aim') T('Tap in the green', mx, my + 72, 26, '#fff', 'center', HUDW); else T(ev.hits + ' hit' + (ev.hits === 1 ? '' : 's') + ' so far', mx, my + 72, 26, '#fff', 'center', HUDW);
   }
-  miniCount(ev, 'HYDRANT HERO', '#ff6b5c', 'TAP IN THE GREEN', 'Five hydrants, each one farther away');
+  miniCount(ev, 'HYDRANT HERO', '#ff6b5c', 'TAP IN THE GREEN', '5 hydrants, each one farther');
   miniResult(ev);
 }
 function drawMiniGate2(g, ev, x) { // lead-ins on the street for the three test games
@@ -3978,7 +3978,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.6';
+const VERSION = '2.9.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4370,7 +4370,7 @@ function drawTut(g) {
   if (!st) return;
   const cx = W / 2, pulse = 1 + Math.sin(g.t * 6) * .04;
   const ty = HUDY;
-  T('Move ' + (tu.step + 1) + ' of ' + TUT.length, cx, 20 + ty, 15, '#fff', 'center');
+  T('Move ' + (tu.step + 1) + ' of ' + TUT.length, cx, 20 + ty, 20, '#fff', 'center');
   ctx.save(); ctx.translate(cx, 60 + ty); ctx.scale(pulse, pulse);
   T(st.name, 0, 0, 46, '#ffd23f', 'center', HUDW - 20); ctx.restore();
   const line = tu.phase === 'demo' ? 'Watch Tug…' : tu.phase === 'try' ? 'Your turn! ' + (touch ? st.touch : st.key) : '';
