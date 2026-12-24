@@ -4047,7 +4047,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.7';
+const VERSION = '3.1.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4191,7 +4191,7 @@ var tabAt = -1e9, ovAt = -1e9, eatClick = false;
 document.addEventListener('pointerdown', () => { eatClick = false; }, true);
 document.addEventListener('click', e => { if (eatClick && e.isTrusted && e.detail) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const fresh = e => e.isTrusted && performance.now() - ovAt < 600; // a jump tap that lands as the card pops up is not an answer
-// Thomas (v3.1.6): "I like the highlight you added to collars etc. them bumping out looks good. Do it every time you enter the closet."
+// Thomas (v3.1.8): "I like the highlight you added to collars etc. them bumping out looks good. Do it every time you enter the closet."
 // One pass per entry (each tab hops and flashes yellow in turn); a tap on any tab stops it. The red dots for unopened tabs are unchanged.
 function tabsHop() { const t = document.querySelector('.ctabs'); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); }
 document.querySelectorAll('.ctabs button').forEach(b => { const go = () => { tabAt = performance.now(); document.querySelector('.ctabs').classList.remove('hop'); if (closetTab !== b.dataset.t) { closetTab = b.dataset.t; renderCloset(); } };
