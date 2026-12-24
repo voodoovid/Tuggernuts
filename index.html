@@ -417,6 +417,27 @@ claude-share{display:inline-block;margin-top:10px}
 @keyframes coolGlow{0%,100%{box-shadow:0 0 0 3px #ffd23f,0 0 16px 4px #ff5c8a}50%{box-shadow:0 0 0 3px #fff34d,0 0 28px 9px #46e0ff}}
 @keyframes coolShine{0%{background-position:130% 0}100%{background-position:-130% 0}}
 @media (prefers-reduced-motion:reduce){#closetOv .shop button.rain.cool,#closetOv .shop button.cool::after{animation:none}}
+/* Thomas (v2.9.8): "Increase that small font everywhere". Every menu line that was under about 17px is bigger; words were cut where space was tight */
+#menu .tag{font-size:clamp(18px,2.1vw,24px)}
+.nameRow label,.mini.narrow .nameRow label{font-size:17px}
+.mini.narrow .mgrid button,.mini.narrow .mgrid .cLbl{font-size:14.5px !important;padding-left:1px !important;padding-right:1px !important}
+.mgrid button,.mgrid .cLbl{font-size:17px;white-space:nowrap;padding-left:4px;padding-right:4px}
+@media (min-width:700px) and (min-height:700px){.nameRow label,.mgrid button,.mgrid .cLbl{font-size:20px}}
+@media (max-height:420px){.mini{padding:6px 12px}.nameRow input{padding:3px 10px}.mini .big{margin-top:5px;padding:3px}.mgrid{gap:5px}.mgrid button{min-height:31px;padding-top:2px;padding-bottom:2px}.mini .mt{margin-top:5px}}
+.menuFoot,.menuFoot .ver{font-size:14px}
+#settings .opts button,#sReset{font-size:clamp(19px,2.2vw,24px)}
+#resetNote{font-size:clamp(17px,2vw,21px)}
+#quit{font-size:clamp(20px,2.3vw,26px)}
+.setFoot,.setFoot .ver,#sCred{font-size:16px}
+#mTag{font-size:clamp(18px,2.1vw,22px)}
+.mTabs button{font-size:clamp(19px,2.2vw,24px)}
+#badgeOv .bg small{font-size:clamp(17px,1.95vw,21px);line-height:1.08}
+#over #toMenu{font-size:clamp(19px,2.2vw,24px)}
+#over p.small,#over p.small .ver{font-size:16px}
+.board li.note{font-size:clamp(18px,2vw,22px)}
+.pzVer,.pzVer .ver{font-size:14px}
+.pmini button{font-size:clamp(18px,2.2vw,24px);white-space:nowrap}
+#sndOv .snd button{font-size:clamp(19px,2.1vw,22px)}
 </style>
 </head>
 <body>
@@ -460,7 +481,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="nameRow"><label for="nick">Your name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian"></div>
     <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
-    <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button><button id="toMissions">📋 Daily missions</button><button id="toHist">📅 Past missions</button></div>
+    <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button><button id="toMissions">📋 Missions</button><button id="toHist">📅 Past</button></div>
     <claude-share></claude-share>
   </div>
   <p class="menuFoot">Version <span class="ver"></span></p>
@@ -478,7 +499,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="missionsOv" class="ov" hidden>
   <div class="card">
     <h1 id="mTitle">Daily missions</h1>
-    <p id="mTag" class="tag">Three new ones every day. Finish them for bonus treats.</p>
+    <p id="mTag" class="tag">3 new every day. Finish them for treats.</p>
     <div class="row mTabs"><button id="mToday">📋 Today</button><button id="mPast">📅 Past days</button></div>
     <div id="mList" class="mList"></div>
     <p id="mNote" class="small"></p>
@@ -533,7 +554,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta">🧪 Beta</button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
-    <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases treats, closet, best run and settings on this device.</span></div>
+    <div class="row mt resetRow"><button id="sReset">🗑 Reset game</button><span class="small" id="resetNote">Erases everything on this device.</span></div>
     <div class="setBack"><button id="quit" hidden>Quit to title</button><button id="sBack" class="big">Back</button></div>
     <p class="small setFoot">Version <span class="ver"></span><button id="sCred">Credits</button></p>
   </div>
@@ -2155,7 +2176,7 @@ function renderMissions(past) {
     $('mNote').textContent = days.length ? 'The last ' + days.length + (days.length > 1 ? ' days' : ' day') + ' you walked.' : 'No past days yet. Every day you walk is saved here from now on.';
     return;
   }
-  $('mTag').textContent = 'Three new ones every day. Finish them for bonus treats.';
+  $('mTag').textContent = '3 new every day. Finish them for treats.';
   for (const x of m.list) { const t = MISSIONS.find(q => q.id === x.id), r = document.createElement('div'); r.className = 'mRow' + (x.done ? ' done' : '');
     const b = document.createElement('b'); b.textContent = (x.done ? '✓ ' : '') + t.t(x.need); const w = document.createElement('span'); w.className = 'rw'; w.textContent = x.done ? 'Done! +' + x.rew : x.have + ' / ' + x.need + ' · 🦴 +' + x.rew;
     const bar = document.createElement('div'); bar.className = 'mBar'; const i = document.createElement('i'); i.style.width = Math.round(100 * x.have / x.need) + '%'; bar.append(i);
@@ -3978,7 +3999,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '2.9.7';
+const VERSION = '2.9.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
