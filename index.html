@@ -357,7 +357,7 @@ claude-share{display:inline-block;margin-top:10px}
 .pzSide .row{margin:0}
 #pauseOv #pCloset{font-size:calc(var(--u)*2.3);padding:.25em .3em;font-weight:900;width:100%;white-space:nowrap;margin:0 auto;display:block}.pzLeft{display:flex;flex-direction:column;min-width:0}
 #pauseOv .pmini{display:flex;justify-content:flex-end;gap:calc(var(--u)*1);margin:0}#pauseOv .pmini button{flex:0 0 auto;font-size:calc(var(--u)*2);padding:.3em .9em;min-height:0;border-width:2.5px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
-#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden],#pBeta[hidden]{display:none}#pBeta,#pzBeta{background:#d9c8ff}
+#pauseOv .pmain.two{grid-template-columns:1fr 1fr}#pMute[hidden],#pBeta[hidden],#pzBeta[hidden]{display:none}#pzAwards{background:#ffd23f}#pBeta,#pzBeta{background:#d9c8ff}
 #betaOv .card{width:min(860px,100%)}.betaTop{display:flex;align-items:center;gap:18px}#betaNote{flex:1;margin:0;font-weight:800;font-size:19px;line-height:1.15;text-align:right}
 #betaOv #btBack,#sndOv #sndBack{width:auto;margin:0;padding:9px 24px 4px;flex:none}#toSnd{flex:none;font-size:19px;background:#c8f0ff}
 #sndOv .card{width:min(860px,100%)}#sndOv .betaTop{justify-content:space-between}#sndOv h1{white-space:nowrap}
@@ -631,7 +631,7 @@ claude-share{display:inline-block;margin-top:10px}
       </div>
       <div class="pzSide">
         <div class="row pmain"><button id="pMiss">📋 Daily missions</button><button id="pHist">📅 Past</button></div>
-        <div class="row pmini"><button id="pzBeta">🧪 Beta</button><button id="pSet">⚙ Settings</button></div><button id="pMute" hidden></button>
+        <div class="row pmini"><button id="pzAwards">🏅 Badges</button><button id="pzBeta" hidden>🧪 Beta</button><button id="pSet">⚙ Settings</button></div><button id="pMute" hidden></button>
         <button id="resume" class="big">Keep walking</button>
       </div>
     </div>
@@ -2041,7 +2041,7 @@ function drawHUD(g) {
 
 /* ---------- game state ---------- */
 const FXN = { swap: 'Tug walks Brian', reverse: 'Jump and drop swapped', wobble: 'Wobbly world', slow: 'Slow motion', psych: 'Far out colors', paint: 'Living painting', flip: 'Walking backwards' };
-let G = null;
+let G = null; let BETA = false, BG_FROM = 'closetOv', betaTaps = [], betaTm = 0; // Beta: off until the tap code, never saved
 // best-run ghost: [dist, tugY] sampled every 0.1s of real play (after the tutorial)
 // Thomas: treats go into the closet the moment they're grabbed
 // Thomas: when Tug is high, the Jump button now and then wanders off (tapping almost anywhere still jumps).
@@ -4007,7 +4007,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.0.1';
+const VERSION = '3.0.2';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4313,10 +4313,19 @@ t3Tap('t3Go', () => {
   close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
 t3Tap('t3Shop', () => { close3d(); if (t3From === 'over' && !t3Buy) { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
 addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') $('t3Shop').click(); }, true);
-$('toBadges').addEventListener('click', () => { BGP = 0; renderBadges(); show('badgeOv'); });
+$('toBadges').addEventListener('click', () => { BGP = 0; BG_FROM = 'closetOv'; renderBadges(); show('badgeOv'); });
+{ // Thomas (v3.0.2): swipe left or right on the badges to change the page, as well as the arrows
+  let sx = null, sy = 0; const card = document.querySelector('#badgeOv .card');
+  card.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  card.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { const n = BGP + (dx < 0 ? 1 : -1); if (n >= 0 && n < Math.ceil(BADGES.length / BGN)) { BGP = n; renderBadges(); fitAll(); sfx('jump'); } } });
+  card.addEventListener('pointercancel', () => { sx = null; });
+  card.style.touchAction = 'pan-y';
+}
+$('pzAwards').addEventListener('click', () => { BGP = 0; BG_FROM = 'pauseOv'; renderBadges(); show('badgeOv'); });
 $('bgPrev').addEventListener('click', e => { e.stopPropagation(); BGP--; renderBadges(); fitAll(); });
 $('bgNext').addEventListener('click', e => { e.stopPropagation(); BGP++; renderBadges(); fitAll(); });
-$('bgBack').addEventListener('click', () => { renderCloset(); show('closetOv'); });
+$('bgBack').addEventListener('click', () => { if (BG_FROM === 'pauseOv' && G && G.paused) return show('pauseOv'); renderCloset(); show('closetOv'); });
 // Thomas (v2.0.8): a tap anywhere outside the Closet card closes it (same as Back)
 $('homeGo').addEventListener('click', () => { const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
 $('homeStop').addEventListener('click', () => { const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
@@ -4351,7 +4360,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
   });
 }
 const midWalk = () => !!(G && !G.demo && G.paused && !G.over);
-function show(id) { if (id === 'settings') { $('quit').hidden = !midWalk(); $('pBeta').hidden = midWalk(); } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
+function show(id) { $('pzBeta').hidden = !BETA; if (id === 'settings') { $('quit').hidden = !midWalk(); $('pBeta').hidden = midWalk() || !BETA; } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -4889,6 +4898,22 @@ function lockOpen(early) {
   if (!early && !LOCK_PREVIEW) { location.reload(); return; } // Christmas has arrived: reload so the holiday edition starts
   LOCKED = false; $('lockOv').hidden = true; $('lockOv').style.filter = ''; last = performance.now(); checkRot(); relayout(); fitAll();
 }
+/* Thomas (v3.0.2): Beta is hidden. The waiting screen's tap code (4, pause, 2, pause, 4, pause, 2, pause), tapped on the blank
+   part of any menu card, shows the Beta button on Pause (and in Settings). Never saved: closing or reloading the game hides it again.
+   Taps on buttons, the shelf or outside the card don't count, so the code never presses anything or closes the menu. */
+document.addEventListener('pointerdown', e => {
+  if (BETA || LOCKED) return;
+  const card = e.target.closest && e.target.closest('.ov:not([hidden]) .card, #menu:not([hidden]) .mini');
+  if (!card || card.closest('#badgeOv') || e.target.closest('button, input, a, select, label, [role=button], canvas')) return; // not on the badges, where a swipe turns the page
+  const t = performance.now();
+  if (betaTaps.length && t - betaTaps[betaTaps.length - 1] > 3500) betaTaps = [];
+  betaTaps.push(t); if (betaTaps.length > 40) betaTaps.shift();
+  clearTimeout(betaTm);
+  betaTm = setTimeout(() => {
+    const gr = [1]; for (let i = 1; i < betaTaps.length; i++) { if (betaTaps[i] - betaTaps[i - 1] >= 600) gr.push(1); else gr[gr.length - 1]++; }
+    if (gr.slice(-4).join() === '4,2,4,2') { betaTaps = []; BETA = true; $('pzBeta').hidden = false; if (!$('settings').hidden) $('pBeta').hidden = midWalk(); sfx('life'); }
+  }, 700);
+}, true);
 $('lockOv').addEventListener('pointerdown', e => {
   e.preventDefault();
   // code: 4 taps, pause, 2 taps, pause, 4 taps, pause, 2 taps, pause. Taps under 0.6 sec apart are one group;
