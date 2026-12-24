@@ -22,10 +22,11 @@
 /* Thomas (v2.8.2): the Cool Shades ad, played when Tug gets home, and the gold strip in the Closet */
 #adOv{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center;cursor:pointer}#adOv[hidden]{display:none}
 .adBox{position:relative;aspect-ratio:1128/520;width:min(100vw,calc(100dvh*1128/520));container-type:size}.adBox video{width:100%;height:100%;display:block;pointer-events:none}
-#adPill{position:absolute;left:68.75%;top:83.05%;transform:translate(-50%,-50%) scale(var(--s,1));background:#ffd23f;color:#16121a;border:1cqh solid #16121a;border-radius:99cqh;font-weight:800;font-size:7.5cqh;line-height:1;padding:2.6cqh 6cqh;white-space:nowrap}#adPill[hidden],#adShop[hidden]{display:none}
+#adPill{position:absolute;left:68.75%;top:83.05%;transform:translate(-50%,-50%) scale(var(--s,1));background:#ffd23f;color:#16121a;border:1cqh solid #16121a;border-radius:99cqh;font-weight:800;font-size:7.5cqh;line-height:1;padding:2.6cqh 6cqh;white-space:nowrap}#adPill[hidden],#adShop[hidden],#adAgain[hidden]{display:none}
 #homeCool{display:block;margin:.6em auto 0;font-size:1.05em;font-weight:900;padding:.35em 1em;min-height:0;border-radius:999px;border:3px solid #ffd23f;background:linear-gradient(100deg,#2a1150,#7a1c6e 50%,#12224f);color:#ffe45c;box-shadow:0 0 10px 2px #ff5c8a;-webkit-text-stroke:0}#homeCool[hidden]{display:none}
-#adSkip,#adShop{position:absolute;margin:0;min-height:0;line-height:1;white-space:nowrap;font-weight:900;border-radius:99cqh;-webkit-text-stroke:0}
-#adSkip{right:1.1%;bottom:2.6%;font-size:3.9cqh;padding:1.3cqh 2.2cqh;background:#16121a;color:#fff;border:.5cqh solid #fff;box-shadow:none}
+#adSkip,#adShop,#adAgain{position:absolute;margin:0;min-height:0;line-height:1;white-space:nowrap;font-weight:900;border-radius:99cqh;-webkit-text-stroke:0}
+#adAgain{left:44%;bottom:2.6%;transform:translateX(-50%);font-size:4.6cqh;padding:1.5cqh 2.6cqh;background:#ffd23f;color:#16121a;border:.6cqh solid #16121a;box-shadow:.5cqh .5cqh 0 #16121a;animation:adPop .4s cubic-bezier(.2,1.6,.4,1)}@keyframes adPop{from{transform:translateX(-50%) scale(.2)}to{transform:translateX(-50%) scale(1)}}
+#adSkip{right:1.1%;bottom:2.6%;font-size:4.6cqh;padding:1.5cqh 2.8cqh;background:#16121a;color:#fff;border:.5cqh solid #fff;box-shadow:none}
 #adShop{left:1.2%;bottom:2.6%;font-size:4.6cqh;padding:1.5cqh 2.6cqh;background:var(--pink);color:#fff;border:.6cqh solid #16121a;box-shadow:.5cqh .5cqh 0 #16121a;animation:seeTug 1.2s ease-in-out infinite}
 #coolBar{flex:none;display:flex;align-items:center;gap:calc(var(--u)*1);margin:0;min-height:0;width:100%;padding:calc(var(--u)*.25) calc(var(--u)*1.6);border-radius:999px;border:3px solid #ffd23f;background:linear-gradient(100deg,#2a1150,#7a1c6e 50%,#12224f);color:#fff;font-weight:900;font-size:calc(var(--u)*2.3);line-height:1.1;white-space:nowrap;box-shadow:0 0 calc(var(--u)*1.2) 2px #ff5c8a;-webkit-text-stroke:0}
 #coolBar canvas{background:none;border:0;border-radius:0;box-shadow:none;height:calc(var(--u)*3.6);width:auto;margin:calc(var(--u)*-.5) 0}#coolBar b{font-family:"Luckiest Guy";font-weight:400;color:#ffe45c;font-size:calc(var(--u)*2.6);letter-spacing:.5px}#coolBar i{flex:1}
@@ -611,7 +612,7 @@ claude-share{display:inline-block;margin-top:10px}
   <canvas id="picC" width="850" height="854" role="img" aria-label="The real Tug, Pacific Spirit Award"></canvas>
   <button id="picBack" class="big">Back</button>
 </div>
-<div id="adOv" hidden><div class="adBox"><video id="adVid" muted playsinline webkit-playsinline preload="none"></video><span id="adPill" hidden>🔒 <b id="adN">9</b> to go</span><button id="adShop">🛍️ Shop Now</button><button id="adSkip">Tap to skip ›</button></div></div>
+<div id="adOv" hidden><div class="adBox"><video id="adVid" muted playsinline webkit-playsinline preload="none"></video><span id="adPill" hidden>🔒 <b id="adN">9</b> to go</span><button id="adShop">🛍️ Shop Now</button><button id="adAgain" hidden>↻ Replay</button><button id="adSkip">Skip ›</button></div></div>
 <div id="coolOv" class="ov" hidden>
   <div class="coolPhone"><video id="coolVid" muted playsinline loop preload="none" disablepictureinpicture aria-label="The real Tug in sunglasses with his ball"></video></div>
   <div class="coolTxt"><h1 id="coolT"></h1><h2 id="coolSub"></h2><div class="score" id="coolNum"></div><button id="coolGo" class="big"></button></div>
@@ -2608,6 +2609,17 @@ function doSwitch(g) {
 }
 // The shuffled list of mini games still to play ('mgQ', kept on the device so it carries over between walks). Takes the first one that is allowed
 // right now and saves the rest; an empty list is shuffled afresh from all six, never starting with the game that was played last
+// Thomas (v3.1.6, "Kid hasn't thrown the ball in days"): the truck and mail were owed first every lap, so with a mini game each way there was no room left
+// and fetch, sprinklers and night walks almost never came up (0 in 16 simulated laps). Now the truck is still owed once a lap, and the rest come from
+// a shuffled list of mail, fetch, sprinklers and night walk kept on the device (evQ), every one once before the list is shuffled again
+const STREETEV = ['mail', 'fetch', 'sprinkler', 'night'];
+function evNext(ok) {
+  let q = []; try { q = JSON.parse(store.get('evQ', '[]')) || []; } catch (e) {}
+  q = q.filter((k, i) => STREETEV.includes(k) && q.indexOf(k) === i);
+  if (!q.length) { q = STREETEV.slice(); for (let i = q.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [q[i], q[j]] = [q[j], q[i]]; } }
+  const k = q.find(e => ok.includes(e)); if (!k) return null;
+  q.splice(q.indexOf(k), 1); store.set('evQ', JSON.stringify(q)); return k;
+}
 function mgNext(ok) {
   let q = []; try { q = JSON.parse(store.get('mgQ', '[]')) || []; } catch (e) {}
   q = q.filter((k, i) => MINI.includes(k) && q.indexOf(k) === i);
@@ -2631,8 +2643,8 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   g.evN = (g.evN || 0) + 1;
   // Thomas (v2.2.1): the bacon truck shows up at least once every round trip, and the mail carrier too; they come first once the leg's mini game is done
   if (!g.lapEv || g.lapEv.lap !== (g.lap || 0)) g.lapEv = { lap: g.lap || 0, seen: [] };
-  const owe = ['truck', 'mail'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
-  const k = force ? force : mk ? mk : owe.length ? owe[0] : pick(rest);
+  const owe = ['truck'].filter(e => opts.includes(e) && !g.lapEv.seen.includes(e));
+  const k = force ? force : mk ? mk : owe.length && (g.lapEv.seen.length > 1 || homeward(g)) ? owe[0] : (!force && evNext(rest)) || (owe.length ? owe[0] : pick(rest));
   g.lapEv.seen.push(k); g.lastEv = k; if (mk) g.miniLeg = leg;
   const ev = { k, t: 0, hit: false };
   if (k === 'mail') { ev.dur = 9; ev.throwT = 1.6; ev.x = W + 80; banner('Mail carrier!', 'Tug gives chase · jump the mail bags', '#6cc6ff', 2.2); bark(3); }
@@ -2650,7 +2662,7 @@ function startEvent(g, force) { // force (beta switch in Pause): start this mini
   g.ev = ev;
 }
 function endEvent(g) {
-  const ev = g.ev; g.ev = null; g.evT = R(16, 24);
+  const ev = g.ev; g.ev = null; g.evT = R(9, 14); // v3.1.6: was 16-24 sec, which left room for only about 3 events a lap
   if (!g.over && !g.demo) { if (ev.k === 'park' && ev.phase !== 'gate') mprog('dogpark'); if (ev.k === 'mail' && !ev.hit) mprog('mail'); }
   if (ev.k === 'park' || isMini(ev)) { g.park = null; jumpLabel(); g.spawnT = Math.max(g.spawnT, 1.4); g.wallT = Math.max(g.wallT, .8); }
   const bonus = { mail: 150, sprinkler: 100, night: 200, park: 250 }[ev.k];
@@ -3760,7 +3772,7 @@ function update(dt) {
   g.parts = g.parts.filter(p => p.life > 0);
   if (!g.demo && !g.tut && !g.over) {
     if (!g.ev && !g.demo && g.evT > 3) { const leg = (g.lap || 0) * 2 + (homeward(g) ? 1 : 0); if (leg > 0 && g.miniLeg !== leg && !inWoods(g.dist)) g.evT = 3; } // v2.8.4: a leg's mini game comes early in the leg, so it is never squeezed out before the park or home
-    if (!g.ev) { if (g.chase <= 0 && !high(g) && !g.boss && (g.evT -= dt) <= 0 && !calmZone(g, 17) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
+    if (!g.ev) { if (!high(g) && !g.boss && (g.evT -= dt) <= 0 && g.chase <= 0 && !calmZone(g, 17) && !inWoods(g.dist) && !inWoods(g.dist + W)) startEvent(g); /* Thomas: no street events (bacon truck, mail, fetch, sprinklers, dog park...) in the park */ }
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
@@ -4035,7 +4047,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.5';
+const VERSION = '3.1.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4636,11 +4648,11 @@ function sndLoad(f) { return sndBuf[f] = sndBuf[f] || fetch(f).then(r => { if (!
 // Thomas (v2.8.2): the Cool Shades ad. It plays the first time Tug gets home each day, only until he has the shades, and any tap skips it.
 // The picture is tug-ad-3.mp4 (no sound, no count); the tune and barks are music/tug-ad.mp3; the "N to go" pill is live and jumps on every beat to the end.
 const adVid = $('adVid'), ADSND = 'music/tug-ad.mp3'; let adDone = null, adSrc = null, adAt = 0, adHeld = 0, adLook = false; // adLook: opened from Beta, for looking only: no Shop Now, and it does not use up today's showing
-function adLoad(any) { if (!any && owned().includes('eyes:shades')) return; if (!adVid.getAttribute('src')) { adVid.preload = 'auto'; adVid.src = 'tug-ad-3.mp4'; adVid.load(); } if (AC && !muted) sndLoad(ADSND).catch(() => {}); }
+function adLoad(any) { if (!any && owned().includes('eyes:shades')) return; if (!adVid.getAttribute('src')) { adVid.preload = 'auto'; adVid.src = 'tug-ad-4.mp4'; adVid.load(); } if (AC && !muted) sndLoad(ADSND).catch(() => {}); }
 function adDue() { return !owned().includes('eyes:shades') && store.get('adDay', '') !== today() && adVid.readyState >= 3 && !document.hidden; }
 function adPill() { if (!adOn) return; const bb = ((adHeld ? 15.444 + (performance.now() - adHeld) / 1000 : adVid.currentTime) - 9.504) / .594 + .02; /* after the last frame the pill keeps jumping at the song's pace */ $('adPill').hidden = bb < 4 || $('adN').textContent === '0'; $('adPill').style.setProperty('--s', 1 + .24 * Math.max(0, 1 - (bb % 1) * 3)); requestAnimationFrame(adPill); }
 function adPlay(done, look) {
-  adOn = true; adHeld = 0; adDone = done; adAt = performance.now(); adLook = !!look; $('adShop').hidden = adLook; if (!adLook) store.set('adDay', today()); $('adN').textContent = shadesLeft(); $('adPill').hidden = true; $('adOv').hidden = false;
+  adOn = true; adHeld = 0; adDone = done; adAt = performance.now(); adLook = !!look; $('adShop').hidden = adLook; $('adAgain').hidden = true; if (!adLook) store.set('adDay', today()); $('adN').textContent = shadesLeft(); $('adPill').hidden = true; $('adOv').hidden = false;
   try { adVid.currentTime = 0; } catch (e) {}
   adVid.play().catch(() => adEnd()); adPill();
 }
@@ -4653,11 +4665,17 @@ adVid.addEventListener('playing', () => { // the sound starts with the picture, 
   sndLoad(ADSND).then(b => { if (!adOn || adSrc || adVid.currentTime > b.duration - .2) return; const g = AC.createGain(); g.gain.value = 1.5; g.connect(master); adSrc = AC.createBufferSource(); adSrc.buffer = b; adSrc.connect(g); adSrc.start(0, adVid.currentTime); }).catch(() => {});
 });
 // Thomas (v2.8.7): "pause on the last screen until there is an entry by player of either skip or shop now"
-adVid.addEventListener('ended', () => { if (adOn) adHeld = performance.now(); }); adVid.addEventListener('error', adEnd);
+adVid.addEventListener('ended', () => { if (adOn) { adHeld = performance.now(); $('adAgain').hidden = false; } });
+// Thomas (v3.1.7): "When tug cool shade video ends, have a replay button pop up"
+function adAgain() { if (!adOn) return; adHeld = 0; adAt = performance.now(); $('adAgain').hidden = true; $('adPill').hidden = true; if (adSrc) { try { adSrc.stop(); } catch (e) {} adSrc = null; } try { adVid.currentTime = 0; } catch (e) {} adVid.play().catch(() => adEnd()); } adVid.addEventListener('error', adEnd);
 function adShop() { adEnd(); if (!G || G.demo || G.over) return; if (!G.paused) togglePause(); closetWalk = true; closetTab = 'extra'; renderCloset(); show('closetOv'); } // the Closet's "▶ Walk" brings the home choice back
 $('adOv').addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); });
 $('adOv').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - adAt < 500) return; eatClick = true; const r = document.querySelector('.adBox').getBoundingClientRect(); // Thomas (v3.0.1): Shop Now "needs much larger touch area": the whole bottom-left corner of the picture counts, so a near miss does not skip
-  if (!adLook && (e.target.closest('#adShop') || (e.clientX < r.left + r.width * .36 && e.clientY > r.top + r.height * .58))) adShop(); else adEnd(); });
+  // Thomas (v3.1.7): "limit where skip video is triggered", "But don't make the skip area too small": Skip owns the bottom-right corner as Shop Now owns the bottom-left; a tap on the picture does nothing
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, on = id => !!e.target.closest(id);
+  if (!adLook && (on('#adShop') || (fx < .36 && fy > .58))) adShop();
+  else if (adHeld && (on('#adAgain') || (fx > .38 && fx < .54 && fy > .74))) adAgain();
+  else if (on('#adSkip') || (fx > .68 && fy > .58)) adEnd(); });
 addEventListener('keydown', e => { if (!adOn) return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() - adAt > 500) adEnd(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) adEnd(); });
 setTimeout(adLoad, 8000);
