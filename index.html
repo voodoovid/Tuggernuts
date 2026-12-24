@@ -440,6 +440,14 @@ claude-share{display:inline-block;margin-top:10px}
 .pzVer,.pzVer .ver{font-size:14px}
 .pmini button{font-size:clamp(18px,2.2vw,24px);white-space:nowrap}
 #sndOv .snd button{font-size:clamp(19px,2.1vw,22px)}
+/* v3.1.5 (Thomas): the title box holds only the name, Start, Closet and Settings; the rest moved into Settings */
+.mini .mgrid button,.mini .mgrid .cLbl{font-size:18px !important;min-height:46px;font-weight:800}.mini.narrow .mgrid{grid-template-columns:1fr}.mini.narrow .mgrid button,.mini.narrow .mgrid .cLbl{font-size:19px !important;min-height:42px}
+.mini .big{font-size:26px;padding:9px}.mini .mgrid{gap:8px;grid-template-columns:1.4fr 1fr}.mini .mgrid button{padding-left:2px;padding-right:2px}.mini .mt{margin-top:10px}
+@media (max-height:420px){.mini{padding:10px 14px}.mini .big{font-size:24px;padding:7px;margin-top:8px}.mini .mgrid button{min-height:42px}.mini .mt{margin-top:8px}.nameRow input{padding:5px 10px}}
+@media (min-width:700px) and (min-height:700px){.mini .mgrid button,.mini .mgrid .cLbl,.mini.narrow .mgrid button{font-size:21px !important;min-height:56px}.mini .big{font-size:30px}}
+#sMore{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:12px;border-bottom:3px dashed rgba(22,18,26,.25)}#sMore[hidden]{display:none}
+#sMore button{font-size:clamp(18px,2.1vw,23px);font-weight:800;white-space:nowrap;padding:10px 4px;background:#ffd23f}
+#settings claude-share{display:block;text-align:center}#settings claude-share:not(:defined),#settings claude-share:empty{display:none}
 </style>
 </head>
 <body>
@@ -483,8 +491,7 @@ claude-share{display:inline-block;margin-top:10px}
     <div class="nameRow"><label for="nick">Your name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="eg: Brian"></div>
     <button id="cont" class="big" hidden>▶ Continue walk</button>
     <button id="play" class="big">Start the walk</button>
-    <div class="mgrid mt"><button id="toHow">How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button><button id="toMissions">📋 Missions</button><button id="toHist">📅 Past</button></div>
-    <claude-share></claude-share>
+    <div class="mgrid mt"><button id="toCloset">🦴 Closet</button><button id="toSettings">⚙ Settings</button></div>
   </div>
   <p class="menuFoot">Version <span class="ver"></span></p>
 </div>
@@ -553,6 +560,8 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="settings" class="ov" hidden>
   <div class="card">
     <h1>Settings</h1>
+    <div class="row mt sMore" id="sMore"><button id="toHow">❓ How to play</button><button id="toBoard">🏆 Top walkers</button><button id="toMissions">📋 Missions</button></div>
+    <claude-share></claude-share>
     <div class="row mt opts"><button id="sMute"></button><button class="sideBtn"></button><button id="pBeta">🧪 Beta</button></div>
     <div id="musicPick" hidden><label>Music</label>
     <div id="tracks" class="row"></div></div>
@@ -4023,7 +4032,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.1.4';
+const VERSION = '3.1.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4355,12 +4364,11 @@ $('bgBack').addEventListener('click', () => { if (BG_FROM === 'pauseOv' && G && 
 $('homeGo').addEventListener('click', e => { if (fresh(e)) return; const g = G; if (!g || !g.stop || g.stop.k !== 'home') return show(null); if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; sfx('treat'); show(null); });
 $('homeStop').addEventListener('click', e => { if (fresh(e)) return; const g = G; if (!g || g.over) return; g.stop = null; show(null); gameOver(g, true); });
 $('toMissions').addEventListener('click', () => { unlock(); renderMissions(); show('missionsOv'); });
-$('toHist').addEventListener('click', () => { unlock(); renderMissions(true); show('missionsOv'); });
 $('pMiss').addEventListener('click', () => { renderMissions(); show('missionsOv'); });
 $('pHist').addEventListener('click', () => { renderMissions(true); show('missionsOv'); });
 $('mToday').addEventListener('click', () => { renderMissions(); fitAll(); });
 $('mPast').addEventListener('click', () => { renderMissions(true); fitAll(); });
-$('mBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'));
+$('mBack').addEventListener('click', () => show(midWalk() ? 'pauseOv' : 'settings')); // v3.1.5 (Thomas): How to play, Top walkers and Missions live in Settings; their Back returns there
 closetButtons(); shopAlert(null);
 // back from the closet goes to Pause if a walk is paused, otherwise to the menu
 let closetFrom = '';
@@ -4369,10 +4377,10 @@ $('cBack').addEventListener('click', e => { if (performance.now() - tabAt < 450)
   const f = closetFrom, walk = closetToWalk(); closetFrom = ''; closetWalk = false; closetSig = null; if (walk) { togglePause(); return; } if (f === 'over') { renderPromo(); show('over'); } else show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'); });
 $('toHow').addEventListener('click', () => show('howOv'));
 $('toBoard').addEventListener('click', () => show('boardOv'));
-$('bdBack').addEventListener('click', () => show('menu'));
-$('hBack').addEventListener('click', () => show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu')); // Thomas (v3.0.8): from Pause, Back returns to Pause
+$('bdBack').addEventListener('click', () => show('settings'));
+$('hBack').addEventListener('click', () => show(midWalk() ? 'pauseOv' : 'settings')); // Thomas (v3.0.8): from Pause, Back returns to Pause
 $('pzHow').addEventListener('click', () => show('howOv'));
-$('hBack').addEventListener('touchend', e => { e.preventDefault(); unlock(); show(G && !G.demo && G.paused && !G.over ? 'pauseOv' : 'menu'); }); // phones drop the click when the thumb slides a little
+$('hBack').addEventListener('touchend', e => { e.preventDefault(); unlock(); show(midWalk() ? 'pauseOv' : 'settings'); }); // phones drop the click when the thumb slides a little
 
 /* ---------- screens ---------- */
 const nick = $('nick'); nick.value = store.get('name', '');
@@ -4390,7 +4398,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
   });
 }
 const midWalk = () => !!(G && !G.demo && G.paused && !G.over);
-function show(id) { if (!id || $(id).hidden) ovAt = performance.now(); $('pzBeta').hidden = !BETA; if (id === 'settings') { $('pBeta').hidden = midWalk() || !BETA; } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
+function show(id) { if (!id || $(id).hidden) ovAt = performance.now(); $('pzBeta').hidden = !BETA; if (id === 'settings') { $('pBeta').hidden = midWalk() || !BETA; $('sMore').hidden = midWalk(); /* Pause has these already */ } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
