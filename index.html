@@ -2565,15 +2565,25 @@ function spawnSky(g) {
 // Thomas (v2.5.5): a rare golden ball. About 1 walk in 3 has one early on, long walks get one now and then. It only comes with nothing
 // else going on, and nothing else may start while it is on screen, so the stop it causes never lands on top of another effect
 function spawnGoldBall(g) {
-  g.items.push({ k: 'gball', x: W + 60, y: GY - 185 }); g.gballT = R(300, 480); // Thomas (v2.8.1): "slightly less frequent" (was 240-400 s)
+  // Thomas (v3.2.9): "Golden ball should always be a double jump." It flies just above what one jump from the ground reaches in the weather of the moment
+  // (never off the top of the screen), and the catch itself asks for the second jump, as burgers do; a jump off a wall is not enough here
+  const j1 = 820 * wxMul(g, 'j') * (g.wet && !grips(g) ? (coat() ? .96 : .88) : 1);
+  g.items.push({ k: 'gball', x: W + 60, y: Math.max(SKYTOP + 8, GY - (j1 * j1 / (4000 * wxMul(g, 'gv')) + 106) - 18) }); g.gballT = R(300, 480); // Thomas (v2.8.1): "slightly less frequent" (was 240-400 s)
   for (const k of ['evT', 'ballT', 'chaseT', 'plantT', 'wxT']) if (g[k] !== undefined) g[k] = Math.max(g[k], 7);
-  sfx('life');
+  gbClear(g, 4); sfx('life');
+}
+// "and make it clear up ahead": the words come first and hold still, then the ball; and the way is open, no walls or animals until it has gone by
+function gbClear(g, secs) { const tx = posT(g); g.walls = g.walls.filter(w => w.x < tx + 260); g.obs = g.obs.filter(o => o.x < tx + 260); g.spawnT = Math.max(g.spawnT, secs); g.wallT = Math.max(g.wallT, secs); }
+function gbWarn(g) {
+  g.gbW = 2.2; for (const k of ['evT', 'ballT', 'chaseT', 'plantT', 'wxT']) if (g[k] !== undefined) g[k] = Math.max(g[k], 10);
+  gbClear(g, 6.5); banner('GOLDEN BALL!', 'Double jump to catch it', '#ffd23f', 4.4); sfx('life');
 }
 function goldBallTick(g, dt) {
   if (g.demo || g.tut || g.over) return;
   if (g.gballT === undefined) g.gballT = Math.random() < .25 ? R(35, 80) : R(180, 310); // v2.8.1: was 35% early, otherwise 150-260 s
+  if (g.gbW > 0) { if (g.stop || g.park || g.who !== 'tug') { g.gbW = 0; g.gballT = 20; return; } if ((g.gbW -= dt) <= 0) spawnGoldBall(g); return; }
   if ((g.gballT -= dt) > 0 || g.who !== 'tug' || g.park || anyFx(g) || high(g) || swp(g) || g.nightA > .02 || calmZone(g) || g.items.some(i => i.k === 'ball' || i.k === 'plant' || i.k === 'bacon')) return;
-  spawnGoldBall(g);
+  gbWarn(g);
 }
 function spawnItem() {
   const g = G, n = 3 + (Math.random() * 3 | 0), arc = Math.random() < .4;
@@ -3818,10 +3828,11 @@ function update(dt) {
   if (!g.over) {
     const bb = boxB(g), tb = boxT(g), mgn = wears('blue') && !g.demo && !g.park;
     for (const it of g.items) {
-      if (mgn && it.k !== 'plant' && (it.k !== 'steak' || dblUp(g))) { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tug
+      if (mgn && it.k !== 'plant' && (it.k !== 'steak' || dblUp(g)) && (it.k !== 'gball' || g.d.jumps >= 2)) { const qx = Math.max(tb[0], Math.min(tb[2], it.x)), qy = Math.max(tb[1], Math.min(tb[3], it.y)), mx = qx - it.x, my = qy - it.y, md = Math.hypot(mx, my); if (md > 1 && md < 95) { const pull = Math.min(md, 420 * rdt); it.x += mx / md * pull; it.y += my / md * pull; } } // blue collar: nearby treats slide over to Tug
       const ib = [it.x - 14, it.y - 14, it.x + 14, it.y + 14];
       const touch = q => ib[0] < q[2] && ib[2] > q[0] && ib[1] < q[3] && ib[3] > q[1];
       if (!touch(bb) && !touch(tb)) continue;
+      if (it.k === 'gball' && !g.demo && !(touch(tb) && g.d.jumps >= 2)) { if (touch(tb) && !it.said) { it.said = 1; pop(it.x, it.y + 50, 'Double jump!', '#ffd23f', 24); } continue; } // golden ball: a real double jump only
       if (it.k === 'steak' && !g.demo && !(touch(tb) && dblUp(g))) { if (touch(tb) && !it.said) { it.said = 1; pop(it.x, it.y + 44, 'Double jump!', '#ffd23f', 22); } continue; } // burgers: second jump only
       if (it.k === 'plant') { if (!g.demo && g.wacky <= 0 && g.smoke <= 0 && !g.park) { it.got = true; mprog('plant'); startSmoke(g); } continue; }
       if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = wears('rainbow') ? 16 : 8; banner(wears('rainbow') ? '🌈 ZOOMIES ×2!' : 'ZOOMIES!', 'Double jump · grab the burgers!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
@@ -4119,7 +4130,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.8';
+const VERSION = '3.2.9';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
