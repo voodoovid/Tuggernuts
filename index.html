@@ -339,7 +339,7 @@ claude-share{display:inline-block;margin-top:10px}
 @media (min-aspect-ratio:3/2){#closetOv .chead{width:100%;gap:calc(var(--u)*.8)}#closetOv .ctabs{gap:calc(var(--u)*.5)}#closetOv .ctabs button,#closetOv #cBack,#closetOv #toBadges{padding-inline:.55em}}
 /* Tug in 3D: opens by himself when a collar or hat is bought or put on */
 #tug3d{position:fixed;inset:0;z-index:20;background:#c9b6dc;touch-action:none}
-#tug3d[hidden]{display:none}
+#tug3d[hidden],#t3Closet[hidden]{display:none}
 #tug3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #tug3d .t3b{position:absolute;right:calc(18px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px;top:50%;transform:translateY(-50%)}
 #tug3d button{font-size:clamp(22px,6vh,30px);padding:.45em .9em}
@@ -556,7 +556,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="tug3d" hidden>
   <canvas id="t3Cv" aria-label="Tug in 3D. Drag to spin, pinch to zoom."></canvas>
   <p id="t3Msg"><b id="t3Name"></b><span id="t3Perk"></span></p>
-  <div class="t3b"><button id="t3Go">Back</button><button id="t3Shop">Closet</button></div>
+  <div class="t3b"><button id="t3Go">Back</button><button id="t3Closet" hidden>🦴 Closet</button><button id="t3Shop">Closet</button></div>
 </div>
 <div id="badgeOv" class="ov" hidden>
   <div class="card">
@@ -2004,7 +2004,7 @@ function drawWorld(g) {
     ctx.restore();
   }
   const mir = MIR; MIR = HOMEM; // Thomas: pop-up text mirrors with the world when walking backwards (but not just because the walk is heading home)
-  for (const p of (g.paused || g.stop ? [] : g.pops)) { // Thomas: no pop-up words behind a pause or a sign stop
+  for (const p of (g.paused || g.stop || resUp(g) ? [] : g.pops)) { // Thomas: no pop-up words behind a pause or a sign stop
     ctx.globalAlpha = Math.min(1, p.life * 2.5);
     T(p.text, p.x, p.y, p.size || 22, p.c || '#fff', 'center');
     ctx.globalAlpha = 1;
@@ -2053,11 +2053,11 @@ function drawHUD(g) {
   for (let i = 0; i < Math.max(g.lives, 3); i++) heart(30 + i * 30, 66, 1.15, i < g.lives ? '#ff3b5c' : '#ffffff55');
   ctx.save(); ctx.translate(26, 96); blob('#fff8e7', () => { E(-8, -3, 4, 4); E(-8, 3, 4, 4); E(8, -3, 4, 4); E(8, 3, 4, 4); ctx.rect(-8, -3, 16, 6); }, 5); ctx.restore();
   T('× ' + g.treats, 42, 97, 21, '#fff');
-  { const sk = g.streak || 0, sl = stkLvl(g), nx = STK[sl], c = sl > 1 ? '#ffd23f' : '#7fe0ff'; // combo meter
+  if (!resUp(g)) { const sk = g.streak || 0, sl = stkLvl(g), nx = STK[sl], c = sl > 1 ? '#ffd23f' : '#7fe0ff'; // combo meter
     T((sl ? '×' + (1 + sl) + ' ' : '') + 'Streak ' + sk, 16, 123, 20, sl ? c : '#fff');
     ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 138, 96, 9, 4.5));
     const f = nx ? Math.min(1, (sk - (sl ? STK[sl - 1] : 0)) / (nx - (sl ? STK[sl - 1] : 0))) : 1; ctx.fillStyle = c; ctx.beginPath(); RR(18, 140, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
-  { const hx = homeX(g.lap || 0), h0 = g.lap ? hx - XN * XS : 0, f = Math.max(0, Math.min(1, (g.dist + posT(g) + 100 - h0) / (hx - h0))); // the walk home: lap number and how far round the loop
+  if (!resUp(g)) { const hx = homeX(g.lap || 0), h0 = g.lap ? hx - XN * XS : 0, f = Math.max(0, Math.min(1, (g.dist + posT(g) + 100 - h0) / (hx - h0))); // the walk home: lap number and how far round the loop
     T('🏠 Lap ' + ((g.lap || 0) + 1), 16, 164, 20, '#fff');
     ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('rgba(0,0,0,.35)', () => RR(16, 179, 96, 9, 4.5)); ctx.fillStyle = '#7dff8a'; ctx.beginPath(); RR(18, 181, Math.max(0, 92 * f), 5, 2.5); ctx.fill(); ctx.restore(); }
   if (g.paused) return; // Thomas: paused, so no banners, timers or street names behind the menu
@@ -2090,7 +2090,7 @@ function drawHUD(g) {
     g.fx.filter(e => e !== 'swap').forEach((e, i) => T(fxName(g, e), x, 198 + i * 25, 20, '#fff', 'right'));
     ctx.restore();
   }
-  if (g.banner) {
+  if (g.banner && !resUp(g)) {
     const a = Math.min(1, g.banner.t * 3), sc = 1 + Math.max(0, g.banner.t - (g.banner.max - .25)) * 2;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * .38); ctx.scale(sc, sc);
     T(g.banner.text, 0, 0, 46, g.banner.c || '#ffd23f', 'center');
@@ -2935,6 +2935,9 @@ function miniUpdate(g, ev, dt, rdt) {
   (MGX[ev.k] ? MGX[ev.k].tick : ev.k === 'howl' ? howlTick : towTick)(g, ev, rdt, go);
 }
 function miniTap(g, ev) { if (ev.phase === 'run') (MGX[ev.k] ? MGX[ev.k].tap : ev.k === 'howl' ? howlTap : towTap)(g, ev); }
+// Thomas (v3.2.5): "Mission done!", a new badge or an extra life landed on top of a mini game's result words. While those words are up,
+// the other notices are held back (not drawn, not aged) and show right after
+const resUp = g => !!(g && g.ev && g.ev.res && g.ev.phase === 'exit');
 function miniResult(ev) { // big result words over the scene
   const r = ev.res; if (!r || ev.phase !== 'exit') return; const a = Math.min(1, ev.pt * 4), k = 1 + Math.max(0, .25 - ev.pt) * 1.6;
   ctx.save(); ctx.globalAlpha = a * .3; ctx.fillStyle = '#16121a'; ctx.fillRect(-60, -60, W + 120, H + 120); ctx.globalAlpha = a;
@@ -3165,6 +3168,7 @@ function drawHowl(g, ev) {
   miniTug(L.x0, ty, s, rot, { ph: 0, air: false, t: g.t, hr, howl: ev.sing, tongue: ev.sing < .05 });
   // the beat track
   const V = HOWL_PPB / ev.beat, TX = L.TX, LY = L.LY;
+  if (ev.phase !== 'exit') { // v3.2.5: the beat track sat right behind the result words
   ctx.save(); ctx.fillStyle = 'rgba(22,18,26,.66)'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2.5; ctx.beginPath(); RR(TX - 44, LY - 28, W + 120 - TX, 56, 28); ctx.fill(); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2; ctx.beginPath();
   for (let b = Math.ceil(ev.bt / ev.beat); b < ev.bt / ev.beat + (W - TX) / HOWL_PPB + 1; b++) { const x = TX + (b * ev.beat - ev.bt) * V; if (x > TX + 34) { ctx.moveTo(x, LY - 16); ctx.lineTo(x, LY + 16); } }
@@ -3174,7 +3178,8 @@ function drawHowl(g, ev) {
     ctx.save(); if (n.st === 3) ctx.globalAlpha = Math.max(0, 1 - (TX - x) / 60) * .7;
     if (n.long && !n.st) { ctx.fillStyle = 'rgba(255,210,63,.55)'; ctx.beginPath(); RR(x, LY - 9, 110, 18, 9); ctx.fill(); }
     pawIcon(x, LY, n.long ? 23 : 19, n.st === 3 ? '#8a8794' : n.long ? '#ffd23f' : '#fff8e7', -Math.PI / 2 + Math.sin(n.b * 7) * .12); ctx.restore(); }
-  if (ev.fb) { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, TX + 6, LY + 46 - (0.55 - ev.fb.t) * 14, 22, ev.fb.c, 'center'); ctx.restore(); }
+  }
+  if (ev.fb && ev.phase !== 'exit') { ctx.save(); ctx.globalAlpha = Math.min(1, ev.fb.t * 5); T(ev.fb.text, TX + 6, LY + 46 - (0.55 - ev.fb.t) * 14, 22, ev.fb.c, 'center'); ctx.restore(); }
   miniFxDraw(ev);
   if (ev.sing > .25) { const m = tugPt(L.x0, ty, s, rot, 108 + 64 * Math.cos(hr) + 10 * Math.sin(hr), -70 + 64 * Math.sin(hr) - 10 * Math.cos(hr)); T(ev.singSlow ? 'WOOF! WOOF! WOOF!' : 'WOOF!', m[0] + 34, m[1] - 4 - (1 - ev.sing) * 10, 20 + ev.sing * 8, '#fff', 'center'); }
   if (run) { const py = Math.min(HUDY, 60); T('🎵 Howl-Along', W / 2, 30 + py, 24, '#ffb86b', 'center', HUDW); T(ev.bt < 4 * ev.beat ? 'Get ready…' : 'Beats ' + ev.hits + ' of ' + ev.notes.length + (ev.choir > 0 ? ' · ' + Math.min(5, ev.choir) + (ev.choir > 1 ? ' dogs' : ' dog') : ''), W / 2, 60 + py, 23, '#fff', 'center', HUDW); }
@@ -3269,7 +3274,7 @@ function drawTow(g, ev) {
   if (won) for (let i = 0; i < 3; i++) { const a = g.t * 5 + i * 2.1; T('★', rx - 20 * rs + Math.cos(a) * 30, GS - 82 * rs + Math.sin(a) * 9, 18, '#ffd23f', 'center'); }
   miniFxDraw(ev);
   // the pull meter: Tug's end on the left, the rival's on the right
-  if (run || ex) { const py = Math.min(HUDY, 60), bw = Math.min(330, HUDW - 70), mx = W / 2, my = 66 + py, k = Math.max(-1, Math.min(1, ev.sh));
+  if (run) { const py = Math.min(HUDY, 60), bw = Math.min(330, HUDW - 70), mx = W / 2, my = 66 + py, k = Math.max(-1, Math.min(1, ev.sh));
     T('Tug-of-War', mx, 26 + py, 24, '#ffd23f', 'center', HUDW);
     ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL;
     P('rgba(22,18,26,.6)', () => RR(mx - bw / 2, my - 10, bw, 20, 10));
@@ -3644,7 +3649,7 @@ function update(dt) {
     if (st.k === 'home' && st.t > .7 && !st.shown && !g.demo && adDue()) { st.shown = true; adPlay(() => { st.shown = false; }); return; } // the ad first, then the choice at home
     if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeCool').hidden = owned().includes('eyes:shades') || adVid.readyState < 3; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
-  if (g.banner && (g.banner.t -= rdt) <= 0) g.banner = null;
+  if (g.banner && !resUp(g) && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
   g.sw += ((g.wacky > 0 && g.fx.includes('swap') ? 1 : 0) - g.sw) * Math.min(1, rdt * 3);
   if (g.mud > 0) g.mud = Math.max(0, g.mud - rdt);
@@ -3706,9 +3711,10 @@ function update(dt) {
       else { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); } }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
     goldBallTick(g, dt);
-    const outW = g.dist + W + 60 - woodsSpan(g.dist)[1], justOut = outW > -2500 && outW < 7000; // Thomas (v3.2.4): no zoomies or squirrel chase right after leaving Pacific Spirit (same stretch as the plant)
-    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !justOut && !calmZone(g, wears('rainbow') ? 19 : 11)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
-    if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !justOut && !calmZone(g)) startChase(g);
+    const outW = g.dist + W + 60 - woodsSpan(g.dist)[1], justOut = outW > -2500 && outW < 7000, soon = s => outW > -2500 - s * 800 && outW < 7000; // v3.2.5: one that started deeper in the woods was still running at the way out, so starts stop early enough to be over by then
+    if (justOut && !g.demo) { if (g.chase > 0) endChase(g); g.zoom = 0; if (g.items.some(it => it.k === 'ball' && !it.got)) g.items = g.items.filter(it => it.k !== 'ball' || it.got); } // Thomas (v3.2.4): no zoomies or squirrel chase right after leaving Pacific Spirit (same stretch as the plant)
+    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !soon(wears('rainbow') ? 17 : 9) && !calmZone(g, wears('rainbow') ? 19 : 11)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
+    if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !soon(7.5) && !calmZone(g)) startChase(g);
     if ((g.carT -= dt) <= 0 && !inWoods(g.dist + W / 2)) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
   for (const c of g.cars) {
@@ -3839,7 +3845,7 @@ function update(dt) {
     else evUpdate(g, dt, dx, rdt);
   }
   g.nightA += ((g.ev && g.ev.k === 'night' && g.ev.t < g.ev.dur - 1.5 ? 1 : 0) - g.nightA) * Math.min(1, rdt * 1.5);
-  for (const p of g.pops) { p.life -= rdt; p.y -= 40 * rdt; }
+  if (!resUp(g)) for (const p of g.pops) { p.life -= rdt; p.y -= 40 * rdt; }
   g.pops = g.pops.filter(p => p.life > 0);
 }
 
@@ -4110,7 +4116,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.4';
+const VERSION = '3.2.5';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4424,7 +4430,7 @@ function open3d(it, from, trySlot) {
   $('t3Perk').textContent = (it.id === 'shades' && t3Buy ? 'FREE when Tug owns it all · ' : '') + (PERK[it.id] || '').replace('\n', ' '); goldIc($('t3Perk'));
   const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
   go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : locked(it) ? priceTxt(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
-  $('t3Shop').textContent = from === 'over' && t3Buy ? 'Back' : 'Closet'; // only looking, from Walk's over: back to that card
+  $('t3Shop').textContent = from === 'over' && t3Buy ? 'Back' : 'Closet'; $('t3Closet').hidden = !(from === 'over' && t3Buy); // Thomas (v3.2.5): trying an item on from Walk's over also offers the Closet // only looking, from Walk's over: back to that card
   $('tug3d').hidden = false; if (document.activeElement) document.activeElement.blur();
   TUG3.wear(t3Look()); TUG3.play(); TUG3.go('photo', true);
   requestAnimationFrame(() => requestAnimationFrame(() => t3At = performance.now())); // buttons wake up only after he has been drawn, also on a slow phone
@@ -4437,6 +4443,7 @@ t3Tap('t3Go', () => {
     else { renderCloset(); if (shadesWin(() => { closetTab = 'extra'; renderCloset(); })) return; }
     open3d(it, t3From); $('t3Name').textContent = '✓ ' + $('t3Name').textContent; return; }
   close3d(); if (t3From === 'closet') $('cBack').click(); }); // the same one tap as the Closet's own button: back to the walk, Pause or the menu
+t3Tap('t3Closet', () => { const sl = t3Buy && t3Buy.slot; close3d(); closetFrom = 'over'; if (sl) closetTab = tabOf(sl); renderCloset(); show('closetOv'); }); // its Back returns to Walk's over
 t3Tap('t3Shop', () => { close3d(); if (t3From === 'over' && !t3Buy) { closetFrom = 'over'; renderCloset(); show('closetOv'); } });
 addEventListener('keydown', e => { if ($('tug3d').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') $('t3Shop').click(); }, true);
 $('toBadges').addEventListener('click', () => { BGP = 0; BG_FROM = 'closetOv'; renderBadges(); show('badgeOv'); });
