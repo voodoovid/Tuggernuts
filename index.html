@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>Tuggernuts</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
@@ -4116,7 +4117,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.5';
+const VERSION = '3.2.6';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4128,16 +4129,17 @@ function renderTracks() {
   $('musicPick').hidden = TRACKS.length < 2;
   const box = $('tracks'); box.textContent = '';
   TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t.name; b.setAttribute('aria-pressed', i === trackIx); if (i === trackIx) b.style.background = '#ffd23f'; b.addEventListener('click', () => { unlock(); setTrack(i); }); box.append(b); });
+  // Thomas (v3.2.6): "no links out of the game!" Every credit is plain text (a span; its href is only a note of the source, it can't be tapped)
   const cr = $('credits'); cr.textContent = 'Music: ';
   if (!TRACKS.length) cr.textContent = '';
-  TRACKS.forEach((t, i) => { const a = document.createElement('a'); a.href = t.src; a.textContent = '“' + t.name + '” ' + t.by + ', licensed under Creative Commons: By Attribution 4.0'; cr.append(i ? ' · ' : '', a); });
-  const ba = document.createElement('a'); ba.href = 'https://commons.wikimedia.org/wiki/File:Rottweiler_Barking.oga'; ba.textContent = '“Rottweiler Barking” by MichaeltheFox8621 (Wikimedia Commons), CC BY-SA 4.0, trimmed'; cr.append(document.createElement('br'), 'Barks: ', ba);
-  const fa = document.createElement('a'); fa.href = 'https://incompetech.com/music/royalty-free/music.html'; fa.textContent = '“Funkorama” Kevin MacLeod (incompetech.com), CC BY 4.0, trimmed'; cr.append(document.createElement('br'), 'Shades ad: ', fa);
-  const ga = document.createElement('a'); ga.href = 'https://commons.wikimedia.org/wiki/File:Dogs%27-Expectation-about-Signalers%27-Body-Size-by-Virtue-of-Their-Growls-pone.0015175.s007.ogg'; ga.textContent = 'Faragó et al. 2010, PLoS ONE (Wikimedia Commons), CC BY 2.5, trimmed'; cr.append(document.createElement('br'), 'Growl: ', ga);
+  TRACKS.forEach((t, i) => { const a = document.createElement('span'); a.href = t.src; a.textContent = '“' + t.name + '” ' + t.by + ', licensed under Creative Commons: By Attribution 4.0'; cr.append(i ? ' · ' : '', a); });
+  const ba = document.createElement('span'); ba.href = 'https://commons.wikimedia.org/wiki/File:Rottweiler_Barking.oga'; ba.textContent = '“Rottweiler Barking” by MichaeltheFox8621 (Wikimedia Commons), CC BY-SA 4.0, trimmed'; cr.append(document.createElement('br'), 'Barks: ', ba);
+  const fa = document.createElement('span'); fa.href = 'https://incompetech.com/music/royalty-free/music.html'; fa.textContent = '“Funkorama” Kevin MacLeod (incompetech.com), CC BY 4.0, trimmed'; cr.append(document.createElement('br'), 'Shades ad: ', fa);
+  const ga = document.createElement('span'); ga.href = 'https://commons.wikimedia.org/wiki/File:Dogs%27-Expectation-about-Signalers%27-Body-Size-by-Virtue-of-Their-Growls-pone.0015175.s007.ogg'; ga.textContent = 'Faragó et al. 2010, PLoS ONE (Wikimedia Commons), CC BY 2.5, trimmed'; cr.append(document.createElement('br'), 'Growl: ', ga);
   // the real clips on the Animal sounds screen (Beta), all from Wikimedia Commons, trimmed. growl-2 is the Growl above
   const W = 'https://commons.wikimedia.org/wiki/File:', sm = document.createElement('span'); sm.className = 'crSnd'; sm.append('Animal sounds, Wikimedia Commons, trimmed: ');
   [['Cat', 'Meow.ogg', 'Dcrosby, CC BY-SA 3.0'], ['cat', 'Meow of a Siamese cat - freemaster2.wav', 'freemaster2, CC0'], ['hiss', 'Cat hissing - Zabuhailo.wav', 'Zabuhailo, CC0'], ['hiss', 'Gruñido gato (Chacha).ogg', 'Luisalvaz, CC BY-SA 4.0'], ['fox', 'FuchsSchreit.mp3', 'Livlandfahrer, CC BY-SA 4.0'], ['fox', 'Bellender Fuchs.ogg', 'Jugrü, CC BY-SA 3.0'], ['coyotes', 'Pack of coyotes howling.ogg', 'Rybkovich, CC BY-SA 4.0'], ['dog', 'Barking of a dog.ogg', 'Amada44, CC BY-SA 3.0'], ['dog', 'Sound-of-dog.ogg', 'Kriplozoik, CC BY-SA 3.0'], ['raccoon', 'Baby Raccoon Chatter 1.flac', 'jnargus, CC BY 3.0'], ['growl', 'Perro pequeño gruñendo.wav', 'Luis Alvaz, CC BY-SA 4.0'], ['howl', 'Jem howls.ogg', 'amethysta, public domain']]
-    .forEach(([k, f, by], i) => { const a = document.createElement('a'); a.href = W + encodeURIComponent(f.replace(/ /g, '_')); a.title = f; a.textContent = by; sm.append(i ? ' · ' : '', k + ' ', a); });
+    .forEach(([k, f, by], i) => { const a = document.createElement('span'); a.href = W + encodeURIComponent(f.replace(/ /g, '_')); a.title = f; a.textContent = by; sm.append(i ? ' · ' : '', k + ' ', a); });
   cr.append(document.createElement('br'), sm);
 }
 function setTrack(i) { trackIx = i; store.set('track', i); mus.src = TRACKS[i].file; if (musicOn && !muted) mus.play().catch(() => {}); renderTracks(); }
