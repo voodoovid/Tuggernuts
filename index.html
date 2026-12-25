@@ -3649,8 +3649,8 @@ function update(dt) {
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85 && !adOn) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
     if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', HAPPY, '', '+' + st.pts.toLocaleString() + (st.life ? ' · ❤️ +1' : ''), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
-    if (st.k === 'home' && st.t > .7 && !st.shown && !g.demo && adDue()) { st.shown = true; adPlay(() => { st.shown = false; }); return; } // the ad first, then the choice at home
-    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeCool').hidden = owned().includes('eyes:shades') || adVid.readyState < 3; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
+    if (st.k === 'home' && st.t > .7 && !st.shown && !g.demo && !st.adTried && adDue()) { st.shown = st.adTried = true; adPlay(() => { st.shown = false; }); return; } // the ad first, then the choice at home
+    if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeCool').hidden = owned().includes('eyes:shades'); $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
   if (g.banner && !resUp(g) && (g.banner.t -= rdt) <= 0) g.banner = null;
   if (wk && (g.wacky -= rdt) <= 0) { const was = g.fx.includes('swap'); g.wacky = 0; g.fx = []; pop(W / 2, H * .3, 'Sobering up...', '#fff', 26); g.evT = Math.max(g.evT, 3); g.ballT = Math.max(g.ballT || 0, 4); g.chaseT = Math.max(g.chaseT || 0, 4); }
@@ -4119,7 +4119,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.7';
+const VERSION = '3.2.8';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4746,18 +4746,22 @@ function sndLoad(f) { return sndBuf[f] = sndBuf[f] || fetch(f).then(r => { if (!
 // The picture is tug-ad-3.mp4 (no sound, no count); the tune and barks are music/tug-ad.mp3; the "N to go" pill is live and jumps on every beat to the end.
 const adVid = $('adVid'), ADSND = 'music/tug-ad.mp3'; let adDone = null, adSrc = null, adAt = 0, adHeld = 0, adLook = false; // adLook: opened from Beta, for looking only: no Shop Now, and it does not use up today's showing
 function adLoad(any) { if (!any && owned().includes('eyes:shades')) return; if (!adVid.getAttribute('src')) { adVid.preload = 'auto'; adVid.src = 'tug-ad-4.mp4'; adVid.load(); } if (AC && !muted) sndLoad(ADSND).catch(() => {}); }
-function adDue() { return !owned().includes('eyes:shades') && store.get('adDay', '') !== today() && adVid.readyState >= 3 && !document.hidden; }
+function adDue() { return !owned().includes('eyes:shades') && store.get('adDay', '') !== today() && !document.hidden; } // v3.2.8: no longer waits for the video to be loaded; iPhones often don't load it ahead of time, so the ad and its button both went missing
 function adPill() { if (!adOn) return; const bb = ((adHeld ? 15.444 + (performance.now() - adHeld) / 1000 : adVid.currentTime) - 9.504) / .594 + .02; /* after the last frame the pill keeps jumping at the song's pace */ $('adPill').hidden = bb < 4 || $('adN').textContent === '0'; $('adPill').style.setProperty('--s', 1 + .24 * Math.max(0, 1 - (bb % 1) * 3)); requestAnimationFrame(adPill); }
 function adPlay(done, look) {
-  adOn = true; adHeld = 0; adDone = done; adAt = performance.now(); adLook = !!look; $('adShop').hidden = adLook; $('adAgain').hidden = true; if (!adLook) store.set('adDay', today()); $('adN').textContent = shadesLeft(); $('adPill').hidden = true; $('adOv').hidden = false;
-  try { adVid.currentTime = 0; } catch (e) {}
-  adVid.play().catch(() => adEnd()); adPill();
+  adOn = true; adSeen = false; adHeld = 0; adDone = done; adAt = performance.now(); adLook = !!look; $('adShop').hidden = adLook; $('adAgain').hidden = true; $('adAgain').textContent = '↻ Replay'; adLoad(true); if (adVid.error) adVid.load(); adVid.poster = 'tug-ad.jpg'; $('adN').textContent = shadesLeft(); $('adPill').hidden = true; $('adOv').hidden = false;
+  try { if (adVid.readyState) adVid.currentTime = 0; } catch (e) {}
+  const at = adAt; adVid.play().catch(() => adWait(at)); adPill();
+  if (done) setTimeout(() => { if (adOn && adAt === at && !adSeen) adEnd(); }, 9000); // came up by itself and the video never started (no signal): on to the choice at home, and today's showing is not used up
 }
+let adSeen = false; // the picture really started in this showing
+function adWait(at) { if (!adOn || adAt !== at || adSeen) return; const b = $('adAgain'); b.textContent = '▶ Play'; b.hidden = false; } // the phone would not start it by itself: a tap on Play does
 function adEnd() {
   if (!adOn) return; adOn = false; adVid.pause(); if (adSrc) { try { adSrc.stop(); } catch (e) {} adSrc = null; }
   $('adOv').hidden = true; const d = adDone; adDone = null; if (d) d();
 }
 adVid.addEventListener('playing', () => { // the sound starts with the picture, from the same spot
+  if (adOn) { adSeen = true; if (!adLook) store.set('adDay', today()); if (!adHeld) { $('adAgain').hidden = true; $('adAgain').textContent = '↻ Replay'; } } // only a showing that really played counts as today's
   if (!adOn || adSrc || muted || !AC) return;
   sndLoad(ADSND).then(b => { if (!adOn || adSrc || adVid.currentTime > b.duration - .2) return; const g = AC.createGain(); g.gain.value = 1.5; g.connect(master); adSrc = AC.createBufferSource(); adSrc.buffer = b; adSrc.connect(g); adSrc.start(0, adVid.currentTime); }).catch(() => {});
 });
@@ -4777,7 +4781,7 @@ addEventListener('keydown', e => { if (!adOn) return; e.preventDefault(); e.stop
 document.addEventListener('visibilitychange', () => { if (document.hidden) adEnd(); });
 setTimeout(adLoad, 8000);
 // Thomas (v2.8.9): "Be the Coolest" on the Made it home card plays the ad again; skipping it comes back to the card
-$('homeCool').addEventListener('click', () => { if (!adOn && adVid.readyState >= 3) adPlay(null); });
+$('homeCool').addEventListener('click', () => { if (!adOn) adPlay(null); });
 $('coolBar').addEventListener('click', () => { closetTab = 'extra'; renderCloset(); });
 async function sndPlay(now, file, b) {
   unlock(); if (!AC) return; const n = ++sndN;
