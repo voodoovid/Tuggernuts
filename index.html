@@ -148,7 +148,7 @@ body:not(.playing) #corner{display:none}
 #credits{line-height:1.4}#creditsOv .card{width:min(820px,100%)}.crSnd{font-size:14px}
 .resetRow{align-items:center;justify-content:center;gap:10px}
 .resetRow .small{margin:0;text-align:left;flex:1 1 180px}
-#sReset{white-space:nowrap}
+#sReset{white-space:nowrap;flex:0 0 auto}.resetRow{flex-wrap:nowrap}.resetRow .small{flex:1 1 0;min-width:0}
 #sReset.sure{background:#e0262b;color:#fff}
 #rotOv{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#2a2340;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;touch-action:none}
 #rotOv[hidden],#updOv[hidden]{display:none}
@@ -463,6 +463,16 @@ claude-share{display:inline-block;margin-top:10px}
 #sMore{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:12px;border-bottom:3px dashed rgba(22,18,26,.25)}#sMore[hidden]{display:none}
 #sMore button{font-size:clamp(18px,2.1vw,23px);font-weight:800;white-space:nowrap;padding:10px 4px;background:#ffd23f}
 #settings claude-share{display:block;text-align:center}#settings claude-share:not(:defined),#settings claude-share:empty{display:none}
+/* v3.2.4 (Thomas: no text may be too big for its button) */
+#sMore button{font-size:clamp(17px,1.85vw,21px);padding:10px 2px}
+#closetOv .shop.big6:not(#extraRow) button small.ask{font-size:calc(var(--u)*1.75);padding:.1em .3em;letter-spacing:-.03em;border-width:2px;max-width:100%;box-sizing:border-box}
+/* v3.2.4 (Thomas): no red dot on Closet tabs, they only hop and flash as on every entry; Points & Goals has 9 tiles */
+#closetOv .ctabs button.fresh:after{content:none}
+#closetOv .ctabs.tour button.fresh{background:#fff;animation:tabHop .7s ease-in-out 1}#closetOv .ctabs.tour button.fresh.sel{background:var(--pink)}
+#closetOv .ctabs.hop button.fresh{animation:tabHopIn .8s ease-in-out 1 backwards}
+.hTiles.h6{grid-template-columns:repeat(6,1fr)}.hHead.one{grid-template-columns:1fr}.hHead.dg{grid-template-columns:3fr 4fr}
+#howOv .hTiles h2.hMid{display:none;grid-column:1/-1;margin:0;font-size:calc(var(--u)*2.9);line-height:1;color:var(--orange);text-align:left}
+@media (max-aspect-ratio:3/2){.hTiles.h6{grid-template-columns:repeat(6,1fr)}.hTiles.h7{grid-template-columns:repeat(7,1fr)}#hP2 .hTiles span{font-size:calc(var(--u)*2.15)}#hP2 .hTiles b{font-size:calc(var(--u)*2.6)}}
 </style>
 </head>
 <body>
@@ -572,22 +582,25 @@ claude-share{display:inline-block;margin-top:10px}
     </div>
     </div>
     <div id="hP2" class="hPage" hidden>
-      <div class="hHead"><h2>Points</h2><h2>Double it</h2></div>
-    <div class="hTiles h7">
+      <div class="hHead one"><h2>Points</h2></div>
+    <div class="hTiles h6">
       <div><canvas data-p="bone" width="240" height="150"></canvas><span>Bone</span><b>+10</b></div>
+      <div><canvas data-p="bacon" width="240" height="150"></canvas><span>Bacon</span><b>+50</b></div>
       <div><canvas data-p="steak" width="240" height="150"></canvas><span>Burger</span><b>+60</b></div>
       <div><canvas data-p="big" width="240" height="150"></canvas><span>Big wall</span><b>+100</b></div>
+      <div><canvas data-p="gball" width="240" height="150"></canvas><span>Gold ball</span><b>+500 ❤️</b></div>
       <div><canvas data-p="boss" width="240" height="150"></canvas><span>Raccoon</span><b>+1000</b></div>
+    </div>
+      <div class="hHead dg"><h2>Double it</h2><h2 class="wide">Goals</h2></div>
+    <div class="hTiles h7">
       <div class="x2"><canvas data-p="six" width="240" height="150"></canvas><span>6 walls</span><b>×2</b></div>
       <div class="x2"><canvas data-p="ball" width="240" height="150"></canvas><span>Ball</span><b>×2</b></div>
       <div class="x2"><canvas data-p="plant" width="240" height="150"></canvas><span>Plant</span><b>×2</b></div>
-    </div>
-      <div class="hHead"><h2>Goals</h2></div>
-    <div class="hTiles h4">
+      <h2 class="hMid">Goals</h2>
       <div><canvas data-p="home" width="240" height="150"></canvas><span>Get home</span><b>+1000</b></div>
       <div><canvas data-p="list" width="240" height="150"></canvas><span>Missions</span><b>3 a day</b></div>
-      <div><canvas data-p="cup" width="240" height="150"></canvas><span>High score</span><b>Beat it</b></div>
-      <div><canvas data-p="shades" width="240" height="150"></canvas><span>Cool Shades</span><b>Own it all</b></div>
+      <div><canvas data-p="cup" width="240" height="150"></canvas><span>Top score</span><b>Beat it</b></div>
+      <div><canvas data-p="shades" width="240" height="150"></canvas><span>Shades</span><b>Own all</b></div>
     </div>
     </div>
   </div>
@@ -2203,7 +2216,7 @@ function ach(id, by, set) {
   store.set('ach', JSON.stringify(a));
 }
 let BGP = 0; const BGN = 5; // badges page, 5 a page
-function renderBadges() {
+function renderBadges(inner) {
   const a = achData(), box = $('bgList'); box.textContent = ''; const pages = Math.ceil(BADGES.length / BGN); BGP = Math.max(0, Math.min(pages - 1, BGP));
   for (const b of BADGES.slice(BGP * BGN, BGP * BGN + BGN)) { const got = a.got.includes(b.id), d = document.createElement('div'); d.className = 'bg' + (got ? ' got' : '');
     const i = document.createElement('i'); i.textContent = b.i; goldIc(i); const nm = document.createElement('b'); nm.textContent = b.nm;
@@ -2214,7 +2227,13 @@ function renderBadges() {
   $('bgPrev').disabled = BGP === 0; $('bgNext').disabled = BGP >= pages - 1;
   const dots = $('bgDots'); dots.textContent = ''; for (let k = 0; k < pages; k++) { const d = document.createElement('i'); if (k === BGP) d.className = 'on'; dots.append(d); }
   $('toBadges').textContent = '🏅 ' + a.got.length + '/' + BADGES.length;
+  if (!inner && !$('badgeOv').hidden) bgFix();
 }
+// Thomas (v3.2.4): the badges card keeps one height on every page: the list is as tall as its tallest page
+var BGH = 0, BGK = '';
+function bgFix() { const box = $('bgList'), key = innerWidth + 'x' + innerHeight;
+  if (BGK !== key) { BGK = key; BGH = 0; box.style.minHeight = ''; const keep = BGP, pages = Math.ceil(BADGES.length / BGN); for (let k = 0; k < pages; k++) { BGP = k; renderBadges(true); BGH = Math.max(BGH, box.offsetHeight); } BGP = keep; renderBadges(true); }
+  box.style.minHeight = BGH + 'px'; }
 function renderMissions(past) {
   const m = missions(), box = $('mList'); box.textContent = '';
   $('mToday').classList.toggle('on', !past); $('mPast').classList.toggle('on', !!past);
@@ -3687,8 +3706,9 @@ function update(dt) {
       else { g.items.push({ k: 'plant', x: W + 60, y: GY - 30 }); g.plantT = R(30, 45); } }
     if (!g.demo && g.zoom > 0 && (g.skyT = (g.skyT || 0) - dt) <= 0) spawnSky(g);
     goldBallTick(g, dt);
-    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !calmZone(g, wears('rainbow') ? 19 : 11)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
-    if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !calmZone(g)) startChase(g);
+    const outW = g.dist + W + 60 - woodsSpan(g.dist)[1], justOut = outW > -2500 && outW < 7000; // Thomas (v3.2.4): no zoomies or squirrel chase right after leaving Pacific Spirit (same stretch as the plant)
+    if (!g.demo && g.who === 'tug' && !high(g) && (g.ballT -= dt) <= 0 && !justOut && !calmZone(g, wears('rainbow') ? 19 : 11)) { g.items.push({ k: 'ball', x: W + 60, y: GY - 110 }); g.ballT = R(28, 42) * (wears('cap') ? .7 : 1); }
+    if (g.who === 'tug' && g.chase <= 0 && !high(g) && !swp(g) && !g.ev && (g.chaseT -= dt) <= 0 && !justOut && !calmZone(g)) startChase(g);
     if ((g.carT -= dt) <= 0 && !inWoods(g.dist + W / 2)) { const left = Math.random() < .6; g.cars.push({ left, x: left ? W + 40 : -200, v: left ? R(180, 320) : R(120, 260), c: pick(['#e23b3b', '#3a7bff', '#ffd23f', '#7fdcb0', '#b89cff', '#ff9a1f']), k: Math.random() < .25 ? 'truck' : 'car', honk: Math.random() < .35 }); g.carT = R(2.5, 6); }
   }
   for (const c of g.cars) {
@@ -4090,7 +4110,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.3';
+const VERSION = '3.2.4';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4163,7 +4183,7 @@ $('pSet').addEventListener('click', () => { sMuteLabel(); show('settings'); });
 { let tm = 0; const b = $('sReset'), note = $('resetNote'), txt = note.textContent;
   const disarm = () => { clearTimeout(tm); b.classList.remove('sure'); b.textContent = '🗑 Reset game'; note.textContent = txt; };
   b.addEventListener('click', () => {
-    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to erase'; note.textContent = 'Are you sure? This cannot be undone.'; tm = setTimeout(disarm, 5000); return; }
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to reset'; note.textContent = 'Are you sure? This cannot be undone.'; tm = setTimeout(disarm, 5000); return; }
     clearTimeout(tm); store.off = true; SAVED = null;
     try { for (const k of Object.keys(localStorage)) if (k.startsWith('tug.') && k !== 'tug.name') localStorage.removeItem(k); } catch (e) {}
     location.reload();
@@ -4470,7 +4490,7 @@ for (const [ov, btn] of [['howOv', 'hBack'], ['settings', 'sBack'], ['creditsOv'
   });
 }
 const midWalk = () => !!(G && !G.demo && G.paused && !G.over);
-function show(id) { if (id === 'closetOv' && $(id).hidden) tabsHop(); if (!id || $(id).hidden) ovAt = performance.now(); $('pzBeta').hidden = !BETA; if (id === 'settings') { $('pBeta').hidden = midWalk() || !BETA; $('sMore').hidden = midWalk(); /* Pause has these already */ } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
+function show(id) { if (id === 'closetOv' && $(id).hidden) tabsHop(); if (!id || $(id).hidden) ovAt = performance.now(); $('pzBeta').hidden = !BETA; if (id === 'settings') { $('pBeta').hidden = midWalk() || !BETA; $('sMore').hidden = midWalk(); /* Pause has these already */ } /* mid-walk (Pause > Settings): Quit is here, and Beta is on Pause itself */ for (const k of ['menu', 'over', 'pauseOv', 'settings', 'creditsOv', 'betaOv', 'sndOv', 'picOv', 'howOv', 'closetOv', 'boardOv', 'missionsOv', 'badgeOv', 'homeOv', 'coolOv']) $(k).hidden = k !== id; if (id !== 'coolOv') coolVid.pause(); HOW = null; if (id === 'howOv') howOpen(); if (id === 'badgeOv') renderBadges(); fitAll(); document.body.classList.toggle('playing', !id && G && !G.demo); jumpLabel(); hudLayout(); applyJumpSide(); if (id === 'menu' || id === 'over') setTimeout(checkUpdate, 0); }
 function startDemo() { $('bJump').classList.remove('off'); $('bJump').style.transform = ''; G = newGame(true); show('menu'); }
 const TUT = [
   { name: 'Jump', key: 'Space or ↑', touch: 'Tap screen' },
@@ -5137,6 +5157,8 @@ function howTile(c) {
   else if (k === 'park') { at(2.35, 62, 140); drawObs({ k: 'dog', x: 0, y: 0, ...SIZES.dog }, 0); }
   else if (k === 'boss') { at(.66, 108, 141 - GY * .66); drawBoss({ t: 0, boss: { phase: 'idle', x: 0, hop: 0, wind: 0 } }); }
   else if (k === 'bone') { at(4, 120, 76); drawItem({ k, x: 0, y: 0 }, 0); }
+  else if (k === 'bacon') { at(3.4, 120, 76); drawItem({ k, x: 0, y: 0 }, 0); }
+  else if (k === 'gball') { at(1.7, 120, 76); drawItem({ k, x: 0, y: 0 }, 0); }
   else if (k === 'big') { at(1, 120, 142 - GY); drawWall({ x: -58, w: 116, h: 122, s: 'brick' }); }
   else if (k === 'six') { at(1, 0, 142 - GY); for (let i = 0; i < 6; i++) drawWall({ x: 12 + i * 38, w: 26, h: 34 + i * 16, s: 'brick' }); }
   else if (k === 'ball') { at(3.6, 120, 76); ctx.lineWidth = 3; ctx.strokeStyle = OL; howBall(); }
