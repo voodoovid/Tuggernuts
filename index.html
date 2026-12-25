@@ -818,6 +818,8 @@ function goldIc(el) { if (!el) return; const tx = el.textContent; if (!/🌟|�
 const priceTxt = it => it.id === 'shades' ? '🔒 ' + shadesLeft() + ' to go' : CUR[it.cur || 'treat'].ic + ' ' + (it.cur ? Math.min(hasOf(it), it.n) + '/' + it.n : it.cost);
 function pay(it) { if (!canPay(it)) return false; if (it.cur) walAdd(it.cur, -it.n); else store.set('bank', hasOf(it) - it.cost); return true; }
 const owned = () => { try { const a = JSON.parse(store.get('owned', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+// Thomas (v3.2.7): "you can't switch out of Santa hat". On the holiday days the No hat tile is the Santa hat; a second tap takes it off (kept in 'santaOff'), another puts it back
+const santaOff = () => store.get('santaOff', '') === '1', SANTA = () => XMAS && LOOK.hat === 'none' && !santaOff();
 let LOOK = { collar: store.get('collar', 'red'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'none') };
 grantShades(); // someone who already owns everything gets them too
 let PVONLY = null; // set while a Closet picture is drawn
@@ -1150,7 +1152,7 @@ function tugHead(o) {
   if (LOOK.eyes === 'shades') tugShades();
   P('#0f0f15', () => E(108, -84, 11, 23, .35 + Math.sin(o.t * 9) * .08));
   if (LOOK.hat !== 'none') tugHat(o.t);
-  else if (XMAS) santaHat(104, -113, 42, 88, -150 + Math.sin(o.t * 9) * 2);
+  else if (SANTA()) santaHat(104, -113, 42, 88, -150 + Math.sin(o.t * 9) * 2);
 }
 function drawTugUp(x, y, o) {
   ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -2866,7 +2868,7 @@ function drawParkTopDown(g, ev) {
   P(BLK, () => E(-8, 0, 40, 20)); P(BLK, () => E(36, 0, 17, 16)); P(BLK, () => E(54, 0, 9, 8));
   P('#0f0f15', () => E(32, -15, 8, 5, -.4)); P('#0f0f15', () => E(32, 15, 8, 5, .4));
   P(collarFill(g.t), () => RR(18, -14, 6, 28, 3));
-  if (LOOK.hat === 'crown') P('#ffcc33', () => E(36, 0, 8, 8)); else if (LOOK.hat !== 'none') P({ cap: '#3a7bff', bandana: '#e23b3b', party: '#b89cff' }[LOOK.hat], () => E(36, 0, 8, 8)); else if (XMAS) P('#e0262b', () => E(36, 0, 8, 8));
+  if (LOOK.hat === 'crown') P('#ffcc33', () => E(36, 0, 8, 8)); else if (LOOK.hat !== 'none') P({ cap: '#3a7bff', bandana: '#e23b3b', party: '#b89cff' }[LOOK.hat], () => E(36, 0, 8, 8)); else if (SANTA()) P('#e0262b', () => E(36, 0, 8, 8));
   ctx.restore();
   // big instructions during the countdown
   if (ev.phase === 'count') {
@@ -4117,7 +4119,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.6';
+const VERSION = '3.2.7';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4306,8 +4308,8 @@ function renderCloset(note, asking) {
       const top = document.createElement('span');
       { const c = document.createElement('canvas'); c.width = 210; c.height = 150; c.className = 'pv'; top.append(c); previewTug(c, slot, it.id); }
       if (it.id === 'raincoat') { b.classList.add('rain'); addStars(b); } // Thomas: the raincoat tile sparkles
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.id === 'raincoat' ? 'Lost\nRaincoat' : it.name; // two big lines
-      const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = PERKS[it.id] || ''; if (pk.textContent.includes('🌿')) { const sp = document.createElement('span'); sp.textContent = pk.textContent; pk.textContent = ''; pk.append(sp); goldIc(sp); }
+      const nm = document.createElement('span'); nm.className = 'nm'; const snt = XMAS && slot === 'hat' && it.id === 'none'; nm.textContent = it.id === 'raincoat' ? 'Lost\nRaincoat' : snt && !santaOff() ? 'Santa hat' : it.name; // two big lines
+      const pk = document.createElement('em'); pk.className = 'perk'; pk.textContent = snt && on ? (santaOff() ? 'Tap: 🎅' : 'Tap: off') : PERKS[it.id] || ''; if (pk.textContent.includes('🌿')) { const sp = document.createElement('span'); sp.textContent = pk.textContent; pk.textContent = ''; pk.append(sp); goldIc(sp); }
       const st = document.createElement('small'); st.textContent = on ? '✓ On' : have ? (TUG3 ? '✓ Yours' : 'Wear') : priceTxt(it); if (st.textContent.length > 8) st.classList.add('lng'); ask(slot + ':' + it.id, st); goldIc(st);
       if (on) b.setAttribute('aria-current', 'true');
       b.append(top, nm, pk, st);
@@ -4319,6 +4321,7 @@ function renderCloset(note, asking) {
           if (askFirst(slot + ':' + it.id)) return;
           buyItem(slot, it);
         }
+        if (snt && on) store.set('santaOff', santaOff() ? '' : '1');
         LOOK[slot] = it.id; store.set(slot, it.id); if (slot === 'collar') store.set('redPick', it.id === 'red' ? '1' : '');
         const pw = PERK[it.id] ? ' Power: ' + PERK[it.id] + '.' : '';
         renderCloset(have ? '' : 'Bought!' + (PERK[it.id] ? ' ' + PERK[it.id].replace('\n', ' · ') : ''));
@@ -4402,7 +4405,7 @@ const T3SET = '7';
 const T3FILES = ['3d/tug.js', '3d/three.module.min.js', '3d/three.core.min.js', '3d/OrbitControls.js', '3d/tug.json', '3d/mesh.json'];
 let TUG3 = null, t3Try = 0, t3Busy = false, t3At = 0, t3From = '';
 let t3Buy = null; // an item he only tries on: { slot, it }. Nothing is bought, worn or saved by looking
-const t3Look = () => ({ collar: LOOK.collar === 'red' && store.get('redPick', '') !== '1' ? 'blue' : LOOK.collar, hat: LOOK.hat === 'none' && XMAS ? 'santa' : LOOK.hat, eyes: LOOK.eyes, ...(t3Buy ? { [t3Buy.slot]: t3Buy.it.id } : {}) });
+const t3Look = () => ({ collar: LOOK.collar === 'red' && store.get('redPick', '') !== '1' ? 'blue' : LOOK.collar, hat: SANTA() ? 'santa' : LOOK.hat, eyes: LOOK.eyes, ...(t3Buy ? { [t3Buy.slot]: t3Buy.it.id } : {}) });
 // Loading ahead: the files come first, in the background. The heavy part (building him) only runs while no walk is moving, and stops between steps if one starts.
 const t3Calm = () => !LOCKED && !document.hidden && (!G || G.demo || G.paused || G.over);
 const t3Wait = async () => { do await new Promise(r => setTimeout(r, 120)); while (!t3Calm()); };
@@ -4428,7 +4431,7 @@ function open3d(it, from, trySlot) {
   if (!TUG3) return;
   t3Buy = trySlot ? { slot: trySlot, it } : null;
   t3From = from; t3At = Infinity;
-  $('t3Name').textContent = it.name + (COLLARS.includes(it) ? ' collar' : '');
+  $('t3Name').textContent = (XMAS && it.id === 'none' && !santaOff() ? 'Santa hat' : it.name) + (COLLARS.includes(it) ? ' collar' : '');
   $('t3Perk').textContent = (it.id === 'shades' && t3Buy ? 'FREE when Tug owns it all · ' : '') + (PERK[it.id] || '').replace('\n', ' '); goldIc($('t3Perk'));
   const go = $('t3Go'), can = t3Buy && canPay(it); go.className = !t3Buy ? '' : can ? 'buy' : 'cant'; go.disabled = !!t3Buy && !can;
   go.textContent = !t3Buy ? (from === 'closet' ? $('cBack').textContent : 'Back') : can ? 'Buy ' + CUR[it.cur || 'treat'].ic + ' ' + needOf(it) : locked(it) ? priceTxt(it) : CUR[it.cur || 'treat'].ic + ' ' + hasOf(it) + '/' + needOf(it); goldIc(go);
