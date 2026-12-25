@@ -3621,7 +3621,7 @@ function update(dt) {
     if (st.y0 === undefined) { st.hint = st.k !== 'cool' && closetHint(g); st.y0 = GY; g.d.vy = 0; g.d.ground = true; g.d.jumps = 0; g.ride = 0; g.rideK = 0; g.rideTum = 0; g.b.y = GY; g.b.vy = 0; g.b.ground = true; g.b.duckT = 0; /* Brian stands on the ground too */ const tx = posT(g); g.walls = g.walls.filter(w => w.x > tx + 220 || w.x + w.w < tx - 40); g.obs = g.obs.filter(o => o.x > tx + 220 || o.x + o.w < tx - 40); }
     g.ph += rdt * 16; g.d.y = st.y0 - Math.abs(Math.sin(st.t * 7)) * (st.k === 'park' ? 28 : 18);
     if (Math.floor(st.t / .45) > b0 && Math.random() < .85 && !adOn) bark(Math.random() < .25 ? 2 : 1); // Thomas: lots of excited barking with every hop, at both stops
-    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', HAPPY, '', '+' + st.pts.toLocaleString(), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
+    if (st.k === 'cool' && st.t > .35 && !st.shown) { st.shown = true; coolShow('golden', HAPPY, '', '+' + st.pts.toLocaleString() + (st.life ? ' · ❤️ +1' : ''), '▶ Keep walking', () => { if (st.y0 !== undefined) g.d.y = st.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); show(null); }); }
     if (st.k === 'home' && st.t > .7 && !st.shown && !g.demo && adDue()) { st.shown = true; adPlay(() => { st.shown = false; }); return; } // the ad first, then the choice at home
     if (st.k === 'home' && st.t > .7 && !st.shown) { st.shown = true; $('homeCool').hidden = owned().includes('eyes:shades') || adVid.readyState < 3; $('homeTag').textContent = 'Lap ' + g.lap + ' done · +' + (1000 * g.lap).toLocaleString() + ' · 🦴 +20. Tug wants to go again!' + (g.washNote === undefined ? '' : g.washNote > 0 ? ' 🫧 Paw washer: ' + g.washNote + ' trip' + (g.washNote > 1 ? 's' : '') + ' left.' : ' 🫧 The paw washer is worn out.'); g.washNote = undefined; $('homeGo').textContent = '▶ Keep walking (lap ' + (g.lap + 1) + ')'; show('homeOv'); }
     return; }
@@ -3798,7 +3798,7 @@ function update(dt) {
       if (it.k === 'ball') { it.got = true; if (!g.demo) { mprog('zoom'); g.zoom = wears('rainbow') ? 16 : 8; banner(wears('rainbow') ? '🌈 ZOOMIES ×2!' : 'ZOOMIES!', 'Double jump · grab the burgers!', '#d8f03a', 2.4); bark(2); sfx('life'); } continue; }
       it.got = true;
       if (g.demo) continue;
-      if (it.k === 'gball') { const p = 500 * mult(g); g.score += p; addTreats(g, 20); earn(g); sfx('life'); if (anyFx(g)) windDown(g); g.items = g.items.filter(i => i !== it); g.stop = { k: 'cool', t: 0, pts: p }; continue; }
+      if (it.k === 'gball') { const p = 500 * mult(g); g.score += p; addTreats(g, 20); earn(g); sfx('life'); if (anyFx(g)) windDown(g); const life = g.lives < 5; if (life) g.lives++; /* Thomas (v3.2.3): the golden ball also gives a life, up to the usual 5 */ g.items = g.items.filter(i => i !== it); g.stop = { k: 'cool', t: 0, pts: p, life }; continue; }
       const pts = (it.k === 'gold' ? 150 : it.k === 'steak' ? 60 : it.k === 'bacon' ? 50 : it.hi ? 25 : 10) * mult(g);
       const val = TREATVAL[it.k] || 1; g.score += pts; addTreats(g, val); earn(g); g.got[it.k] = (g.got[it.k] || 0) + 1; mprog(it.k); sfx('treat'); sparks(it.x, it.y, 5, '#fff8e7');
       if (it.hi || it.k === 'bacon' || it.k === 'steak') pop(it.x, it.y - 26, '+' + pts, '#fff', 18);
@@ -4090,7 +4090,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.2';
+const VERSION = '3.2.3';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4633,13 +4633,24 @@ function coolFit() { const c = COOL[coolK]; $('coolOv').classList.toggle('noVid'
 // from memory if it is there, straight from the file if not
 function coolPlay() { const c = COOL[coolK], u = c.url || c.mp4; if (coolVid.getAttribute('src') !== u) { coolVid.preload = 'auto'; coolVid.src = u; } coolFit(); const p = coolVid.play(); if (p) p.catch(() => {}); }
 function coolShow(k, title, sub, num, btn, next, see) {
-  coolSee = !!see;
+  coolSee = !!see; coolTurned = false;
   coolK = k; coolNext = next; coolAt = performance.now(); coolLoad(k); coolFit();
   $('coolT').innerHTML = title; $('coolT').className = k; $('coolSub').textContent = sub; $('coolSub').hidden = !sub; $('coolNum').textContent = num; $('coolNum').hidden = !num; $('coolGo').textContent = btn;
   show('coolOv'); try { coolVid.currentTime = 0; } catch (e) {} coolPlay();
 }
 function coolDone() { if ($('coolOv').hidden || !coolNext || (!coolSee && performance.now() - coolAt < 1500)) return; const n = coolNext; coolNext = null; if (!coolSee) sfx('treat'); n(); } // a late jump tap doesn't skip it
 $('coolGo').addEventListener('click', coolDone); // Thomas: it loops until the player taps the button; a tap anywhere else does nothing
+// v3.2.3 (Thomas, iPhone: stuck on the golden ball screen after turning the phone; not reproduced off the phone): this screen can always be left.
+// The button answers the touch itself, a near miss (70 px) counts, after the phone was turned while it is up a tap anywhere counts,
+// and if its next step was ever lost the game still goes on.
+var coolTurned = false;
+function coolOut(e) { if ($('coolOv').hidden || ROT) return; if (e && e.cancelable) e.preventDefault();
+  if (coolNext) return coolDone();
+  if (performance.now() - coolAt < 1500) return;
+  const g = G; if (g && !g.demo && !g.over && g.stop && g.stop.k === 'cool') { if (g.stop.y0 !== undefined) g.d.y = g.stop.y0; g.stop = null; g.jbuf = 0; g.inv = Math.max(g.inv, 1.2); }
+  show(g && !g.demo && g.over ? 'over' : coolSee ? 'betaOv' : midWalk() ? 'pauseOv' : g && !g.demo ? null : 'menu'); }
+$('coolGo').addEventListener('touchend', coolOut);
+$('coolOv').addEventListener('pointerup', e => { if (e.target.closest('#coolGo')) return; const r = $('coolGo').getBoundingClientRect(), near = e.clientX > r.left - 70 && e.clientX < r.right + 70 && e.clientY > r.top - 70 && e.clientY < r.bottom + 70; if (near || coolTurned) coolOut(); });
 coolVid.addEventListener('ended', coolPlay);
 addEventListener('keydown', e => { if (!$('coolOv').hidden && !ROT && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (e.code === 'Enter' && !e.repeat) coolDone(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('coolOv').hidden) coolPlay(); });
@@ -4982,7 +4993,7 @@ function checkRot() {
     const walk = G && !G.demo && !G.over;
     $('rotH').textContent = document.body.classList.contains('touch') ? 'Tug says turn your phone sideways' : 'Tug says make the window wider';
     $('rotP').textContent = 'Tuggernuts plays in landscape. ' + (walk ? 'Your walk is paused until you turn.' : 'Tug is waiting.');
-  } else { last = performance.now(); relayout(); fitAll(); }
+  } else { last = performance.now(); if (!$('coolOv').hidden) coolTurned = true; try { scrollTo(0, 0); } catch (e) {} relayout(); fitAll(); }
 }
 function drawRotTug(now) {
   const c = $('rotTug'), main = ctx; ctx = c.getContext('2d');
