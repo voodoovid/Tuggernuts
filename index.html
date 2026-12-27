@@ -474,6 +474,10 @@ claude-share{display:inline-block;margin-top:10px}
 .hTiles.h6{grid-template-columns:repeat(6,1fr)}.hHead.one{grid-template-columns:1fr}.hHead.dg{grid-template-columns:3fr 4fr}
 #howOv .hTiles h2.hMid{display:none;grid-column:1/-1;margin:0;font-size:calc(var(--u)*2.9);line-height:1;color:var(--orange);text-align:left}
 @media (max-aspect-ratio:3/2){.hTiles.h6{grid-template-columns:repeat(6,1fr)}.hTiles.h7{grid-template-columns:repeat(7,1fr)}#hP2 .hTiles span{font-size:calc(var(--u)*2.15)}#hP2 .hTiles b{font-size:calc(var(--u)*2.6)}}
+/* Thomas (v3.3.0): "Tug’s Golden Bing Ball" takes two lines, so its picture is a little shorter and the row keeps its height */
+#howOv #hP2 .hTiles .gb canvas{height:calc(var(--u)*4.5)}#howOv #hP2 .hTiles .gb span{font-size:calc(var(--u)*2.1);line-height:1.05;margin-bottom:calc(var(--u)*.45)}
+@media (max-aspect-ratio:3/2){#howOv #hP2 .hTiles .gb canvas{height:calc(var(--u)*6.7)}#howOv #hP2 .hTiles .gb span{font-size:calc(var(--u)*1.9)}}
+#betaRow button[data-k=gball]{font-size:17px;padding-inline:0}
 </style>
 </head>
 <body>
@@ -589,7 +593,7 @@ claude-share{display:inline-block;margin-top:10px}
       <div><canvas data-p="bacon" width="240" height="150"></canvas><span>Bacon</span><b>+50</b></div>
       <div><canvas data-p="steak" width="240" height="150"></canvas><span>Burger</span><b>+60</b></div>
       <div><canvas data-p="big" width="240" height="150"></canvas><span>Big wall</span><b>+100</b></div>
-      <div><canvas data-p="gball" width="240" height="150"></canvas><span>Gold ball</span><b>+500 ❤️</b></div>
+      <div class="gb"><canvas data-p="gball" width="240" height="150"></canvas><span>Tug’s Golden<br>Bing Ball</span><b>+500 ❤️</b></div>
       <div><canvas data-p="boss" width="240" height="150"></canvas><span>Raccoon</span><b>+1000</b></div>
     </div>
       <div class="hHead dg"><h2>Double it</h2><h2 class="wide">Goals</h2></div>
@@ -624,7 +628,7 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="betaOv" class="ov" hidden>
   <div class="card">
     <div class="betaTop"><h1>Beta</h1><p id="betaNote" role="status"></p><button id="toSnd">🔊 Animal sounds</button><button id="btBack" class="big">Back</button></div>
-    <div id="betaRow"><button data-k="park"><i>🐕</i>Dog park</button><button data-k="howl"><i>🎵</i>Howl-Along</button><button data-k="tow"><i>🪵</i>Tug-of-War</button><button data-k="dig"><i>🦴</i>Dig!</button><button data-k="shake"><i>💦</i>Shake It Off</button><button data-k="hyd"><i>🚒</i>Hydrant Hero</button><button data-k="gball"><i>🟡</i>Golden ball</button><button data-k="starry"><i>🌌</i>Starry Night</button><button data-k="sunflowers"><i>🌻</i>Sunflowers</button><button data-k="monet"><i>🪷</i>Water lilies</button></div>
+    <div id="betaRow"><button data-k="park"><i>🐕</i>Dog park</button><button data-k="howl"><i>🎵</i>Howl-Along</button><button data-k="tow"><i>🪵</i>Tug-of-War</button><button data-k="dig"><i>🦴</i>Dig!</button><button data-k="shake"><i>💦</i>Shake It Off</button><button data-k="hyd"><i>🚒</i>Hydrant Hero</button><button data-k="gball"><i>🟡</i>Tug’s Golden<br>Bing Ball</button><button data-k="starry"><i>🌌</i>Starry Night</button><button data-k="sunflowers"><i>🌻</i>Sunflowers</button><button data-k="monet"><i>🪷</i>Water lilies</button></div>
     <div id="betaSee"><button data-v="shades"><img src="tug-shades.jpg" alt="" loading="lazy"><span>Too Cool!<br>▶ video</span></button><button data-v="golden"><img src="tug-golden.jpg" alt="" loading="lazy"><span>Tug’s&nbsp;Happy!<br>▶ video</span></button><button data-v="ad"><img src="tug-ad.jpg" alt="" loading="lazy"><span>Shades&nbsp;ad<br>▶ video</span></button><button data-v="photo"><img src="tug-award.jpg" alt="" loading="lazy"><span>Award<br>photo</span></button></div>
   </div>
 </div>
@@ -2096,7 +2100,7 @@ function drawHUD(g) {
   if (g.banner && !resUp(g)) {
     const a = Math.min(1, g.banner.t * 3), sc = 1 + Math.max(0, g.banner.t - (g.banner.max - .25)) * 2;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * .38); ctx.scale(sc, sc);
-    T(g.banner.text, 0, 0, 46, g.banner.c || '#ffd23f', 'center');
+    T(g.banner.text, 0, 0, 46, g.banner.c || '#ffd23f', 'center', g.banner.mw || W - 40);
     if (g.banner.sub) T(g.banner.sub, 0, 44, 25, '#fff', 'center', g.wacky > 0 ? W - 330 : W - 40);
     ctx.restore();
   }
@@ -2576,7 +2580,7 @@ function spawnGoldBall(g) {
 function gbClear(g, secs) { const tx = posT(g); g.walls = g.walls.filter(w => w.x < tx + 260); g.obs = g.obs.filter(o => o.x < tx + 260); g.spawnT = Math.max(g.spawnT, secs); g.wallT = Math.max(g.wallT, secs); }
 function gbWarn(g) {
   g.gbW = 2.2; for (const k of ['evT', 'ballT', 'chaseT', 'plantT', 'wxT']) if (g[k] !== undefined) g[k] = Math.max(g[k], 10);
-  gbClear(g, 6.5); banner('GOLDEN BALL!', 'Double jump to catch it', '#ffd23f', 4.4); sfx('life');
+  gbClear(g, 6.5); banner('TUG’S GOLDEN BING BALL!', 'Double jump to catch it', '#ffd23f', 4.4); G.banner.mw = W - 270; /* the long name stays clear of the Lap line on iPad */ sfx('life');
 }
 function goldBallTick(g, dt) {
   if (g.demo || g.tut || g.over) return;
@@ -4130,7 +4134,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.2.9';
+const VERSION = '3.3.0';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -4723,14 +4727,14 @@ $('toMenu').addEventListener('click', e => { if (!fresh(e)) show('menu'); });
 $('resume').addEventListener('click', togglePause);
 // Thomas: the Beta button in Settings (menu and Pause) opens its own screen, where any mini game or painting can be started
 let BETAQ = null;
-const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero', starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Water lilies', gball: 'Golden ball' };
+const MGNAME = { park: 'Dog park', howl: 'Howl-Along', tow: 'Tug-of-War', dig: 'Dig!', shake: 'Shake It Off', hyd: 'Hydrant Hero', starry: 'Starry Night', sunflowers: 'Sunflowers', monet: 'Water lilies', gball: 'Tug’s Golden Bing Ball' };
 const betaOK = g => !!g && !g.demo && !g.over && !g.tut && !g.stop && !g.boss && !g.park;
 function betaLabel() { const q = BETAQ || (G && !G.demo && !G.over && G.betaQ); $('betaRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === q)); $('betaNote').textContent = BETAQ ? MGNAME[BETAQ] + ' starts on your next walk' : ''; }
 betaLabel();
 for (const id of ['pBeta', 'pzBeta']) $(id).addEventListener('click', () => { betaLabel(); show('betaOv'); });
 $('btBack').addEventListener('click', () => show(midWalk() ? 'pauseOv' : 'settings'));
 // Thomas: Beta also shows the two videos and the award photo. Only for looking: no points, no treats, a paused walk is left alone, and Back returns to Beta
-const TOOCOOL = 'Tug’s<br>Too Cool!', HAPPY = 'Golden Ball -<br>Tug’s Happy!';
+const TOOCOOL = 'Tug’s<br>Too Cool!', HAPPY = 'Tug’s Golden<br>Bing Ball -<br>Tug’s Happy!';
 const picDraw = () => paintOn($('picC'), () => { ctx.setTransform(2.2, 0, 0, 2.2, 425, 6); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; tugAward(0, 0, 355, 284, 38, 25); });
 const toBeta = () => { betaLabel(); show('betaOv'); };
 $('betaSee').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
@@ -4826,7 +4830,7 @@ $('betaRow').querySelectorAll('button').forEach(b => b.addEventListener('click',
   const g = G, k = b.dataset.k, live = g && !g.demo && !g.over && g.paused;
   if (!live) { BETAQ = k; betaLabel(); fitAll(); return; }
   if (betaOK(g)) { g.betaQ = null; betaStart(g, k); togglePause(); return; }
-  g.betaQ = k; togglePause(); pop(W / 2, H * .3, MGNAME[k] + ' starts in a moment', '#d9c8ff', 22);
+  g.betaQ = k; togglePause(); pop(W / 2, H * .3, k === 'gball' ? 'Here comes ' + MGNAME[k] : MGNAME[k] + ' starts in a moment', '#d9c8ff', 22);
 }));
 $('quit').addEventListener('click', () => { if (G && !G.demo && !G.over) { G.paused = true; SAVED = G; } startDemo(); menuState(); });
 $('cont').addEventListener('click', () => { if (!SAVED) return; unlock(); lockLandscape(); G = SAVED; SAVED = null; menuState(); G.paused = false; togglePause(); });
