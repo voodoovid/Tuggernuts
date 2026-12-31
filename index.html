@@ -488,6 +488,15 @@ claude-share{display:inline-block;margin-top:10px}
 #gtaOv.paused #gaBtns,#gtaOv.bust #gaBtns{right:0;left:0;justify-content:center;bottom:calc(var(--p)*88)}#gtaOv.bust #gaBtns{bottom:calc(max(0px,env(safe-area-inset-bottom)) + var(--p)*12)}
 #gtaOv.paused #gaBtns,#gtaOv.bust #gaBtns{--p:min(calc(100vh/450),calc((100vw - max(0px,env(safe-area-inset-left)) - max(0px,env(safe-area-inset-right)))/850))}
 #gaPz{position:absolute;left:calc(max(0px,env(safe-area-inset-left)) + var(--p)*14);top:calc(max(0px,env(safe-area-inset-top)) + var(--p)*12);width:calc(var(--p)*60);height:calc(var(--p)*52);min-height:44px;min-width:48px;padding:0;display:grid;place-items:center;font-size:0}
+#gtaOv #gaJ{position:absolute;right:max(30px,calc(env(safe-area-inset-right) + 22px));bottom:max(30px,calc(env(safe-area-inset-bottom) + 22px));width:104px;height:104px;margin:0;padding:0;border-radius:50%;font:400 23px/1 "Luckiest Guy",sans-serif;background:rgba(255,154,31,.78);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.leftJump #gtaOv #gaJ{right:auto;left:max(30px,calc(env(safe-area-inset-left) + 22px));background:rgba(255,154,31,.6)}
+@media (max-aspect-ratio:27/20){#gtaOv #gaJ,body.leftJump #gtaOv #gaJ{width:92px;height:92px;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));background:rgba(255,154,31,.72)}#gtaOv #gaJ{right:14px}body.leftJump #gtaOv #gaJ{right:auto;left:14px}}
+body #gtaOv #gaJ.up,body.leftJump #gtaOv #gaJ.up{bottom:calc(var(--p)*76 + env(safe-area-inset-bottom))}
+#gaQ{position:absolute;max-width:218px;padding:9px 13px 7px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:400 21px/1.12 "Luckiest Guy",sans-serif;text-align:center;text-wrap:balance;pointer-events:none;animation:gaQ .3s cubic-bezier(.3,1.6,.5,1)}#gaQ[hidden]{display:none}
+@media (min-height:700px){#gaQ{font-size:27px;max-width:280px;padding:11px 16px 9px}}@media (max-aspect-ratio:27/20){#gaQ{font-size:20px;max-width:158px;padding:8px 10px 6px}}
+#gaQ:after{content:"";position:absolute;bottom:-11px;left:var(--tail);width:15px;height:15px;margin-left:-10px;background:#fff;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(45deg)}@keyframes gaQ{from{transform:scale(.3);opacity:0}}
+#gtaOv #gaJ.sm{font-size:18px}
+#gtaOv #gaJ.dn{background:#7dffb0;transform:translateY(5px) scale(.95)}
 #gaPz i{display:block;width:26%;height:52%;border:solid var(--ink);border-width:0 calc(var(--p)*6)}
 .sMore #toGta{grid-column:1/-1;background:linear-gradient(90deg,#7a2bff,#ff2f92 55%,#ff9a4a);color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;font-weight:900}
 #gtaOv.logo,#gtaOv.title,#gtaOv.joke{cursor:pointer}#gtaOv.joke{background:none}#gtaOv.logo #gaBtns{bottom:auto;top:calc(max(0px,env(safe-area-inset-top)) + var(--p)*12)}#gtaOv.logo #gaBtns button{padding:0;width:calc(var(--p)*52);min-width:44px;min-height:max(44px,calc(var(--p)*50))}
@@ -689,6 +698,8 @@ claude-share{display:inline-block;margin-top:10px}
 <div id="gtaOv" class="ov" hidden>
   <canvas id="gaC" role="img" aria-label="GTA 6. It's Finally Here. Click to play the most anticipated single button dog walking video game of 2026! Get Tug's Accessories: 6 of them."></canvas>
   <button id="gaPz" aria-label="Pause" hidden><i></i></button>
+  <button id="gaJ" tabindex="-1" hidden>Jump</button>
+  <div id="gaQ" aria-hidden="true" hidden><span></span></div>
   <div id="gaBtns"><button id="gaGo" class="big">▶︎ Start</button><button id="gaSnd" hidden></button><button id="gaBack">Back</button></div>
 </div>
 <div id="over" class="ov" hidden>
@@ -4164,7 +4175,7 @@ function sched() {
   }
 }
 /* ---------- music: real recorded tracks, looped ---------- */
-const VERSION = '3.4.0';
+const VERSION = '3.4.1';
 document.querySelectorAll('.ver').forEach(e => e.textContent = VERSION);
 const TRACKS = [
   { name: 'Fluffing a Duck', file: 'music/fluffing-a-duck.mp3', by: 'by Kevin MacLeod (incompetech.com)', lic: 'CC BY 4.0', src: 'https://creativecommons.org/licenses/by/4.0/' }
@@ -5549,7 +5560,10 @@ function gaOpen(back, walk) { GAWALK = !!walk; gaPaint(); if (document.fonts) do
 function gaClose() { const b = gaBackTo; gaForget(); GA = null; gaBackTo = null; GAWALK = false; if (gaMus) gaMus.pause(); gaSiren(false); $('gtaOv').className = 'ov'; last = performance.now(); b(); }
 function gaPhase(p) { const g = GA; g.ph = p; g.pt = 0; g.paused = false; ovAt = performance.now(); gaButtons(); if (p !== 'joke') gaTune(['logo', 'title'].includes(p) ? 'title' : 'main'); gaMusic(); }
 function gaButtons() { const g = GA, p = g.paused ? 'paused' : g.ph; $('gtaOv').className = 'ov ' + p; const set = (id, tx) => { $(id).hidden = !tx; if (tx) $(id).textContent = tx; };
-  set('gaGo', { joke: g.pt < GAJOKE.btn ? '' : gaWalkTx(), title: g.pt < GAFULL.title ? '' : '▶︎ Start', paused: '▶︎ Keep going', bust: g.pt < 1.59 ? '' : GAWALK ? '▶︎ Back to the walk' : '▶︎ Try again', end: g.pt < GAEND.btn ? '' : GAWALK ? '▶︎ Back to the walk' : gaWalkTx() }[p]); set('gaSnd', p === 'paused' ? (muted ? '🔇 Sound off' : '🔊 Sound on') : ''); set('gaBack', p === 'play' || p === 'bust' && g.pt < 1.59 || p === 'end' && g.pt < GAEND.btn ? '' : p === 'logo' ? '✕' : p === 'title' || p === 'joke' ? 'Back' : GAWALK ? (p === 'paused' ? '🐾 Leave' : '') : '🏠 Main menu'); $('gaPz').hidden = p !== 'play'; fitAll(); }
+  set('gaGo', { joke: g.pt < GAJOKE.btn ? '' : gaWalkTx(), title: g.pt < GAFULL.title ? '' : '▶︎ Start', paused: '▶︎ Keep going', bust: g.pt < 1.59 ? '' : GAWALK ? '▶︎ Back to the walk' : '▶︎ Try again', end: g.pt < GAEND.btn ? '' : GAWALK ? '▶︎ Back to the walk' : gaWalkTx() }[p]); set('gaSnd', p === 'paused' ? (muted ? '🔇 Sound off' : '🔊 Sound on') : ''); set('gaBack', p === 'play' || p === 'bust' && g.pt < 1.59 || p === 'end' && g.pt < GAEND.btn ? '' : p === 'logo' ? '✕' : p === 'title' || p === 'joke' ? 'Back' : GAWALK ? (p === 'paused' ? '🐾 Leave' : '') : '🏠 Main menu'); $('gaPz').hidden = p !== 'play'; if (p === 'bust' && !gaQuips().includes('b')) store.set('gaQuip', [...gaQuips(), 'b'].join()); gaBtn(); if (p !== 'play') $('gaQ').hidden = true; fitAll(); }
+function gaBtn() { // the big button says what a press does right now
+  const g = GA, b = $('gaJ'), s = g && g.ph === 'play' && !g.paused && g.mode !== 'esc' && !gaCutaway(g) ? gaStep(g) : null, hd = !s; if (b.hidden !== hd) b.hidden = hd; if (hd) return;
+  const tx = s.k === 'skate' ? 'Jump' : s.k === 'boat' ? (g.v > s.z[1] ? 'Let go' : 'Hold') : s.k === 'dance' ? 'Tap' : s.k === 'chase' ? 'Switch' : { dogs: 'Grab', golf: 'Dig', car: 'Hold' }[s.c]; if (b.textContent !== tx) { b.textContent = tx; b.classList.toggle('sm', tx.length > 4); } if (b.classList.contains('dn') !== !!g.held) b.classList.toggle('dn', !!g.held); const up = s.k === 'dance'; if (b.classList.contains('up') !== up) b.classList.toggle('up', up); } // clear of the beat track
 // Thomas: one song for the opening and the title, another for the walk through Miami. Both start on the full beat (the slow build-up is cut
 // off the files) and loop on a bar line at `end`; the files run 1.5 s past it
 const GASONG = { title: { f: 'music/rhinoceros.mp3', end: 152.381 }, main: { f: 'music/eighties-action.mp3', end: 174.5455 } }, gaAud = {};
@@ -5577,7 +5591,7 @@ function gaResume(walk) { let o; try { o = JSON.parse(store.get('gaRun', '')); }
   g.back = /TEST/.test(VERSION) ? o.v !== VERSION ? 'New version in. Same game, ready to go!' : 'The page restarted by itself. Same game!' : 'Right where you left off!'; return true; }
 function gaPause(on) { const g = GA; if (!g || g.ph !== 'play' || g.paused === on) return; g.paused = on; if (!on) g.back = ''; g.held = false; g.c = 0; ovAt = performance.now(); gaButtons(); }
 function gaSize() { const c = $('gaC'), vw = innerWidth, vh = innerHeight, w = Math.round(c.clientWidth * DPR), h = Math.round(c.clientHeight * DPR); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = GA; if (!g) return; g.z = h / H; g.w = w / g.z; const s = getComputedStyle($('safe')), u = H / Math.max(1, vh); g.sl = (parseFloat(s.paddingLeft) || 0) * u; g.sr = (parseFloat(s.paddingRight) || 0) * u; g.st = (parseFloat(s.paddingTop) || 0) * u; g.pz = $('gaPz').offsetWidth ? $('gaPz').offsetWidth * u + 8 : 68; g.tx = (g.w < 760 ? 166 : 205) + g.sl * .5; }
+  const g = GA; if (!g) return; g.z = h / H; g.w = w / g.z; const s = getComputedStyle($('safe')), u = H / Math.max(1, vh); g.sl = (parseFloat(s.paddingLeft) || 0) * u; g.sr = (parseFloat(s.paddingRight) || 0) * u; g.st = (parseFloat(s.paddingTop) || 0) * u; g.pz = $('gaPz').offsetWidth ? $('gaPz').offsetWidth * u + 8 : 68; g.tx = (g.w < 760 ? 166 : 205) + g.sl * .5; const jb = $('gaJ').getBoundingClientRect(); g.jb = jb.width ? jb.left > vw / 2 ? [0, jb.left * u - 14] : [jb.right * u + 14, g.w] : g.jb || [0, g.w]; } // jb: the room beside the button
 const gaTen = (g, x, y) => { const l = g.pops[g.pops.length - 1]; if (l && l.ten && l.t < .6) { l.ten += 10; l.tx = '+$' + l.ten; l.t = Math.min(l.t, .15); l.x = x; } else { gaPop(x, y, '+$10', '#ffe98a', 28); g.pops[g.pops.length - 1].ten = 10; } }; // a row of bones counts up as one number
 const gaPop = (x, y, tx, c, z) => GA.pops.push({ x, y, tx, c, z: z || 26, t: 0 });
 const gaFx = (x, y, n) => { for (let i = 0; i < n; i++) GA.fx.push({ x, y, vx: R(-230, 230), vy: R(-330, -40), t: 0, m: R(.5, .95), c: pick(GAP), r: R(3, 7) }); };
@@ -5587,7 +5601,7 @@ function gaBones(x, y, n, arc) { for (let i = 0; i < n; i++) GA.it.push({ x: x +
    Car chase: tap to change lanes. Between them Tug does three crimes while nobody is looking.
    Each way to play is one entry in GAR: init, tick, down, up, draw. GASTEPS is the running order. */
 const GASTEPS = [
-  { k: 'skate', q: 0, n: 0, v: 410, run: 11, hint: 'Hold, then let go to jump' }, { k: 'skate', q: 1, n: .12, v: 465, run: 12, hint: 'Hold longer to jump higher' },
+  { k: 'skate', q: 0, n: 0, v: 410, run: 11, hint: 'Tap to jump. Hold to jump higher' }, { k: 'skate', q: 1, n: .12, v: 465, run: 12, hint: 'Hold to jump higher' },
   { k: 'crime', c: 'dogs', n: .2, nm: 'Steal all 5 hot dogs!', go: 'He looks away: grab one!', pay: 200 },
   { k: 'boat', q: 2, n: .3, waves: 3, z: [465, 555], hint: 'Hold to speed up. Stay in the green!' }, { k: 'boat', q: 3, n: .5, waves: 3, z: [390, 470], hint: 'The green moved! Stay in it.' },
   { k: 'crime', c: 'golf', n: .55, nm: 'Dig up the golf course!', go: 'He looks away: tap fast!', pay: 300 },
@@ -5597,8 +5611,16 @@ const GASTEPS = [
 ];
 const gaIntro = s => s.k === 'crime' ? 8.4 : s.k === 'boat' ? 4 : s.k === 'chase' && !GA.stops ? 6.8 : 2.9; // seconds; a crime first shows when to wait and when to go (Thomas: "spend longer on the intro of each 'crime'")
 const gaStep = g => GASTEPS[g.si];
+// a remark about the new button, once per player each. By running order; the last one comes on the first new try after BUSTED
+const GAQUIP = ['Here’s a button for ya, Kyle!', 'It’s orange. It’s round. Press it.', 'Oh look, another button.', 'Hold it. No, the button.', 'Button by popular demand. Well, Kyle.', 'You wanted buttons. Dig in.', 'Even Kyle can find this one.', 'Yes, there’s a button for peeing.', 'Last button. Happy now?', 'The invisible button was more fun.'];
+const gaQuips = () => store.get('gaQuip', '').split(',').filter(Boolean);
+function gaQuipNew(g) { const had = gaQuips(), i = had.includes('b') && !had.includes('9') && had.includes(String(g.si)) ? 9 : g.si; g.qp = had.includes(String(i)) ? null : { i, t: 0 }; }
+function gaQuipTick(g, dt) { // up while the game explains itself, before there is anything to do
+  const q = g.qp, el = $('gaQ'), b = $('gaJ'); if (q && !g.paused && !gaCutaway(g)) { q.t += dt; if (q.t > 2.5 && !q.saw) { q.saw = 1; store.set('gaQuip', [...gaQuips(), q.i].join()); } if (q.t > 4.7 || g.tip || g.mode === 'got' || g.ph !== 'play') g.qp = null; }
+  const on = !!g.qp && g.qp.t > .5 && !b.hidden && !gaCutaway(g) && !(g.cut < .45); if (!on) { if (!el.hidden) el.hidden = true; return; }
+  if (el.hidden) { el.firstChild.textContent = GAQUIP[q.i]; el.hidden = false; } const R0 = b.getBoundingClientRect(), O = $('gtaOv').getBoundingClientRect(), w = el.offsetWidth, x = R0.left + R0.width / 2 - O.left, l = Math.max(10, Math.min(O.width - w - 10, x - w / 2)); el.style.left = l + 'px'; el.style.bottom = O.bottom - R0.top + 13 + 'px'; el.style.setProperty('--tail', x - l - 4 + 'px'); }
 function gaStepIn(g, fresh) { // fresh: start this way of playing from scratch (a new one, or another try)
-  const s = gaStep(g); g.qi = GASTEPS.slice(g.si).find(e => e.q !== undefined).q; g.mode = 'intro'; g.mt = 0; g.prize = null; g.again = false; g.ob = []; g.miss = 0; g.mis = 0; g.off = 0;
+  const s = gaStep(g); g.qi = GASTEPS.slice(g.si).find(e => e.q !== undefined).q; g.mode = 'intro'; g.mt = 0; g.prize = null; g.again = false; g.ob = []; g.miss = 0; g.mis = 0; g.off = 0; gaQuipNew(g);
   if (fresh) { g.it = []; g.y = GY; g.vy = 0; g.ground = true; g.big = false; g.buf = 0; g.c = 0; g.held = false; g.by = GY; g.bvy = 0; g.k = s.n; g.tip = null; g.hw = { bad: 0, hit: 0, ok: 0, lo: 0, hi: 0, in: 0 }; GAR[s.k].init(g, s); } }
 function gaNext(g) { if (++g.si >= GASTEPS.length) { g.si = GASTEPS.length - 1; return gaWin(); } if (GASTEPS[g.si - 1].k === gaStep(g).k) gaStepIn(g); else { g.si--; g.cut = 0; g.held = false; } } // the bright bars close, and open on the next one
 const gaBad = (g, k) => { if (!g.did.includes(k)) g.did.push(k); }; // Thomas: the Bad dog list has every game that gave a star, even one an accessory took off again
@@ -5607,7 +5629,7 @@ function gaBump(g, x, y) { if (g.inv > 0 || g.mode === 'got') return; g.hw.bad +
 function gaStar(g, tx) { g.stars++; gaBad(g, gaStep(g).k); g.clean = 0; g.shake = .3; sfx('hit'); g.cash = Math.max(0, g.cash - 50); if (g.stars >= GASTARS) { g.stops++; g.shake = .5; g.held = false; sfx('over'); gaPhase('bust'); return; } gaPop(g.w / 2, 262, tx, '#ff9db8', 44); }
 const gaOff = g => { if ((g.off = (g.off || 0) + 1) >= 3) { g.off = 0; gaStar(g, 'Boo! Dance!'); } }; // Thomas: "Is there no penalty on the dancing phase for doing nothing?" Three beats missed in a row = a star
 function gaCatch(g, x, y) { const q = GAQ[g.qi]; if (!g.have.includes(q.id)) g.have.push(q.id); g.cash += 500; g.stars = Math.max(0, g.stars - 1); g.mode = 'got'; g.mt = 0; g.again = false; g.flash = .5; g.inv = 3.4; gaFx(x, y, 40); const p = g.prize; g.prize = p && p.by !== undefined ? { ...p, bare: true } : null; sfx('life'); bark(1); }
-function gaMissed(g) { g.hw.bad += 2; g.prize = null; g.mode = 'run'; g.mt = 0; g.again = true; g.spT = .8; g.miss = 1.8; if (++g.mis > 1 && gaStep(g).k !== 'dance') gaStar(g, 'Too slow!'); }
+function gaMissed(g) { g.hw.bad += gaStep(g).k === 'skate' && !g.hw.ok ? 3 : 2; g.prize = null; g.mode = 'run'; g.mt = 0; g.again = true; g.spT = .8; g.miss = 1.8; if (++g.mis > 1 && gaStep(g).k !== 'dance') gaStar(g, 'Too slow!'); }
 function gaDown() { const g = GA; if (!g || g.ph !== 'play' || g.paused || ROT || g.held) return; if (g.cut !== undefined) { g.pre = true; return; } // still down when the bars open: it counts then
   if (g.mode === 'esc') { if (g.mt > GAESC.go + .7) g.mt = GAESC.end; return; }
   if (gaCutaway(g)) return;
@@ -5620,32 +5642,30 @@ const GAR = {
   /* ----- roller skates on the promenade ----- */
   skate: {
     init(g, s) { g.sp = s.v; g.spT = .4; },
-    down(g) { g.c = g.ground ? .001 : 0; },
-    up(g) { gaHeld(g, g.ground && g.c >= .4, !g.ground || g.c < .25); if (g.ground) gaLaunch(g); else g.buf = .14; },
+    down(g) { if (g.ground) gaLaunch(g); else if (g.vy > 0 && g.y > GY - 52) g.buf = .18; else if (g.jumps < 2) { g.jumps = 2; g.vy = -600; gaHigh(g); } }, // a tap jumps at once, as on the walk; a second tap in the air works too
+    up(g) { if (g.tip && !g.tip.ok && !g.big) g.tip.no = g.t; },
     tick(g, dt, s, q) {
-      if (g.held && g.ground) g.c = Math.min(1, g.c + dt / .62); // crouch
-      g.sp += (s.v * (1 + .32 * g.c) - g.sp) * Math.min(1, dt * 4); const dx = g.sp * dt; g.x += dx; g.buf = Math.max(0, g.buf - dt);
-      if (!g.ground) { g.vy += 2000 * dt; g.y += g.vy * dt; if (g.y >= GY && g.vy > 0) { g.y = GY; g.vy = 0; g.ground = true; if (g.big) { g.cash += 50; gaPop(g.tx + 90, GY - 150, 'Big air! +$50', '#7dffb0', 30); sfx('wall'); } g.big = false; g.c = g.held ? .001 : 0; if (g.buf > 0 && !g.held) gaLaunch(g); } }
+      g.sp += (s.v * 1.06 - g.sp) * Math.min(1, dt * 4); const dx = g.sp * dt; g.x += dx; g.buf = Math.max(0, g.buf - dt);
+      if (!g.ground) { g.vy += 2000 * dt; if (g.held && g.jumps === 1 && g.hT > .17 && g.hT < .33) { g.vy += (-640 - g.vy) * Math.min(1, dt * 20); if (g.hT > .27 && !g.big) gaHigh(g); } g.flT = (g.flT || 0) + dt; g.y += g.vy * dt; // still holding: up he goes
+        if (g.y >= GY && g.vy > 0) { g.y = GY; g.vy = 0; g.ground = true; if (g.big) { g.cash += 50; gaPop(g.tx + 90, GY - 150, 'Big air! +$50', '#7dffb0', 30); sfx('wall'); } g.big = false; if (g.buf > 0) { gaLaunch(g); if (g.held) g.hT = 0; } } }
       const bx = g.tx - 132; if (g.by >= GY && g.ob.some(o => o.x - bx > 0 && o.x - bx < g.sp * .2 + 24)) g.bvy = -720; g.bvy += 2000 * dt; g.by = Math.min(GY, g.by + g.bvy * dt); if (g.by >= GY) g.bvy = 0; // Brian hops by himself
       for (const o of g.ob) { o.x -= dx + (o.vx || 0) * dt; o.a += (g.sp + 70) * dt / 23; } for (const b of g.it) b.x -= dx; for (const f of g.fx) f.x -= dx * .5;
       g.ob = g.ob.filter(o => o.x > -80); g.it = g.it.filter(b => b.x > -40);
       const T0 = [g.tx + 24, g.y - 96, g.tx + 158, g.y - 4]; for (const b of g.it) if (b.x > T0[0] - 14 && b.x < T0[2] + 14 && b.y > T0[1] - 18 && b.y < T0[3] + 10) { b.got = true; g.cash += 10; sfx('treat'); gaTen(g, b.x, b.y - 30); } g.it = g.it.filter(b => !b.got);
-      for (const o of g.ob) if (!o.hit && g.inv <= 0 && o.x + o.w * .36 > g.tx + 44 && o.x - o.w * .36 < g.tx + 142 && (o.k === 'gull' ? g.y - 88 < GY - 206 : g.y - 6 > GY - o.h * .86)) { o.hit = true; gaBump(g, g.tx + 90, g.y - 140); if (g.ph !== 'play') return; }
-      if (g.mode === 'run' && !g.tip) { if (g.mt < (g.again ? 2 : s.run)) { if ((g.spT -= dt) <= 0) { const n = g.nob = (g.nob || 0) + 1, k = pick(g.si ? ['crab', 'boom', 'flam', 'flam', 'two', 'gull'] : n < 3 ? ['crab', 'boom'] : ['crab', 'boom', 'ball', 'flam', 'two']), X = g.w + 90, add = (k, x) => g.ob.push({ k, x, w: { crab: 44, boom: 66, ball: 40, flam: 40, gull: 60 }[k], h: { crab: 26, boom: 44, ball: 42, flam: 80, gull: 0 }[k], s: R(0, 9), a: 0, vx: k === 'ball' ? 70 : k === 'crab' ? 25 : 0 });
+      for (const o of g.ob) if (!o.hit && g.inv <= 0 && o.x + o.w * .36 > g.tx + 44 && o.x - o.w * .36 < g.tx + 142 && (o.k === 'gull' ? g.y - 88 < GY - 220 : g.y - 6 > GY - o.h * .8)) { o.hit = true; gaBump(g, g.tx + 90, g.y - 140); if (g.ph !== 'play') return; }
+      if (g.mode === 'run' && !g.tip) { if (g.mt < (g.again ? 2 : s.run)) { if ((g.spT -= dt) <= 0) { const n = g.nob = (g.nob || 0) + 1, k0 = pick(g.si ? ['crab', 'boom', 'flam', 'flam', 'two', 'gull'] : n < 3 ? ['crab', 'boom'] : ['crab', 'boom', 'ball', 'flam', 'two']), k = k0 === 'two' && !g.hw.ok ? 'flam' : k0, X = g.w + 90, add = (k, x) => g.ob.push({ k, x, w: { crab: 44, boom: 66, ball: 40, flam: 40, gull: 60 }[k], h: { crab: 26, boom: 44, ball: 42, flam: 80, gull: 0 }[k], s: R(0, 9), a: 0, vx: k === 'ball' ? 70 : k === 'crab' ? 25 : 0 });
             if (k === 'two') { add('boom', X); add(pick(['boom', 'flam']), X + 92); gaBones(X - 40, GY - 190, 5, 70); } else if (k === 'gull') { add('crab', X); add('gull', X + 20); gaBones(X - 88, GY - 98, 5, 42); } // two in a row need a long hold; a gull over a crab needs a tiny hop
             else { add(k, X); gaBones(X - 88, GY - { crab: 26, boom: 44, ball: 42, flam: 80 }[k] - 72, 5, 55); } g.spT = R(1.2, 1.75) - (g.si ? .1 : 0) + (k === 'two' ? .35 : 0); } }
-        else if (!g.ob.some(o => o.x > g.tx + 60)) { g.mode = 'item'; g.mt = 0; g.prize = q.id === 'band' ? { t: 0, x: g.w + 70, y: GY - 208 } : { t: 0, x: g.w + 70, y: 0, by: GY - 290 }; } }
-      const p = g.prize; if (p) { p.t += dt; if (p.by === undefined) { p.x -= dx; p.y = GY - 208 + Math.sin(g.t * 3) * 7; } else { p.x -= dx * .8; p.by = GY - 292 + Math.sin(p.t * 2.3) * 16; p.y = p.by + 34; } // a pelican has the chain
+        else if (!g.ob.some(o => o.x > g.tx + 60)) { g.mode = 'item'; g.mt = 0; g.prize = q.id === 'band' ? { t: 0, x: g.w + 70, y: GY - 208 } : { t: 0, x: g.w + 70, y: 0, by: GY - (gaLow(g) ? 205 : 290) }; } }
+      const p = g.prize; if (p) { p.t += dt; if (p.by === undefined) { p.x -= dx; p.y = GY - 208 + Math.sin(g.t * 3) * 7; } else { p.x -= dx * .8; p.by = GY - (gaLow(g) ? 205 : 292) + Math.sin(p.t * 2.3) * (gaLow(g) ? 6 : 16); p.y = p.by + 34; } // a pelican has the chain
         if (g.mode === 'item') { const [x, y] = gaTug(g); if (Math.abs(p.x - x) < 92 && Math.abs(p.y - y) < 68) gaCatch(g, p.x, p.y); else if (p.x < -90) gaMissed(g); } }
     },
     draw(g, w, q) {
-      gaScene(w, g.x, g.k, g.t, w * .66); if (g.tip) gaDim(w, g.tip.t * 5); else if (g.mode === 'intro') gaDim(w, Math.min(1, g.mt * 4, (3 - g.mt) * 4)); else if (g.mode === 'got') gaDim(w, Math.min(1, g.mt * 5, (2.3 - g.mt) * 4)); gaLights(g, w); const ph = g.ground && !g.held ? Math.sin(g.t * 4) * .7 : .5, up = GY - g.y, s = Math.max(.35, 1 - up / 420);
+      gaScene(w, g.x, g.k, g.t, w * .66); if (g.tip) gaDim(w, g.tip.t * 5); else if (g.mode === 'intro') gaDim(w, Math.min(1, g.mt * 4, (3 - g.mt) * 4)); else if (g.mode === 'got') gaDim(w, Math.min(1, g.mt * 5, (2.3 - g.mt) * 4)); gaLights(g, w); const ph = g.ground ? Math.sin(g.t * 4) * .7 : .5, up = GY - g.y, s = Math.max(.35, 1 - up / 420);
       ctx.fillStyle = 'rgba(16,8,40,.3)'; ctx.beginPath(); ctx.ellipse(g.tx - 130, GY + 3, 30, 5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(g.tx + 70, GY + 3, 66 * s, 7 * s, 0, 0, 7); ctx.fill();
-      if (g.held && g.ground) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.globalAlpha = .3 + .6 * g.c; for (let i = 0; i < 6; i++) { const y = GY - 18 - i * 17, X = g.tx - 20 - (g.t * 900 + i * 71) % 160; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X - 30 - 40 * g.c, y); ctx.stroke(); } ctx.globalAlpha = 1; }
-      const flip = g.big && !g.ground ? Math.min(1, (g.vy + g.v0) / (2 * g.v0)) * Math.PI * -2 : 0;
+      const flip = g.big && !g.ground ? Math.min(1, g.flT / .72) * Math.PI * -2 : 0;
       gaBoard(g.tx - 132, g.by, g.t);
-      gaDuo(g, [...g.have, 'skates'], g.tx, GY, 1, { ph, by: g.by - GY - 13, ty: g.y - GY - 7, air: !g.ground, flip, sq: g.held && g.ground ? g.c * .22 : 0, inv: g.inv > 0 && g.mode !== 'got', mid: () => { ctx.save(); ctx.translate(-g.tx, -GY); const m = MIA; MIA = null; gaBits(g); for (const o of g.ob) gaObs(o, g.t); MIA = m; ctx.restore(); } });
-      if (g.held && g.ground) { const x = g.tx + 4, y = GY + 20; ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(26,8,56,.8)', () => RR(x, y, 150, 18, 9)); ctx.fillStyle = g.c > .8 ? '#7dffb0' : '#ff4fa3'; ctx.beginPath(); RR(x + 3, y + 3, 12 + 132 * g.c, 12, 6); ctx.fill(); }
+      gaDuo(g, [...g.have, 'skates'], g.tx, GY, 1, { ph, by: g.by - GY - 13, ty: g.y - GY - 7, air: !g.ground, flip, sq: 0, inv: g.inv > 0 && g.mode !== 'got', mid: () => { ctx.save(); ctx.translate(-g.tx, -GY); const m = MIA; MIA = null; gaBits(g); for (const o of g.ob) gaObs(o, g.t); MIA = m; ctx.restore(); } });
       const p = g.prize; if (p) { if (p.by !== undefined) gaPelican(p.x + 40, p.by, g.t); if (!p.bare) gaPrizeDraw(g, q, p.x, p.y, p.by !== undefined ? .72 : .95); }
     }
   },
@@ -5682,10 +5702,10 @@ const GAR = {
       ctx.lineWidth = 3; ctx.globalAlpha = .4; ctx.strokeStyle = '#ffb3d9'; for (let i = 0; i < 16; i++) { const o = i % 3, X = ((i * 173 - g.x * (1 + o * .12)) % (w + 200) + w + 200) % (w + 200) - 100, y = SEA + 22 + o * 19; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X + 46, y); ctx.stroke(); } ctx.globalAlpha = 1;
       gaLights(g, w, 300, 100);
       // how fast, with the one green zone to stay in, and what the thumb should do about it
-      const z = gaStep(g).z, bw = Math.min(420, w - 120), X = w / 2 - bw / 2, y = H - 42, at = v => X + 5 + (v - 210) / 390 * (bw - 10), lo = g.v < z[0], hi = g.v > z[1], pu = .5 + .5 * Math.sin(g.t * 9);
+      const z = gaStep(g).z, jr = g.jb || [0, w], bw = Math.min(420, w - 120, jr[1] - jr[0] - 14), X = Math.max(jr[0], Math.min(w / 2 - bw / 2, jr[1] - bw)), y = H - 42, at = v => X + 5 + (v - 210) / 390 * (bw - 10), lo = g.v < z[0], hi = g.v > z[1], pu = .5 + .5 * Math.sin(g.t * 9);
       ctx.lineWidth = 4; ctx.strokeStyle = OL; P('#1a0838', () => RR(X, y, bw, 30, 15)); ctx.fillStyle = lo || hi ? '#1fae62' : '#3dff9a'; ctx.beginPath(); RR(at(z[0]), y + 3, at(z[1]) - at(z[0]), 24, 7); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.save(); ctx.translate(at(g.v), y + 15); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; P(lo || hi ? '#ffd23f' : '#fff', () => { ctx.moveTo(-20, -6); ctx.lineTo(8, -6); ctx.quadraticCurveTo(18, -8, 26, -12); ctx.quadraticCurveTo(20, 8, 8, 11); ctx.lineTo(-18, 11); ctx.closePath(); }); ctx.restore();
-      if (g.mode !== 'got' && !g.paused && g.ph === 'play') T(lo ? g.held ? 'Faster...' : 'HOLD!' : hi ? g.held ? 'LET GO!' : 'Slowing...' : 'Perfect!', w / 2, y - 22, lo && !g.held || hi && g.held ? 38 + 5 * pu : 32, lo || hi ? '#ffe98a' : '#7dffb0', 'center');
+      if (g.mode !== 'got' && !g.paused && g.ph === 'play') T(lo ? g.held ? 'Faster...' : 'HOLD!' : hi ? g.held ? 'LET GO!' : 'Slowing...' : 'Perfect!', X + bw / 2, y - 22, lo && !g.held || hi && g.held ? 38 + 5 * pu : 32, lo || hi ? '#ffe98a' : '#7dffb0', 'center');
     }
   },
   /* ----- Club Meow Meow: tap on the beat of the tune that is playing ----- */
@@ -5729,26 +5749,28 @@ const GAR = {
 };
 /* ----- Thomas: players are used to a tap, not to press and hold. Whoever still taps gets the lesson again: the way clears, they try it, and on it goes ----- */
 const gaHeld = (g, good, short) => { const h = g.hw; if (good) { h.ok = 1; h.bad = h.hit = 0; if (g.tip && !g.tip.ok) { g.tip.ok = .001; sfx('life'); } } else if (short) { h.bad++; if (g.tip) g.tip.no = g.t; } };
-function gaTip(g) { g.tip = { t: 0, ok: 0, go: 0 }; g.hw.bad = g.hw.hit = g.hw.lo = g.hw.hi = 0; g.miss = 0; sfx('switch'); for (const o of g.ob) if (o.x < g.w) gaFx(o.x, GY - 30, 10); for (const b of g.it) gaFx(b.x, b.y, 4); g.ob = []; g.it = [];
+function gaTip(g) { g.tip = { t: 0, ok: 0, go: 0, tap: gaStep(g).k === 'skate' && !g.hw.n }; g.hw.bad = g.hw.hit = g.hw.lo = g.hw.hi = 0; g.miss = 0; sfx('switch'); for (const o of g.ob) if (o.x < g.w) gaFx(o.x, GY - 30, 10); for (const b of g.it) gaFx(b.x, b.y, 4); g.ob = []; g.it = [];
   if (gaStep(g).k === 'boat') { const on = g.wv.filter(v => v.x < g.x + 140); g.nw = Math.max(0, g.nw - g.wv.length + on.length); for (const v of on) if (v.x + 200 > g.x - 90) v.k = 'free'; g.wv = on; g.wx = 1e12; } }
 function gaTipTick(g, dt, s) { const h = g.hw, p = g.tip; if (g.held) g.hT = (g.hT || 0) + dt;
   if (s.k === 'boat' && g.mode === 'run') { const lo = g.v < s.z[0], hi = g.v > s.z[1]; h.in = lo || hi ? 0 : h.in + dt; if (lo && !g.held) h.lo += dt; if (hi && g.held) h.hi += dt; if (h.in > .4 && !p) { h.ok = 1; h.bad = h.hit = h.lo = h.hi = 0; } if (h.in > .9 && p) gaHeld(g, true); if (h.lo > 4.5 || h.hi > 4.5) { h.bad = 3; h.hit = 2; } }
   if (!p) { if (g.mode === 'run' && h.bad >= 3 && (!h.ok || h.hit > 1) && (s.k === 'skate' ? g.ground : s.k === 'boat' && !g.air && !g.wv.some(v => Math.abs(v.x - g.x) < 150))) gaTip(g); return; }
-  g.mt -= dt; p.t += dt; if (p.ok) p.ok += dt; if (p.ok > 1.2 || p.t > 16) { g.tip = null; h.bad = h.hit = h.lo = h.hi = 0; g.spT = .3; g.wx = g.x + g.w; } }
+  g.mt -= dt; p.t += dt; if (p.ok) p.ok += dt; if (p.ok > 1.2 || p.t > (s.k === 'skate' ? 9 : 16)) { g.tip = null; h.bad = h.hit = h.lo = h.hi = 0; g.spT = .3; g.wx = g.x + g.w; } }
 function gaPress(g, x, y, mw, k, live) { // a finger on a button: down is hold, up is let go. It shows the player's own finger as soon as there is one
-  const c = (g.t * 1) % 2.3, L = live && (g.held || g.t - (live.up || -9) < .55), dn = L ? g.held : c > .35 && c < 1.6, f = L ? Math.min(1, (g.hT || 0) / .62) : Math.min(1, Math.max(0, (c - .35) / .9)), hw = mw / 2 - 62, w2 = k === 'boat' ? ['HOLD: FASTER', 'LET GO: SLOWER'] : ['HOLD', 'LET GO: JUMP!'];
-  const word = (tx, X, al, on, col) => { ctx.save(); ctx.globalAlpha *= on ? 1 : .5; gaNeon(tx, X, y, on ? 38 : 33, on ? col : '#ffffff', al, hw); ctx.restore(); }; word(w2[0], x - 60, 'right', dn, '#7dffb0'); word(w2[1], x + 60, 'left', !dn, '#ffd23f');
+  const sk = k !== 'boat', c = (g.t * 1) % (sk ? 2.8 : 2.3), L = live && (g.held || g.t - (live.up || -9) < .55), dn = L ? g.held : sk ? c > .3 && c < .45 || c > 1.4 && c < 2.2 : c > .35 && c < 1.6, f = L ? Math.min(1, (g.hT || 0) / (sk ? .33 : .62)) : sk ? Math.min(1, Math.max(0, (c - (c < 1.4 ? .3 : 1.4)) / .5)) : Math.min(1, Math.max(0, (c - .35) / .9)), one = sk ? (L ? (g.hT || 0) < .2 : c > .3 && c < 1.2) : dn, two = sk ? (L ? !one : c > 1.4) : !dn, hw = mw / 2 - 62, w2 = sk ? ['TAP: JUMP', 'HOLD: HIGHER'] : ['HOLD: FASTER', 'LET GO: SLOWER'];
+  const word = (tx, X, al, on, col) => { ctx.save(); ctx.globalAlpha *= on ? 1 : .5; gaNeon(tx, X, y, on ? 38 : 33, on ? col : '#ffffff', al, hw); ctx.restore(); }; word(w2[0], x - 60, 'right', one, '#7dffb0'); word(w2[1], x + 60, 'left', two, '#ffd23f');
   ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; const d = dn ? 7 : 0; P('#2a1050', () => E(0, 24, 42, 13)); P('#a81f63', () => { ctx.moveTo(-32, 12 + d); ctx.lineTo(-32, 21); ctx.quadraticCurveTo(0, 38, 32, 21); ctx.lineTo(32, 12 + d); ctx.closePath(); }); P(dn ? '#7dffb0' : '#ff4fa3', () => E(0, 12 + d, 32, 11));
   if (dn) { ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(0, 24, 47, 17, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke(); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; }
   ctx.translate(0, dn ? d : -13); P('#fff', () => { ctx.moveTo(-8, 8); ctx.quadraticCurveTo(0, 18, 8, 8); ctx.lineTo(8, -14); ctx.quadraticCurveTo(30, -14, 29, -28); ctx.lineTo(25, -46); ctx.lineTo(-10, -46); ctx.lineTo(-20, -28); ctx.quadraticCurveTo(-24, -14, -8, -12); ctx.closePath(); }); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(8, -14); ctx.lineTo(8, -25); ctx.moveTo(17, -15); ctx.lineTo(17, -26); ctx.stroke(); ctx.restore(); }
-function gaTipDraw(g, cx, mw, k) { const p = g.tip, a = Math.min(1, p.t * 6); ctx.save(); ctx.globalAlpha = a; if (p.ok) gaNeon('That’s it!', cx, 140, 70 * (1 + Math.max(0, .2 - p.ok) * 2), '#7dffb0', 'center', mw); else { const no = g.t - (p.no || -9) < .9; gaNeon(no ? 'Longer! Keep holding...' : k === 'boat' ? 'Stay in the green!' : 'Don’t tap. Press and hold!', cx, 106, 46, no ? '#ff9a4a' : k === 'boat' ? '#7dffb0' : '#ffb14a', 'center', mw); gaPress(g, cx, 190, mw, k, p); } ctx.restore(); }
-function gaLaunch(g) { g.vy = -(480 + 520 * g.c); g.v0 = -g.vy; g.big = g.c > .8; g.c = 0; g.buf = 0; g.ground = false; sfx(g.big ? 'jump2' : 'jump'); }
+function gaTipDraw(g, cx, mw, k) { const p = g.tip, a = Math.min(1, p.t * 6); ctx.save(); ctx.globalAlpha = a; if (p.ok) gaNeon('That’s it!', cx, 140, 70 * (1 + Math.max(0, .2 - p.ok) * 2), '#7dffb0', 'center', mw); else { const no = g.t - (p.no || -9) < .9; gaNeon(p.tap ? 'Tap to jump!' : no ? 'Longer! Keep holding...' : k === 'boat' ? 'Stay in the green!' : 'Hold to jump higher!', cx, 106, 46, no ? '#ff9a4a' : k === 'boat' ? '#7dffb0' : '#ffb14a', 'center', mw); gaPress(g, cx, 190, mw, k, p); } ctx.restore(); }
+function gaLaunch(g) { g.vy = -680; g.jumps = 1; g.big = false; g.buf = 0; g.ground = false; g.hw.n = 1; sfx('jump'); if (g.tip && g.tip.tap) gaHeld(g, true); } // a tap clears any single thing, but not two in a row
+const gaLow = g => g.mis > (g.hw.ok ? 1 : 0);
+function gaHigh(g) { g.big = true; g.flT = 0; sfx('jump2'); gaHeld(g, true); }
 const SEA = 356, GABEAT = 174.5455 / 384, gaBX = g => g.tx + 60; // sea level; one beat of "Eighties Action" in seconds
 const gaHump = (g, X) => { let h = 0; for (const v of g.wv) { const d = Math.abs(X - v.x); if (d < 135) h += 26 * (1 + Math.cos(Math.PI * d / 135)); } return h; };
 const gaCrimeDone = g => { const c = g.cr, s = gaStep(g); c.done = 1; c.t = 0; { const i = g.did.indexOf(s.c + '?'); if (i >= 0) g.did[i] = s.c; else gaBad(g, s.c); } g.cash += s.pay; g.stars = Math.min(GASTARS - 1, g.stars + 1); g.flash = .3; sfx('life'); bark(2); };
 const gaCaught = g => { const c = g.cr, k = gaStep(g).c; c.done = 2; c.t = 0; if (!g.did.includes(k)) gaBad(g, k + '?'); g.stars = Math.min(GASTARS - 1, g.stars + 1); g.shake = .3; sfx('hit'); };
 function gaTick(dt) {
-  const g = GA; gaKeep(g); gaMusic(); gaSiren(g.ph === 'play' && !g.paused && !document.hidden && !ROT && gaStep(g).k === 'chase' && g.mode !== 'got' && g.mode !== 'esc'); if (g.paused) return; g.t += dt; g.pt += dt; g.flash = Math.max(0, g.flash - dt); g.shake = Math.max(0, g.shake - dt);
+  const g = GA; gaKeep(g); gaBtn(); gaQuipTick(g, dt); gaMusic(); gaSiren(g.ph === 'play' && !g.paused && !document.hidden && !ROT && gaStep(g).k === 'chase' && g.mode !== 'got' && g.mode !== 'esc'); if (g.paused) return; g.t += dt; g.pt += dt; g.flash = Math.max(0, g.flash - dt); g.shake = Math.max(0, g.shake - dt);
   g.fx = g.fx.filter(f => (f.t += dt) < f.m); for (const f of g.fx) { f.vy += 700 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
   if (['logo', 'title', 'end', 'joke'].includes(g.ph)) { if (g.ph === 'end') gaShow(g, dt); else if (g.ph === 'joke') { const at = t => g.pt >= t && g.pt - dt < t; if (at(GAJOKE.a + .16) || at(GAJOKE.b + .16)) sfx('switch'); if (at(GAJOKE.btn)) gaButtons(); } else if (g.ph === 'title' && g.pt >= GAFULL.title && g.pt - dt < GAFULL.title) gaButtons(); return; }
   if (g.ph === 'bust') { gaShow(g, dt); return; }
@@ -5784,21 +5806,21 @@ function gaClubArt(wink, z = 1, glow = 1) { // Thomas's pick: a neon cat's face 
   const neon = (col, lw, f, b = 12) => { ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; ctx.shadowColor = ctx.strokeStyle = col; ctx.shadowBlur = b * z * glow; ctx.lineWidth = lw; ctx.beginPath(); f(); ctx.stroke(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = lw * .34; ctx.beginPath(); f(); ctx.stroke(); ctx.restore(); };
   const word = (tx, y, fs, col, mw) => { ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.font = fs + 'px ' + FONT; const m = ctx.measureText(tx).width; if (m > mw) ctx.font = fs * mw / m + 'px ' + FONT; ctx.shadowColor = ctx.strokeStyle = col; ctx.shadowBlur = 13 * z * glow; ctx.lineWidth = 5; ctx.strokeText(tx, 0, y); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.fillText(tx, 0, y); ctx.restore(); };
   const head = k => () => { ctx.moveTo(-50 + k, 132); ctx.quadraticCurveTo(-60 + k, 98, -46 + k * .7, 84); ctx.lineTo(-50 + k, 52 + k * 1.5); ctx.lineTo(-22 + k * .2, 69 + k * .6); ctx.quadraticCurveTo(0, 63 + k * .6, 22 - k * .2, 69 + k * .6); ctx.lineTo(50 - k, 52 + k * 1.5); ctx.lineTo(46 - k * .7, 84); ctx.quadraticCurveTo(60 - k, 98, 50 - k, 132); ctx.quadraticCurveTo(0, 152 - k, -50 + k, 132); ctx.closePath(); };
-  ctx.save(); ctx.translate(0, 184); ctx.scale(.88, .88); ctx.translate(0, -184); ctx.lineWidth = 5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; P('#160830', head(-4)); P('#160830', () => RR(-94, 132, 188, 53, 12)); neon('#ff9a2e', 4, head(3));
+  ctx.save(); ctx.translate(0, 184); ctx.scale(.88, .88); ctx.translate(0, -184); ctx.lineWidth = 5; ctx.strokeStyle = OL; ctx.lineJoin = 'round'; ctx.save(); ctx.translate(0, 50); ctx.scale(.8, .76); ctx.translate(0, -50); P('#160830', head(-4)); neon('#ff9a2e', 4, head(3));
   for (const d of [-1, 1]) { if (d > 0 && wink) neon('#7dffb0', 3.5, () => { ctx.moveTo(12, 98); ctx.quadraticCurveTo(22, 106, 32, 98); }); else { neon('#7dffb0', 3.5, () => ctx.ellipse(d * 22, 97, 10, 9, 0, 0, 7)); ctx.fillStyle = '#eafff2'; ctx.beginPath(); ctx.ellipse(d * 22, 97, 2.6, 7.5, 0, 0, 7); ctx.fill(); }
     neon('#19d3c5', 2.4, () => { ctx.moveTo(d * 34, 111); ctx.lineTo(d * 66, 105); ctx.moveTo(d * 34, 117); ctx.lineTo(d * 66, 120); }, 8); }
-  ctx.fillStyle = '#ff4fa3'; ctx.beginPath(); ctx.moveTo(-6, 108); ctx.lineTo(6, 108); ctx.lineTo(0, 115); ctx.fill(); neon('#ff4fa3', 2.6, () => { ctx.moveTo(-10, 119); ctx.quadraticCurveTo(-5, 125, 0, 116); ctx.quadraticCurveTo(5, 125, 10, 119); }, 7);
-  word('CLUB', 80, 19, '#ffb400', 60); neon('#ff2f8d', 3.5, () => RR(-88, 138, 176, 41, 8)); word('MEOW MEOW', 160, 32, '#ff2f8d', 158); ctx.restore(); }
+  ctx.fillStyle = '#ff4fa3'; ctx.beginPath(); ctx.moveTo(-6, 108); ctx.lineTo(6, 108); ctx.lineTo(0, 115); ctx.fill(); neon('#ff4fa3', 2.6, () => { ctx.moveTo(-10, 119); ctx.quadraticCurveTo(-5, 125, 0, 116); ctx.quadraticCurveTo(5, 125, 10, 119); }, 7); ctx.restore(); P('#160830', () => RR(-94, 117, 188, 70, 12));
+  neon('#ff2f8d', 3.5, () => RR(-88, 123, 176, 58, 8)); word('CLUB', 139, 23, '#ff8a00', 100); word('MEOW MEOW', 164, 30, '#ff2f8d', 156); ctx.restore(); }
 function gaClub(g, w) { // the dance floor
   const bt = g.bt, pulse = 1 - (bt % 1 + 1) % 1, cx = w / 2; let gr = ctx.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, '#12062e'); gr.addColorStop(1, '#4a1583'); ctx.fillStyle = gr; ctx.fillRect(-20, -20, w + 40, H + 40);
   for (let i = 0; i < 6; i++) { const a = Math.sin(g.t * .9 + i * 1.9) * .5; ctx.save(); ctx.translate(w * (i + .5) / 6, -10); ctx.rotate(a); gr = ctx.createLinearGradient(0, 0, 0, 340); gr.addColorStop(0, GAP[i % 4]); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = .16 + .2 * pulse; ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.lineTo(62, 340); ctx.lineTo(-62, 340); ctx.fill(); ctx.restore(); } ctx.globalAlpha = 1;
   for (let r = 0; r < 4; r++) { const y0 = 268 + r * r * 6 + r * 18, y1 = 268 + (r + 1) * (r + 1) * 6 + (r + 1) * 18; for (let c = -6; c < 6; c++) { const z0 = .55 + r * .16, z1 = .55 + (r + 1) * .16, sz = w / 8; ctx.fillStyle = GAP[((c * 3 + r * 5 + Math.floor(bt)) % 4 + 4) % 4]; ctx.globalAlpha = .35 + .5 * pulse * (((c + r) % 2 + 2) % 2); ctx.beginPath(); ctx.moveTo(cx + c * sz * z0, y0); ctx.lineTo(cx + (c + 1) * sz * z0, y0); ctx.lineTo(cx + (c + 1) * sz * z1, y1); ctx.lineTo(cx + c * sz * z1, y1); ctx.fill(); } } ctx.globalAlpha = 1;
-  gaClubSign(g, cx - Math.min(250, w * .275), pulse);
+  gaClubSign(g, Math.min(cx + 250, w - g.sr - 189), pulse);
   { ctx.save(); ctx.translate(cx, 96); ctx.strokeStyle = '#c9cfe6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -110); ctx.lineTo(0, -26); ctx.stroke(); ctx.strokeStyle = OL; P('#cfd6f5', () => E(0, 0, 27, 27)); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 25, 0, 7); ctx.clip(); for (let a = -3; a < 3; a++) for (let b = -4; b < 5; b++) { ctx.fillStyle = [...GAP, '#fff', '#8f8ab8'][((a * 7 + b * 3 + Math.floor(g.t * 5)) % 6 + 6) % 6]; ctx.fillRect(b * 9 + g.t * 14 % 9, a * 9, 7.5, 7.5); } ctx.restore(); ctx.restore(); } // mirror ball
-  { const X = cx + Math.min(240, w * .36); ctx.save(); ctx.translate(X, 298); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.save(); ctx.translate(-34, -58 - pulse * 6); ctx.scale(1.35, 1.35); drawObs({ k: 'cat', x: 0, y: 0, vx: 0, hit: false, ...SIZES.cat }, g.t); if (!g.have.includes('phones')) { ctx.lineWidth = 4; ctx.strokeStyle = '#ff4fa3'; ctx.beginPath(); ctx.arc(8, -32, 14, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('#19d3c5', () => E(-6, -28, 5, 7)); P('#19d3c5', () => E(22, -28, 5, 7)); } ctx.restore(); // the DJ is the cat, with the headphones on
+  { const X = cx - Math.min(240, w * .36); ctx.save(); ctx.translate(X, 298); ctx.lineWidth = 3.5; ctx.strokeStyle = OL; ctx.save(); ctx.translate(-34, -58 - pulse * 6); ctx.scale(1.35, 1.35); drawObs({ k: 'cat', x: 0, y: 0, vx: 0, hit: false, ...SIZES.cat }, g.t); if (!g.have.includes('phones')) { ctx.lineWidth = 4; ctx.strokeStyle = '#ff4fa3'; ctx.beginPath(); ctx.arc(8, -32, 14, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = OL; P('#19d3c5', () => E(-6, -28, 5, 7)); P('#19d3c5', () => E(22, -28, 5, 7)); } ctx.restore(); // the DJ is the cat, with the headphones on
     P('#2a1160', () => RR(-78, -62, 156, 66, 8)); for (const d of [-42, 42]) { P('#1c1426', () => E(d, -30, 24, 24)); ctx.save(); ctx.translate(d, -30); ctx.rotate(g.t * 4); P('#ff4fa3', () => E(0, 0, 9, 9)); ctx.fillStyle = '#8f8ab8'; ctx.fillRect(12, -1.5, 9, 3); ctx.restore(); } ctx.restore(); }
-  const ps = g.pose % 4, e = Math.max(0, 1 - g.pt2 / .32), hop = Math.sin(Math.min(1, g.pt2 / .32) * Math.PI) * 34 + pulse * 7, fl = ps === 1 || ps === 2 ? -1 : 1, tx = cx - 30, ty = 356;
-  gaCast(g.have, () => { ctx.fillStyle = 'rgba(8,2,30,.45)'; ctx.beginPath(); ctx.ellipse(tx, ty + 3, 74, 9, 0, 0, 7); ctx.ellipse(cx - Math.min(210, w * .34), ty + 3, 32, 6, 0, 0, 7); ctx.fill(); ctx.save(); ctx.translate(cx - Math.min(210, w * .34), ty - pulse * 6); ctx.scale(Math.floor(bt / 2) % 2 ? -1 : 1, 1); drawBrian(0, 0, { ph: bt * Math.PI, air: false, t: g.t, arm: -2.5 + pulse * .9 }); ctx.restore();
+  const ps = g.pose % 4, e = Math.max(0, 1 - g.pt2 / .32), hop = Math.sin(Math.min(1, g.pt2 / .32) * Math.PI) * 34 + pulse * 7, fl = ps === 1 || ps === 2 ? -1 : 1, tx = cx - 30, ty = 356, bx = Math.min(cx + Math.min(210, w * .34), (g.jb || [0, w])[1] - 26);
+  gaCast(g.have, () => { ctx.fillStyle = 'rgba(8,2,30,.45)'; ctx.beginPath(); ctx.ellipse(tx, ty + 3, 74, 9, 0, 0, 7); ctx.ellipse(bx, ty + 3, 32, 6, 0, 0, 7); ctx.fill(); ctx.save(); ctx.translate(bx, ty - pulse * 6); ctx.scale(Math.floor(bt / 2) % 2 ? -1 : 1, 1); drawBrian(0, 0, { ph: bt * Math.PI, air: false, t: g.t, arm: -2.5 + pulse * .9 }); ctx.restore();
     ctx.save(); ctx.translate(tx, ty - hop); ctx.scale(fl, 1); if (ps === 2 || ps === 3) { ctx.translate(-30, 0); ctx.rotate(ps === 3 ? -.55 * Math.min(1, e + .55) : e * -6.28); ctx.translate(30, 0); } ctx.translate(-72, 0); drawTug(0, 0, { ph: bt * Math.PI, air: ps === 3, t: g.t }); ctx.restore(); });
   // the beat track: paws slide to the ring
   const y = 412, X0 = cx, pb = 128; ctx.lineWidth = 3; ctx.strokeStyle = OL; P('rgba(18,6,46,.88)', () => RR(g.sl + 14, y - 27, w - g.sl - g.sr - 28, 54, 27)); ctx.lineWidth = 6; ctx.strokeStyle = g.pt2 < .12 ? '#fff' : '#19d3c5'; ctx.beginPath(); ctx.arc(X0, y, 24 + pulse * 3, 0, 7); ctx.stroke();
@@ -6060,6 +6082,8 @@ $('gaGo').addEventListener('click', e => { if (fresh(e) && GA && GA.ph !== 'titl
 $('gaBack').addEventListener('click', e => { if (!GA || (fresh(e) && !['logo', 'title', 'joke'].includes(GA.ph))) return; if (e.isTrusted && GA.ph === 'bust' && performance.now() - (GA.btAt || 0) < 1500) return; gaClose(); }); // still tapping to the beat when the button turns up under the finger: that is not leaving
 $('gaSnd').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); /* or the space bar would press it again */ unlock(); toggleMute(); sMuteLabel(); gaButtons(); });
 press($('gaPz'), () => gaPause(true));
+$('gaJ').addEventListener('pointerdown', e => { e.preventDefault(); unlock(); gaDown(); }); // the whole screen works too; letting go is heard everywhere
+$('gaJ').addEventListener('contextmenu', e => e.preventDefault());
 $('gtaOv').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); unlock(); if (GA && GA.ph === 'play') gaDown(); else gaSkip(); });
 for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, gaUp); // letting go counts too, wherever the finger is
 addEventListener('keyup', e => { if (GA && ['Space', 'ArrowUp', 'KeyW'].includes(e.code)) gaUp(); });
