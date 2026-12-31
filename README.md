@@ -2,7 +2,7 @@
 
 An endless runner about Brian and his huge black dog Tug, who can't pass a wall without jumping on it. Built for phone and browser, in a classic TV cartoon style (original characters).
 
-**Version:** 2.7.2
+**Version:** 3.4.0
 
 **Play:** https://voodoovid.github.io/Tuggernuts/
 
@@ -24,3 +24,5 @@ The shared leaderboard works when the game runs as a Claude artifact. Everywhere
 
 - Game: made by Thomas with Claude.
 - Music: "Fluffing a Duck" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, https://creativecommons.org/licenses/by/4.0/
+- Music in the GTA 6 special: "Rhinoceros" and "Eighties Action" by Kevin MacLeod (incompetech.com), CC BY 4.0, trimmed.
+- Sirens: "Siren" by daveincamas and "policeSiren" by FatLane (freesound.org, ESC-50), CC BY, trimmed.
